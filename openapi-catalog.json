@@ -1,0 +1,612 @@
+{
+  "system": [
+    {
+      "name": "system-alg.yaml",
+      "title": "ALG应用层网关管理API",
+      "path": "system/system-alg.yaml",
+      "category_label": "系统"
+    },
+    {
+      "name": "system-backup.yaml",
+      "title": "系统备份管理API",
+      "path": "system/system-backup.yaml",
+      "category_label": "系统"
+    },
+    {
+      "name": "system-basic.yaml",
+      "title": "系统基础设置API",
+      "path": "system/system-basic.yaml",
+      "category_label": "系统"
+    },
+    {
+      "name": "system-cpufreq.yaml",
+      "title": "CPU频率管理API",
+      "path": "system/system-cpufreq.yaml",
+      "category_label": "系统"
+    },
+    {
+      "name": "system-disks.yaml",
+      "title": "系统磁盘信息API",
+      "path": "system/system-disks.yaml",
+      "category_label": "系统"
+    },
+    {
+      "name": "system-files.yaml",
+      "title": "系统文件管理API",
+      "path": "system/system-files.yaml",
+      "category_label": "系统"
+    },
+    {
+      "name": "system-kernel-params.yaml",
+      "title": "内核参数配置API",
+      "path": "system/system-kernel-params.yaml",
+      "category_label": "系统"
+    },
+    {
+      "name": "system-reboots.yaml",
+      "title": "系统重启计划管理API",
+      "path": "system/system-reboots.yaml",
+      "category_label": "系统"
+    },
+    {
+      "name": "system-remote-access.yaml",
+      "title": "远程访问配置API",
+      "path": "system/system-remote-access.yaml",
+      "category_label": "系统"
+    },
+    {
+      "name": "system-upgrade.yaml",
+      "title": "系统固件升级API",
+      "path": "system/system-upgrade.yaml",
+      "category_label": "系统"
+    },
+    {
+      "name": "system-vrrp.yaml",
+      "title": "VRRP热备管理API",
+      "path": "system/system-vrrp.yaml",
+      "category_label": "系统"
+    },
+    {
+      "name": "system-web-admin-accounts.yaml",
+      "title": "WEB登录账号与用户组管理API",
+      "path": "system/system-web-admin-accounts.yaml",
+      "category_label": "系统"
+    }
+  ],
+  "monitor": [
+    {
+      "name": "monitor-cameras.yaml",
+      "title": "摄像头监控API",
+      "path": "monitor/monitor-cameras.yaml",
+      "category_label": "监控"
+    },
+    {
+      "name": "monitor-clients.yaml",
+      "title": "终端监控管理API",
+      "path": "monitor/monitor-clients.yaml",
+      "category_label": "监控"
+    },
+    {
+      "name": "monitor-flow-shunting.yaml",
+      "title": "分流监控API",
+      "path": "monitor/monitor-flow-shunting.yaml",
+      "category_label": "监控"
+    },
+    {
+      "name": "monitor-interfaces.yaml",
+      "title": "接口监控管理API",
+      "path": "monitor/monitor-interfaces.yaml",
+      "category_label": "监控"
+    },
+    {
+      "name": "monitor-load.yaml",
+      "title": "负载监控API",
+      "path": "monitor/monitor-load.yaml",
+      "category_label": "监控"
+    },
+    {
+      "name": "monitor-peripheral-devices.yaml",
+      "title": "周边设备监控API",
+      "path": "monitor/monitor-peripheral-devices.yaml",
+      "category_label": "监控"
+    },
+    {
+      "name": "monitor-proto.yaml",
+      "title": "应用协议监控管理API",
+      "path": "monitor/monitor-proto.yaml",
+      "category_label": "监控"
+    },
+    {
+      "name": "monitor-switch.yaml",
+      "title": "云管交换机监控API",
+      "path": "monitor/monitor-switch.yaml",
+      "category_label": "监控"
+    },
+    {
+      "name": "monitor-traffic-audit.yaml",
+      "title": "流量审计监控API",
+      "path": "monitor/monitor-traffic-audit.yaml",
+      "category_label": "监控"
+    },
+    {
+      "name": "monitor-wireless.yaml",
+      "title": "无线监控管理API",
+      "path": "monitor/monitor-wireless.yaml",
+      "category_label": "监控"
+    }
+  ],
+  "network": [
+    {
+      "name": "network-advanced-protocols.yaml",
+      "title": "高级自定义协议管理API",
+      "path": "network/network-advanced-protocols.yaml",
+      "category_label": "网络"
+    },
+    {
+      "name": "network-dhcp-access.yaml",
+      "title": "DHCP访问控制管理API",
+      "path": "network/network-dhcp-access.yaml",
+      "category_label": "网络"
+    },
+    {
+      "name": "network-dhcp-clients.yaml",
+      "title": "DHCP客户端管理API",
+      "path": "network/network-dhcp-clients.yaml",
+      "category_label": "网络"
+    },
+    {
+      "name": "network-dhcp-server.yaml",
+      "title": "DHCP服务管理API",
+      "path": "network/network-dhcp-server.yaml",
+      "category_label": "网络"
+    },
+    {
+      "name": "network-dhcp-static.yaml",
+      "title": "DHCP静态分配管理API",
+      "path": "network/network-dhcp-static.yaml",
+      "category_label": "网络"
+    },
+    {
+      "name": "network-dhcp6-access.yaml",
+      "title": "DHCPv6访问控制管理API",
+      "path": "network/network-dhcp6-access.yaml",
+      "category_label": "网络"
+    },
+    {
+      "name": "network-dmz.yaml",
+      "title": "DMZ策略管理API",
+      "path": "network/network-dmz.yaml",
+      "category_label": "网络"
+    },
+    {
+      "name": "network-dnat.yaml",
+      "title": "端口映射规则管理API",
+      "path": "network/network-dnat.yaml",
+      "category_label": "网络"
+    },
+    {
+      "name": "network-dns.yaml",
+      "title": "DNS服务管理API",
+      "path": "network/network-dns.yaml",
+      "category_label": "网络"
+    },
+    {
+      "name": "network-lan.yaml",
+      "title": "LAN接口管理API",
+      "path": "network/network-lan.yaml",
+      "category_label": "网络"
+    },
+    {
+      "name": "network-nat-rule.yaml",
+      "title": "NAT规则策略管理API",
+      "path": "network/network-nat-rule.yaml",
+      "category_label": "网络"
+    },
+    {
+      "name": "network-protocols.yaml",
+      "title": "自定义协议策略管理API",
+      "path": "network/network-protocols.yaml",
+      "category_label": "网络"
+    },
+    {
+      "name": "network-qos-ip.yaml",
+      "title": "IP地址限速管理API",
+      "path": "network/network-qos-ip.yaml",
+      "category_label": "网络"
+    },
+    {
+      "name": "network-qos-mac.yaml",
+      "title": "MAC地址限速管理API",
+      "path": "network/network-qos-mac.yaml",
+      "category_label": "网络"
+    },
+    {
+      "name": "network-vlan.yaml",
+      "title": "VLAN接口管理API",
+      "path": "network/network-vlan.yaml",
+      "category_label": "网络"
+    },
+    {
+      "name": "network-wan.yaml",
+      "title": "WAN接口管理API",
+      "path": "network/network-wan.yaml",
+      "category_label": "网络"
+    }
+  ],
+  "object_group": [
+    {
+      "name": "network-object-domain.yaml",
+      "title": "域名对象管理API",
+      "path": "object_group/network-object-domain.yaml",
+      "category_label": "对象组"
+    },
+    {
+      "name": "network-object-ip.yaml",
+      "title": "IP对象管理API",
+      "path": "object_group/network-object-ip.yaml",
+      "category_label": "对象组"
+    },
+    {
+      "name": "network-object-ip6.yaml",
+      "title": "IPv6对象管理API",
+      "path": "object_group/network-object-ip6.yaml",
+      "category_label": "对象组"
+    },
+    {
+      "name": "network-object-mac.yaml",
+      "title": "MAC对象管理API",
+      "path": "object_group/network-object-mac.yaml",
+      "category_label": "对象组"
+    },
+    {
+      "name": "network-object-port.yaml",
+      "title": "端口对象管理API",
+      "path": "object_group/network-object-port.yaml",
+      "category_label": "对象组"
+    },
+    {
+      "name": "network-object-proto.yaml",
+      "title": "协议对象管理API",
+      "path": "object_group/network-object-proto.yaml",
+      "category_label": "对象组"
+    },
+    {
+      "name": "network-object-time.yaml",
+      "title": "时间对象管理API",
+      "path": "object_group/network-object-time.yaml",
+      "category_label": "对象组"
+    }
+  ],
+  "route": [
+    {
+      "name": "network-static-routes.yaml",
+      "title": "静态路由策略管理API",
+      "path": "route/network-static-routes.yaml",
+      "category_label": "路由与分流"
+    },
+    {
+      "name": "network-stream-domain.yaml",
+      "title": "域名分流策略管理API",
+      "path": "route/network-stream-domain.yaml",
+      "category_label": "路由与分流"
+    },
+    {
+      "name": "network-stream-ipport.yaml",
+      "title": "端口分流策略管理API",
+      "path": "route/network-stream-ipport.yaml",
+      "category_label": "路由与分流"
+    },
+    {
+      "name": "network-stream-l7.yaml",
+      "title": "协议分流策略管理API",
+      "path": "route/network-stream-l7.yaml",
+      "category_label": "路由与分流"
+    },
+    {
+      "name": "network-stream-load.yaml",
+      "title": "多线负载分流策略管理API",
+      "path": "route/network-stream-load.yaml",
+      "category_label": "路由与分流"
+    },
+    {
+      "name": "network-stream-updown.yaml",
+      "title": "上下行分离策略管理API",
+      "path": "route/network-stream-updown.yaml",
+      "category_label": "路由与分流"
+    }
+  ],
+  "vpn": [
+    {
+      "name": "auth-ikev2-server.yaml",
+      "title": "IKEv2/IPSec服务器管理API",
+      "path": "vpn/auth-ikev2-server.yaml",
+      "category_label": "VPN"
+    },
+    {
+      "name": "auth-l2tp.yaml",
+      "title": "L2TP服务器管理API",
+      "path": "vpn/auth-l2tp.yaml",
+      "category_label": "VPN"
+    },
+    {
+      "name": "auth-openvpn.yaml",
+      "title": "OpenVPN服务器管理API",
+      "path": "vpn/auth-openvpn.yaml",
+      "category_label": "VPN"
+    },
+    {
+      "name": "auth-pptp.yaml",
+      "title": "PPTP服务器管理API",
+      "path": "vpn/auth-pptp.yaml",
+      "category_label": "VPN"
+    },
+    {
+      "name": "network-ikev2.yaml",
+      "title": "IKEv2 VPN客户端管理API",
+      "path": "vpn/network-ikev2.yaml",
+      "category_label": "VPN"
+    },
+    {
+      "name": "network-ipsec-vpn.yaml",
+      "title": "IPSEC VPN客户端管理API",
+      "path": "vpn/network-ipsec-vpn.yaml",
+      "category_label": "VPN"
+    },
+    {
+      "name": "network-l2tp-client.yaml",
+      "title": "L2TP VPN客户端管理API",
+      "path": "vpn/network-l2tp-client.yaml",
+      "category_label": "VPN"
+    },
+    {
+      "name": "network-openvpn-client.yaml",
+      "title": "OpenVPN客户端管理API",
+      "path": "vpn/network-openvpn-client.yaml",
+      "category_label": "VPN"
+    },
+    {
+      "name": "network-pptp-client.yaml",
+      "title": "PPTP VPN客户端管理API",
+      "path": "vpn/network-pptp-client.yaml",
+      "category_label": "VPN"
+    },
+    {
+      "name": "network-wireguard.yaml",
+      "title": "WireGuard管理API",
+      "path": "vpn/network-wireguard.yaml",
+      "category_label": "VPN"
+    }
+  ],
+  "wireless": [
+    {
+      "name": "ac_status.yaml",
+      "title": "AC服务管理API",
+      "path": "wireless/ac_status.yaml",
+      "category_label": "无线"
+    },
+    {
+      "name": "wireless-wls-black.yaml",
+      "title": "无线访问控制管理API",
+      "path": "wireless/wireless-wls-black.yaml",
+      "category_label": "无线"
+    },
+    {
+      "name": "wireless-wls-mvlan.yaml",
+      "title": "无线终端VLAN管理API",
+      "path": "wireless/wireless-wls-mvlan.yaml",
+      "category_label": "无线"
+    }
+  ],
+  "security": [
+    {
+      "name": "security-acl-l7.yaml",
+      "title": "应用协议控制API",
+      "path": "security/security-acl-l7.yaml",
+      "category_label": "安全"
+    },
+    {
+      "name": "security-acl-mac.yaml",
+      "title": "MAC访问控制API",
+      "path": "security/security-acl-mac.yaml",
+      "category_label": "安全"
+    },
+    {
+      "name": "security-acl.yaml",
+      "title": "ACL访问控制列表API",
+      "path": "security/security-acl.yaml",
+      "category_label": "安全"
+    },
+    {
+      "name": "security-advanced.yaml",
+      "title": "安全中心高级设置API",
+      "path": "security/security-advanced.yaml",
+      "category_label": "安全"
+    },
+    {
+      "name": "security-domain-blacklist.yaml",
+      "title": "域名黑名单API",
+      "path": "security/security-domain-blacklist.yaml",
+      "category_label": "安全"
+    },
+    {
+      "name": "security-l2-route.yaml",
+      "title": "网络分享控制API",
+      "path": "security/security-l2-route.yaml",
+      "category_label": "安全"
+    },
+    {
+      "name": "security-mac-comment.yaml",
+      "title": "终端名称管理API",
+      "path": "security/security-mac-comment.yaml",
+      "category_label": "安全"
+    },
+    {
+      "name": "security-peerconn.yaml",
+      "title": "连接数限制API",
+      "path": "security/security-peerconn.yaml",
+      "category_label": "安全"
+    },
+    {
+      "name": "security-url-black.yaml",
+      "title": "URL黑白名单API",
+      "path": "security/security-url-black.yaml",
+      "category_label": "安全"
+    },
+    {
+      "name": "security-url-keywords.yaml",
+      "title": "URL关键字替换API",
+      "path": "security/security-url-keywords.yaml",
+      "category_label": "安全"
+    },
+    {
+      "name": "security-url-redirect.yaml",
+      "title": "URL跳转API",
+      "path": "security/security-url-redirect.yaml",
+      "category_label": "安全"
+    },
+    {
+      "name": "security-url-replace.yaml",
+      "title": "URL参数替换API",
+      "path": "security/security-url-replace.yaml",
+      "category_label": "安全"
+    }
+  ],
+  "auth": [
+    {
+      "name": "auth-pppoe.yaml",
+      "title": "PPPoE服务器管理API",
+      "path": "auth/auth-pppoe.yaml",
+      "category_label": "认证管理"
+    },
+    {
+      "name": "auth-web-services.yaml",
+      "title": "WEB认证服务管理API",
+      "path": "auth/auth-web-services.yaml",
+      "category_label": "认证管理"
+    },
+    {
+      "name": "authusers.yaml",
+      "title": "用户账号管理API",
+      "path": "auth/authusers.yaml",
+      "category_label": "认证管理"
+    },
+    {
+      "name": "online-users.yaml",
+      "title": "认证用户管理API",
+      "path": "auth/online-users.yaml",
+      "category_label": "认证管理"
+    },
+    {
+      "name": "packages.yaml",
+      "title": "套餐管理API",
+      "path": "auth/packages.yaml",
+      "category_label": "认证管理"
+    }
+  ],
+  "advanced": [
+    {
+      "name": "advanced-ftp-server.yaml",
+      "title": "FTP服务管理API",
+      "path": "advanced/advanced-ftp-server.yaml",
+      "category_label": "高级功能"
+    },
+    {
+      "name": "advanced-http-server.yaml",
+      "title": "HTTP服务器管理API",
+      "path": "advanced/advanced-http-server.yaml",
+      "category_label": "高级功能"
+    },
+    {
+      "name": "advanced-samba.yaml",
+      "title": "Samba服务管理API",
+      "path": "advanced/advanced-samba.yaml",
+      "category_label": "高级功能"
+    },
+    {
+      "name": "advanced-snmpd.yaml",
+      "title": "SNMP服务管理API",
+      "path": "advanced/advanced-snmpd.yaml",
+      "category_label": "高级功能"
+    }
+  ],
+  "log": [
+    {
+      "name": "log-arp.yaml",
+      "title": "ARP日志管理API",
+      "path": "log/log-arp.yaml",
+      "category_label": "日志"
+    },
+    {
+      "name": "log-auth.yaml",
+      "title": "认证日志管理API",
+      "path": "log/log-auth.yaml",
+      "category_label": "日志"
+    },
+    {
+      "name": "log-ddns.yaml",
+      "title": "动态域名日志管理API",
+      "path": "log/log-ddns.yaml",
+      "category_label": "日志"
+    },
+    {
+      "name": "log-dhcp.yaml",
+      "title": "DHCP日志管理API",
+      "path": "log/log-dhcp.yaml",
+      "category_label": "日志"
+    },
+    {
+      "name": "log-message-center.yaml",
+      "title": "消息中心API",
+      "path": "log/log-message-center.yaml",
+      "category_label": "日志"
+    },
+    {
+      "name": "log-notice.yaml",
+      "title": "推送通知日志管理API",
+      "path": "log/log-notice.yaml",
+      "category_label": "日志"
+    },
+    {
+      "name": "log-pppoe.yaml",
+      "title": "外网拨号日志管理API",
+      "path": "log/log-pppoe.yaml",
+      "category_label": "日志"
+    },
+    {
+      "name": "log-system.yaml",
+      "title": "系统日志管理API",
+      "path": "log/log-system.yaml",
+      "category_label": "日志"
+    },
+    {
+      "name": "log-terminal-presence.yaml",
+      "title": "终端上下线日志API",
+      "path": "log/log-terminal-presence.yaml",
+      "category_label": "日志"
+    },
+    {
+      "name": "log-url-visits.yaml",
+      "title": "网址浏览记录API",
+      "path": "log/log-url-visits.yaml",
+      "category_label": "日志"
+    },
+    {
+      "name": "log-warnings.yaml",
+      "title": "告警信息API",
+      "path": "log/log-warnings.yaml",
+      "category_label": "日志"
+    },
+    {
+      "name": "log-web-activity.yaml",
+      "title": "WEB操作日志管理API",
+      "path": "log/log-web-activity.yaml",
+      "category_label": "日志"
+    },
+    {
+      "name": "log-wireless-client.yaml",
+      "title": "无线终端日志管理API",
+      "path": "log/log-wireless-client.yaml",
+      "category_label": "日志"
+    }
+  ]
+}
