@@ -5,6 +5,12 @@
     "version": "4.0.0",
     "description": "AC服务状态管理和AP配置相关接口\n\n主要功能：\n- AC服务的启动、停止和状态查询\n- AP设备配置的获取和管理\n- 支持多种频段的AP配置（2.4G/5G/5G Radio2）\n- 完整的SSID安全、VLAN、限速等配置\n"
   },
+  "servers": [
+    {
+      "url": "https://192.168.9.1",
+      "description": "测试环境"
+    }
+  ],
   "paths": {
     "/api/v4.0/network/ac/services:start": {
       "post": {

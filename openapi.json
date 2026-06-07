@@ -13,7 +13,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -564,7 +564,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -1617,7 +1617,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -2374,7 +2374,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -2871,7 +2871,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -3397,7 +3397,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -4328,7 +4328,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -5325,7 +5325,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -5939,7 +5939,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -6712,7 +6712,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -7349,7 +7349,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -9445,7 +9445,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -12493,7 +12493,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -13964,7 +13964,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -16040,7 +16040,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -17816,7 +17816,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -18830,7 +18830,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -19645,7 +19645,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -20638,7 +20638,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -21833,7 +21833,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -22416,7 +22416,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -24072,7 +24072,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -25148,7 +25148,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -26297,7 +26297,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -27337,7 +27337,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -28564,7 +28564,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -30783,7 +30783,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -31700,7 +31700,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -33280,7 +33280,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -34546,7 +34546,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -36306,7 +36306,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -37857,7 +37857,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -38942,7 +38942,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -41089,7 +41089,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -42026,7 +42026,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -43030,7 +43030,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -43961,7 +43961,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -44937,7 +44937,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -45874,7 +45874,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -46809,7 +46809,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -47839,7 +47839,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -48921,7 +48921,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -50227,7 +50227,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -51558,7 +51558,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -52800,7 +52800,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -53744,7 +53744,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -54912,7 +54912,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -55583,7 +55583,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -56211,7 +56211,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -56974,7 +56974,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -57570,7 +57570,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -58861,7 +58861,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com/api/v4.0",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -60428,7 +60428,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com/api/v4.0",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -61914,7 +61914,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com/api/v4.0",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -63512,7 +63512,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com/api/v4.0",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -64877,7 +64877,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -71162,6 +71162,12 @@
         "x-displayName": "AP配置管理",
         "description": "AP设备配置的获取和管理"
       }
+    ],
+    "servers": [
+      {
+        "url": "https://192.168.9.1",
+        "description": "测试环境"
+      }
     ]
   },
   "wireless/wireless-wls-black.yaml": {
@@ -71178,7 +71184,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com/api/v4",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -72301,7 +72307,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -73370,7 +73376,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -74707,7 +74713,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -76013,7 +76019,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -77854,7 +77860,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -78513,7 +78519,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -79683,7 +79689,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -80384,7 +80390,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -81238,7 +81244,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -82548,7 +82554,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -83866,7 +83872,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -85167,7 +85173,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -86482,7 +86488,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -87819,7 +87825,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -88854,7 +88860,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -91447,7 +91453,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -92947,7 +92953,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -93548,7 +93554,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -94399,7 +94405,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -95652,7 +95658,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -98559,7 +98565,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -98947,7 +98953,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -99437,7 +99443,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -99860,7 +99866,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -100295,7 +100301,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -100690,7 +100696,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -101103,7 +101109,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -101509,7 +101515,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com/api/v4",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -101934,7 +101940,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -102413,7 +102419,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -102819,7 +102825,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -103237,7 +103243,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com/api/v4",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],
@@ -103657,7 +103663,7 @@
         "description": "生产环境"
       },
       {
-        "url": "https://staging.example.com",
+        "url": "https://192.168.9.1",
         "description": "测试环境"
       }
     ],

@@ -12,7 +12,7 @@
       "description": "生产环境"
     },
     {
-      "url": "https://staging.example.com/api/v4.0",
+      "url": "https://192.168.9.1",
       "description": "测试环境"
     }
   ],
