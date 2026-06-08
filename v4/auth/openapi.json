@@ -1,0 +1,6457 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "爱快 OpenAPI - 认证服务",
+    "version": "1.0.0",
+    "license": {
+      "name": "内部测试文档",
+      "url": "http://192.168.9.1/"
+    },
+    "description": "来源于 `ikuai-doc/openapi_specs/auth/`。\n\n为避免 Redoc 单页一次性加载全部 API 导致浏览器 heap 过高，部署版按分类拆分。"
+  },
+  "servers": [
+    {
+      "url": "http://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTP 地址"
+    },
+    {
+      "url": "https://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTPS 地址"
+    },
+    {
+      "url": "http://192.168.99.202",
+      "description": "VMware 测试环境 LAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.202",
+      "description": "VMware 测试环境 LAN1 HTTPS"
+    },
+    {
+      "url": "http://192.168.99.201",
+      "description": "VMware 测试环境 WAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.201",
+      "description": "VMware 测试环境 WAN1 HTTPS"
+    }
+  ],
+  "tags": [
+    {
+      "name": "official_auth_auth_pppoe",
+      "x-displayName": "PPPoE服务器管理API",
+      "description": "来源文件: `auth/auth-pppoe.json`"
+    },
+    {
+      "name": "official_auth_auth_web_services",
+      "x-displayName": "WEB认证服务管理API",
+      "description": "来源文件: `auth/auth-web-services.json`"
+    },
+    {
+      "name": "official_auth_authusers",
+      "x-displayName": "用户账号管理API",
+      "description": "来源文件: `auth/authusers.json`"
+    },
+    {
+      "name": "official_auth_online_users",
+      "x-displayName": "认证用户管理API",
+      "description": "来源文件: `auth/online-users.json`"
+    },
+    {
+      "name": "official_auth_packages",
+      "x-displayName": "套餐管理API",
+      "description": "来源文件: `auth/packages.json`"
+    }
+  ],
+  "paths": {
+    "/api/v4.0/network/pppoe/services": {
+      "get": {
+        "summary": "获取PPPoE服务器配置",
+        "description": "获取当前PPPoE服务器的配置信息。\n包括服务状态、认证方式、网络配置、RADIUS设置等。\n",
+        "operationId": "getPppoeServerConfig",
+        "tags": [
+          "official_auth_auth_pppoe"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取PPPoE配置",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_auth_pppoe_PppoeServerConfigResponse"
+                },
+                "example": {
+                  "message": "Success",
+                  "results": {
+                    "data": [
+                      {
+                        "id": 1,
+                        "enabled": "no",
+                        "server_name": "iKuai",
+                        "force_verify_name": 0,
+                        "server_ip": "10.1.1.1",
+                        "dns1": "114.114.114.114",
+                        "dns2": "119.29.29.29",
+                        "authmode": 0,
+                        "nas_identifier": "iKuai",
+                        "nas_ip_address": "",
+                        "radius_ip": "127.0.0.1",
+                        "secret": "123",
+                        "authport": 1812,
+                        "accountport": 1813,
+                        "comment": "",
+                        "addr_pool": "10.1.1.2-10.1.1.254",
+                        "interface": "lan1",
+                        "rate_limit_lan": 1,
+                        "drop_client": 1,
+                        "force_pppoe": 0,
+                        "enhance_check": 1,
+                        "share_deny": 0,
+                        "bind_vlan": 0,
+                        "verify_vlan": 1,
+                        "bind_iface": 0,
+                        "mtu": 1480,
+                        "mru": 1480,
+                        "lcp_echo_interval": 10,
+                        "lcp_echo_failure": 3,
+                        "maxconnect": 0,
+                        "restart_timer": 0,
+                        "restart_week": "",
+                        "restart_time": ""
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_auth_pppoe_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_auth_pppoe_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_auth_pppoe_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_auth_pppoe_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "put": {
+        "summary": "更新PPPoE服务器配置",
+        "description": "更新PPPoE服务器的配置信息。\n支持更新认证方式、网络配置、RADIUS设置、连接控制等。\n\n> **注意：** 本接口为全量修改，请求时需传入所有字段。无需修改的字段请保持原值或传空值，未传入的字段可能被重置。\n",
+        "operationId": "updatePppoeServerConfig",
+        "tags": [
+          "official_auth_auth_pppoe"
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "PPPoE服务器配置数据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/auth_auth_pppoe_PppoeServerConfigInput"
+              },
+              "example": {
+                "enabled": "no",
+                "server_name": "iKuai",
+                "force_verify_name": 0,
+                "server_ip": "10.1.1.1",
+                "dns1": "114.114.114.114",
+                "dns2": "119.29.29.29",
+                "authmode": 0,
+                "nas_identifier": "iKuai",
+                "nas_ip_address": "",
+                "radius_ip": "127.0.0.1",
+                "secret": "123",
+                "authport": 1812,
+                "accountport": 1813,
+                "addr_pool": "10.1.1.2-10.1.1.254",
+                "interface": "lan1",
+                "rate_limit_lan": 1,
+                "drop_client": 1,
+                "force_pppoe": 0,
+                "enhance_check": 1,
+                "share_deny": 0,
+                "bind_vlan": 0,
+                "verify_vlan": 1,
+                "bind_iface": 0,
+                "mtu": 1480,
+                "mru": 1480,
+                "lcp_echo_interval": 10,
+                "lcp_echo_failure": 3,
+                "maxconnect": 0,
+                "restart_timer": 0,
+                "restart_week": "",
+                "restart_time": ""
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新/状态变更操作的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：更新成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_auth_pppoe_UpdateOperationResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "业务成功",
+                    "value": {
+                      "code": 0,
+                      "message": "Success"
+                    }
+                  },
+                  "bizErrorSimple": {
+                    "summary": "业务失败，无明细",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法"
+                    }
+                  },
+                  "bizErrorWithDetails": {
+                    "summary": "业务失败，含字段明细",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法",
+                      "details": [
+                        {
+                          "field": "key1",
+                          "type": "unique",
+                          "msg": "详细的错误输出"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_auth_pppoe_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_auth_pppoe_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_auth_pppoe_Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/auth_auth_pppoe_Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_auth_pppoe_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/auth/web/services": {
+      "get": {
+        "summary": "获取WEB认证服务配置",
+        "description": "获取当前WEB认证服务的配置信息。\n包括认证方式、超时设置、QoS限速、Radius/LDAP配置、白名单等。\n认证的配置需要确保云平台开启过认证。\n",
+        "operationId": "getWebAuthServiceConfig",
+        "tags": [
+          "official_auth_auth_web_services"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取WEB认证服务配置",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_auth_web_services_WebAuthServiceConfigResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success",
+                  "results": {
+                    "data": [
+                      {
+                        "id": 1,
+                        "enabled": "no",
+                        "max_time": 0,
+                        "idle_time": 60,
+                        "enc_ssid_noauth": 1,
+                        "timer_restart": 0,
+                        "timer_event": "",
+                        "timer_restart_week": "1234567",
+                        "timer_restart_time": "07:00",
+                        "user_auth": 1,
+                        "coupon_auth": 1,
+                        "qq_auth": 0,
+                        "weibo_auth": 0,
+                        "phone_auth": 0,
+                        "static_pwd": 1,
+                        "nopasswd": 0,
+                        "weixin": 0,
+                        "weixin2": 0,
+                        "weixin_mini": 0,
+                        "facebook_auth": 0,
+                        "twitter_auth": 0,
+                        "google_auth": 0,
+                        "redpacket_auth": 0,
+                        "hotel_auth": 0,
+                        "openapi_auth": 0,
+                        "custom_auth": 0,
+                        "custom_appkey": "",
+                        "authip_mode": 0,
+                        "allow_tryout": 0,
+                        "tryout_time": 30,
+                        "auto_auth": 0,
+                        "ldap_auth": 0,
+                        "popups": 1,
+                        "popups_ios": 1,
+                        "popups_android": 1,
+                        "auto_auth_timeout": 1,
+                        "api_switch": 0,
+                        "api_url": "",
+                        "passwd": "",
+                        "ipgroup": "",
+                        "noauth_mac": "",
+                        "whitelist": "",
+                        "whitelist_https": "",
+                        "whiteip": "",
+                        "api_radius": 0,
+                        "imperceptible": 0,
+                        "macbind_server": "",
+                        "nasname": "iKuai",
+                        "radius_ip": "127.0.0.1",
+                        "radius_key": "123",
+                        "radius_authport": 1812,
+                        "radius_accountport": 1813,
+                        "radius_interval": 60,
+                        "radius_basip": "",
+                        "api_ipchange_url": "",
+                        "coupon_up": 0,
+                        "coupon_down": 0,
+                        "weixin_up": 0,
+                        "weixin_down": 0,
+                        "phone_up": 0,
+                        "phone_down": 0,
+                        "nopasswd_up": 0,
+                        "nopasswd_down": 0,
+                        "static_pwd_up": 0,
+                        "static_pwd_down": 0,
+                        "weibo_up": 0,
+                        "weibo_down": 0,
+                        "tryout_up": 0,
+                        "tryout_down": 0,
+                        "qq_up": 0,
+                        "qq_down": 0,
+                        "facebook_up": 0,
+                        "facebook_down": 0,
+                        "google_up": 0,
+                        "google_down": 0,
+                        "twitter_up": 0,
+                        "twitter_down": 0,
+                        "redpacket_up": 0,
+                        "redpacket_down": 0,
+                        "hotel_up": 0,
+                        "hotel_down": 0,
+                        "weixin_absorb": 0,
+                        "https_redirect": 0,
+                        "user_timeout": 0,
+                        "coupon_timeout": 0,
+                        "qq_timeout": 0,
+                        "weibo_timeout": 0,
+                        "phone_timeout": 0,
+                        "static_timeout": 0,
+                        "nopasswd_timeout": 0,
+                        "weixin_timeout": 0,
+                        "redpacket_timeout": 0,
+                        "facebook_timeout": 0,
+                        "google_timeout": 0,
+                        "twitter_timeout": 0,
+                        "tryout_timeout": 0,
+                        "hotel_timeout": 0,
+                        "user_max_time": 0,
+                        "user_idle_time": 0,
+                        "coupon_max_time": 0,
+                        "coupon_idle_time": 0,
+                        "qq_max_time": 0,
+                        "qq_idle_time": 0,
+                        "weibo_max_time": 0,
+                        "weibo_idle_time": 0,
+                        "phone_max_time": 0,
+                        "phone_idle_time": 0,
+                        "static_max_time": 0,
+                        "static_idle_time": 0,
+                        "nopasswd_max_time": 0,
+                        "nopasswd_idle_time": 0,
+                        "weixin_max_time": 0,
+                        "weixin_idle_time": 0,
+                        "facebook_max_time": 0,
+                        "facebook_idle_time": 0,
+                        "google_max_time": 0,
+                        "google_idle_time": 0,
+                        "twitter_max_time": 0,
+                        "twitter_idle_time": 0,
+                        "redpacket_max_time": 0,
+                        "redpacket_idle_time": 0,
+                        "tryout_max_time": 0,
+                        "tryout_idle_time": 0,
+                        "hotel_max_time": 0,
+                        "hotel_idle_time": 0,
+                        "uri_add_apinfo": 0,
+                        "sync_switch": 0,
+                        "interface": "lan1",
+                        "group_key": "testing123",
+                        "group_id": 0,
+                        "ldap_usergroup": "",
+                        "ldap_url": "",
+                        "ldap_port": 389,
+                        "ldap_mode": 0,
+                        "ldap_base": "",
+                        "ldap_cname": "cn",
+                        "ldap_admin_dn": "",
+                        "ldap_admin_passwd": "",
+                        "proxy_service": 0,
+                        "proxy_ipaddr": "",
+                        "ldap_share_count": 0
+                      }
+                    ],
+                    "interface": [
+                      "lan1",
+                      "lan2",
+                      "lan3",
+                      "wan1",
+                      "vwan11"
+                    ],
+                    "template": 1
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_auth_web_services_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_auth_web_services_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_auth_web_services_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_auth_web_services_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/auth/users": {
+      "get": {
+        "summary": "获取用户账号列表",
+        "description": "获取所有用户账号列表。\n支持分页、排序、模糊匹配和过滤功能。\n",
+        "operationId": "listPPPUsers",
+        "tags": [
+          "official_auth_authusers"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码（从1开始）",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页记录数",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 20
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==\"（等于）\n- \"!=\"（不等于）\n- \">\"（大于）\n- \">=\"（大于等于）\n- \"<\"（小于）\n- \"<=\"（小于等于）\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,filter=field2==value2\n\n支持的字段：username、ppptype、enabled、packages等\n使用示例：\n- 单条件：filter=enabled==yes\n- AND条件：filter=enabled==yes&filter=ppptype==pppoe\n- OR条件：filter=username==test1,filter=username==test2\n",
+            "schema": {
+              "type": "string"
+            },
+            "example": "enabled==yes"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "排序字段（id, username, create_time等）",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "id",
+                "username",
+                "create_time",
+                "expires",
+                "start_time"
+              ],
+              "default": "id"
+            }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "description": "排序方式（asc:升序, desc:降序）",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取用户账号列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_authusers_UserListResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success",
+                  "results": {
+                    "total": 1,
+                    "data": [
+                      {
+                        "bind_ifname": "any",
+                        "last_conntime": 1766484104,
+                        "last_offtime": 0,
+                        "duration": 5709,
+                        "passwd": "test001",
+                        "id": 3,
+                        "enabled": "yes",
+                        "comment": "",
+                        "username": "test001",
+                        "tagname": "test001",
+                        "expires": 0,
+                        "start_time": 1766483024,
+                        "create_time": 1766483041,
+                        "ppptype": "any",
+                        "cardid": "",
+                        "pppname": "",
+                        "share": 10,
+                        "auto_mac": 0,
+                        "upload": 0,
+                        "download": 0,
+                        "ip_type": 0,
+                        "src_addr": {
+                          "custom": {}
+                        },
+                        "mac": "",
+                        "address": "",
+                        "name": "",
+                        "phone": "",
+                        "packages": 0,
+                        "proxy_username": "",
+                        "pppoev6_wan": "",
+                        "auto_vlanid": 0,
+                        "bind_vlanid": "0"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_authusers_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_authusers_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_authusers_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_authusers_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "post": {
+        "summary": "添加用户账号",
+        "description": "添加新的用户账号。\n支持多种拨号类型和配置选项。\n",
+        "operationId": "createPPPUser",
+        "tags": [
+          "official_auth_authusers"
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "用户账号数据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/auth_authusers_UserInput"
+              },
+              "example": {
+                "username": "testuser",
+                "passwd": "123456",
+                "enabled": "yes",
+                "ppptype": "any",
+                "comment": "测试账号",
+                "expires": 0,
+                "start_time": 1766483024,
+                "share": 1,
+                "auto_mac": 0,
+                "upload": 0,
+                "download": 0,
+                "ip_type": 0,
+                "src_addr": {
+                  "custom": [
+                    "10.10.1.1"
+                  ]
+                },
+                "mac": "",
+                "address": "",
+                "name": "",
+                "phone": "",
+                "cardid": "",
+                "pppoev6_wan": "",
+                "packages": 0,
+                "bind_vlanid": "0",
+                "bind_ifname": "any",
+                "auto_vlanid": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "创建/添加操作的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：创建成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_authusers_CreateOperationResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "业务成功",
+                    "value": {
+                      "code": 0,
+                      "message": "success"
+                    }
+                  },
+                  "bizErrorSimple": {
+                    "summary": "业务失败，无明细",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法"
+                    }
+                  },
+                  "bizErrorWithDetails": {
+                    "summary": "业务失败，含字段明细",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法",
+                      "details": [
+                        {
+                          "field": "key1",
+                          "type": "unique",
+                          "msg": "详细的错误输出"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_authusers_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_authusers_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_authusers_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_authusers_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/auth/users/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "用户账号ID",
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "example": 3
+          }
+        }
+      ],
+      "get": {
+        "summary": "获取指定用户账号",
+        "description": "根据ID获取单个用户账号的详细信息。\n需要提供有效的账号ID。\n",
+        "operationId": "getPPPUser",
+        "tags": [
+          "official_auth_authusers"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取用户账号详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_authusers_UserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_authusers_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_authusers_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_authusers_Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/auth_authusers_NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_authusers_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "put": {
+        "summary": "修改用户账号",
+        "description": "修改指定用户账号的配置信息。\n\n> **注意：** 本接口为全量修改，请求时需传入所有字段。无需修改的字段请保持原值或传空值，未传入的字段可能被重置。\n",
+        "operationId": "updatePPPUser",
+        "tags": [
+          "official_auth_authusers"
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "用户账号更新数据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/auth_authusers_UserUpdateInput"
+              },
+              "example": {
+                "enabled": "yes",
+                "comment": "更新后的备注",
+                "expires": 0,
+                "start_time": 1766483024,
+                "share": 2,
+                "auto_mac": 0,
+                "upload": 100,
+                "download": 200,
+                "ip_type": 1,
+                "src_addr": {
+                  "object": [
+                    {
+                      "gp_name": "000new11",
+                      "type": 0,
+                      "gid": "IPGP1"
+                    }
+                  ]
+                },
+                "mac": "",
+                "address": "",
+                "name": "",
+                "phone": "",
+                "cardid": "",
+                "pppoev6_wan": "",
+                "packages": 0,
+                "bind_vlanid": "0",
+                "bind_ifname": "any",
+                "auto_vlanid": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新/状态变更操作的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：更新成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_authusers_UpdateOperationResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "业务成功",
+                    "value": {
+                      "code": 0,
+                      "message": "success"
+                    }
+                  },
+                  "bizErrorSimple": {
+                    "summary": "业务失败，无明细",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法"
+                    }
+                  },
+                  "bizErrorWithDetails": {
+                    "summary": "业务失败，含字段明细",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法",
+                      "details": [
+                        {
+                          "field": "key1",
+                          "type": "unique",
+                          "msg": "详细的错误输出"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_authusers_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_authusers_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_authusers_Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/auth_authusers_NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_authusers_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "delete": {
+        "summary": "删除用户账号",
+        "description": "删除指定的用户账号。\n删除后账号将被永久移除，无法恢复。\n",
+        "operationId": "deletePPPUser",
+        "tags": [
+          "official_auth_authusers"
+        ],
+        "responses": {
+          "200": {
+            "description": "用户账号删除成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_authusers_SuccessResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_authusers_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_authusers_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_authusers_Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/auth_authusers_NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_authusers_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/auth/online-users": {
+      "get": {
+        "summary": "获取认证用户列表",
+        "description": "获取所有认证用户配置列表。\n支持分页、排序、模糊匹配和过滤功能。\n包括在线用户的详细信息，如认证时间、会话ID、IP地址、MAC地址等。\n",
+        "operationId": "listAuthUsers",
+        "tags": [
+          "official_auth_online_users"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码（从1开始）",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页记录数",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 20
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==\"（等于）\n- \"!=\"（不等于）\n- \">\"（大于）\n- \">=\"（大于等于）\n- \"<\"（小于）\n- \"<=\"（小于等于）\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,filter=field2==value2\n\n支持的字段：username、name、ppptype、ip_addr、mac、auth_time、phone、interface、proxy_username、comment等\n",
+            "schema": {
+              "type": "string"
+            },
+            "example": "ppptype==pptp"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "排序字段（id、username、auth_time等）",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "id",
+                "username",
+                "ip_addr_int",
+                "auth_time"
+              ],
+              "default": "auth_time"
+            }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "description": "排序方式（asc:升序, desc:降序）",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取认证用户列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_online_users_AuthUserListResponse"
+                },
+                "example": {
+                  "message": "Success",
+                  "results": {
+                    "total": 1,
+                    "data": [
+                      {
+                        "username": "test001",
+                        "ppptype": "pptp",
+                        "auth_time": 1766483110,
+                        "session": "1766483110220428830",
+                        "id": 1,
+                        "interface": "",
+                        "pppdev": "ppp0",
+                        "webid": 0,
+                        "expires": 0,
+                        "packages": 0,
+                        "upload": 0,
+                        "download": 0,
+                        "proxy_username": "",
+                        "pppoev6_wan": "",
+                        "check_vlan_res": 1,
+                        "ip_addr_int": "167772162",
+                        "mac": "192.168.3.119",
+                        "comment": "",
+                        "name": "",
+                        "phone": "",
+                        "packname": "",
+                        "ip_addr": "10.0.0.2"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_online_users_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_online_users_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_online_users_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_online_users_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/auth/online-users/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "认证用户ID",
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "example": 1
+          }
+        }
+      ],
+      "get": {
+        "summary": "获取指定认证用户",
+        "description": "根据ID获取单个认证用户的详细信息。\n需要提供有效的用户ID。\n",
+        "operationId": "getAuthUser",
+        "tags": [
+          "official_auth_online_users"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取认证用户详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_online_users_AuthUserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_online_users_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_online_users_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_online_users_Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/auth_online_users_NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_online_users_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "delete": {
+        "summary": "断开认证用户",
+        "description": "断开指定认证用户的连接。\n删除后用户将被强制下线，需要重新认证。\n",
+        "operationId": "deleteAuthUser",
+        "tags": [
+          "official_auth_online_users"
+        ],
+        "responses": {
+          "200": {
+            "description": "认证用户断开成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_online_users_SuccessResponse"
+                },
+                "example": {
+                  "message": "success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_online_users_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_online_users_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_online_users_Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/auth_online_users_NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_online_users_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/auth/packages": {
+      "get": {
+        "summary": "获取套餐列表",
+        "description": "获取所有套餐列表。\n支持分页、排序、模糊匹配和过滤功能。\n",
+        "operationId": "listPackages",
+        "tags": [
+          "official_auth_packages"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "页码（从1开始）",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "每页记录数",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 20
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==\"（等于）\n- \"!=\"（不等于）\n- \">\"（大于）\n- \">=\"（大于等于）\n- \"<\"（小于）\n- \"<=\"（小于等于）\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,filter=field2==value2\n\n支持的字段：packname、price等\n使用示例：\n- 单条件：filter=packname==test\n- AND条件：filter=price>=100&filter=price<=500\n",
+            "schema": {
+              "type": "string"
+            },
+            "example": "packname==test"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "description": "排序字段（id, packname, price等）",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "id",
+                "packname",
+                "price",
+                "up_speed",
+                "down_speed"
+              ],
+              "default": "id"
+            }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "description": "排序方式（asc:升序, desc:降序）",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取套餐列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_packages_PackageListResponse"
+                },
+                "example": {
+                  "message": "Success",
+                  "results": {
+                    "total": 1,
+                    "data": [
+                      {
+                        "id": 1,
+                        "packname": "test001",
+                        "tagname": "test001",
+                        "packtime": "12m",
+                        "price": 100,
+                        "up_speed": 500,
+                        "down_speed": 500,
+                        "comment": ""
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_packages_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_packages_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_packages_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_packages_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "post": {
+        "summary": "添加套餐",
+        "description": "添加新的套餐。\n支持配置套餐时间、价格和速率。\n",
+        "operationId": "createPackage",
+        "tags": [
+          "official_auth_packages"
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "套餐数据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/auth_packages_PackageInput"
+              },
+              "example": {
+                "packname": "基础套餐",
+                "packtime": "3m",
+                "price": 100,
+                "up_speed": 500,
+                "down_speed": 1000,
+                "comment": "月度基础套餐"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "创建/添加操作的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：创建成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_packages_CreateOperationResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "业务成功",
+                    "value": {
+                      "code": 0,
+                      "message": "success"
+                    }
+                  },
+                  "bizErrorSimple": {
+                    "summary": "业务失败，无明细",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法"
+                    }
+                  },
+                  "bizErrorWithDetails": {
+                    "summary": "业务失败，含字段明细",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法",
+                      "details": [
+                        {
+                          "field": "key1",
+                          "type": "unique",
+                          "msg": "详细的错误输出"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_packages_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_packages_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_packages_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_packages_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/auth/packages/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "套餐ID",
+          "schema": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "example": 1
+          }
+        }
+      ],
+      "get": {
+        "summary": "获取指定套餐",
+        "description": "根据ID获取单个套餐的详细信息。\n需要提供有效的套餐ID。\n",
+        "operationId": "getPackage",
+        "tags": [
+          "official_auth_packages"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取套餐详情",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_packages_PackageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_packages_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_packages_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_packages_Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/auth_packages_NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_packages_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "put": {
+        "summary": "修改套餐",
+        "description": "修改指定套餐的配置信息。\n\n> **注意：** 本接口为全量修改，请求时需传入所有字段。无需修改的字段请保持原值或传空值，未传入的字段可能被重置。\n",
+        "operationId": "updatePackage",
+        "tags": [
+          "official_auth_packages"
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "套餐更新数据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/auth_packages_PackageInput"
+              },
+              "example": {
+                "packname": "升级套餐",
+                "packtime": "6m",
+                "price": 200,
+                "up_speed": 1000,
+                "down_speed": 2000,
+                "comment": "半年升级套餐"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新/状态变更操作的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：更新成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_packages_UpdateOperationResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "业务成功",
+                    "value": {
+                      "code": 0,
+                      "message": "success"
+                    }
+                  },
+                  "bizErrorSimple": {
+                    "summary": "业务失败，无明细",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法"
+                    }
+                  },
+                  "bizErrorWithDetails": {
+                    "summary": "业务失败，含字段明细",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法",
+                      "details": [
+                        {
+                          "field": "key1",
+                          "type": "unique",
+                          "msg": "详细的错误输出"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_packages_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_packages_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_packages_Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/auth_packages_NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_packages_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "delete": {
+        "summary": "删除套餐",
+        "description": "删除指定的套餐。\n删除后套餐将被永久移除，无法恢复。\n",
+        "operationId": "deletePackage",
+        "tags": [
+          "official_auth_packages"
+        ],
+        "responses": {
+          "200": {
+            "description": "套餐删除成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_packages_SuccessResponse"
+                },
+                "example": {
+                  "message": "success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_packages_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_packages_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_packages_Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/auth_packages_NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_packages_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "responses": {
+      "auth_auth_pppoe_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_auth_pppoe_ErrorResponse"
+            },
+            "example": {
+              "message": "请求语法错误或参数不合法（检查请求体/参数、JSON 格式）"
+            }
+          }
+        }
+      },
+      "auth_auth_pppoe_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_auth_pppoe_ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效（需登录/刷新 token）"
+            }
+          }
+        }
+      },
+      "auth_auth_pppoe_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_auth_pppoe_ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问（检查授权、权限配置）"
+            }
+          }
+        }
+      },
+      "auth_auth_pppoe_NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_auth_pppoe_ErrorResponse"
+            },
+            "example": {
+              "message": "资源不存在（检查 URL、路由、资源是否已删除）"
+            }
+          }
+        }
+      },
+      "auth_auth_pppoe_Conflict": {
+        "description": "资源冲突",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_auth_pppoe_ErrorResponse"
+            },
+            "example": {
+              "message": "资源冲突（如唯一性冲突，需调整请求逻辑）"
+            }
+          }
+        }
+      },
+      "auth_auth_pppoe_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_auth_pppoe_ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误（查看服务器日志、修复异常）"
+            }
+          }
+        }
+      },
+      "auth_auth_web_services_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_auth_web_services_ErrorResponse"
+            },
+            "example": {
+              "message": "请求参数错误"
+            }
+          }
+        }
+      },
+      "auth_auth_web_services_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_auth_web_services_ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效"
+            }
+          }
+        }
+      },
+      "auth_auth_web_services_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_auth_web_services_ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问WEB认证服务管理"
+            }
+          }
+        }
+      },
+      "auth_auth_web_services_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_auth_web_services_ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误"
+            }
+          }
+        }
+      },
+      "auth_authusers_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_authusers_ErrorResponse"
+            },
+            "example": {
+              "message": "请求参数错误"
+            }
+          }
+        }
+      },
+      "auth_authusers_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_authusers_ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效"
+            }
+          }
+        }
+      },
+      "auth_authusers_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_authusers_ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问用户账号管理"
+            }
+          }
+        }
+      },
+      "auth_authusers_NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_authusers_ErrorResponse"
+            },
+            "example": {
+              "message": "用户账号不存在"
+            }
+          }
+        }
+      },
+      "auth_authusers_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_authusers_ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误"
+            }
+          }
+        }
+      },
+      "auth_online_users_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_online_users_ErrorResponse"
+            },
+            "example": {
+              "message": "请求参数错误"
+            }
+          }
+        }
+      },
+      "auth_online_users_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_online_users_ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效"
+            }
+          }
+        }
+      },
+      "auth_online_users_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_online_users_ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问认证用户管理"
+            }
+          }
+        }
+      },
+      "auth_online_users_NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_online_users_ErrorResponse"
+            },
+            "example": {
+              "message": "认证用户不存在"
+            }
+          }
+        }
+      },
+      "auth_online_users_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_online_users_ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误"
+            }
+          }
+        }
+      },
+      "auth_packages_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_packages_ErrorResponse"
+            },
+            "example": {
+              "message": "请求参数错误"
+            }
+          }
+        }
+      },
+      "auth_packages_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_packages_ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效"
+            }
+          }
+        }
+      },
+      "auth_packages_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_packages_ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问套餐管理"
+            }
+          }
+        }
+      },
+      "auth_packages_NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_packages_ErrorResponse"
+            },
+            "example": {
+              "message": "套餐不存在"
+            }
+          }
+        }
+      },
+      "auth_packages_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_packages_ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "auth_auth_pppoe_SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "auth_auth_pppoe_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "auth_auth_pppoe_PppoeServerConfig": {
+        "type": "object",
+        "required": [
+          "id",
+          "enabled",
+          "server_name",
+          "force_verify_name",
+          "server_ip",
+          "dns1",
+          "dns2",
+          "authmode",
+          "nas_identifier",
+          "nas_ip_address",
+          "radius_ip",
+          "secret",
+          "authport",
+          "accountport",
+          "comment",
+          "addr_pool",
+          "interface",
+          "rate_limit_lan",
+          "drop_client",
+          "force_pppoe",
+          "enhance_check",
+          "share_deny",
+          "bind_vlan",
+          "verify_vlan",
+          "bind_iface",
+          "mtu",
+          "mru",
+          "lcp_echo_interval",
+          "lcp_echo_failure",
+          "maxconnect",
+          "restart_timer",
+          "restart_week",
+          "restart_time"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "配置ID",
+            "minimum": 1,
+            "example": 1
+          },
+          "enabled": {
+            "type": "string",
+            "description": "服务开启状态",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "example": "no"
+          },
+          "server_name": {
+            "type": "string",
+            "description": "服务端名称",
+            "maxLength": 100,
+            "example": "iKuai"
+          },
+          "force_verify_name": {
+            "type": "integer",
+            "description": "强制校验服务名称，0为不强制，1为强制",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "server_ip": {
+            "type": "string",
+            "description": "服务器地址",
+            "example": "10.1.1.1"
+          },
+          "dns1": {
+            "type": "string",
+            "description": "DNS服务器1",
+            "example": "114.114.114.114"
+          },
+          "dns2": {
+            "type": "string",
+            "description": "DNS服务器2",
+            "example": "119.29.29.29"
+          },
+          "authmode": {
+            "type": "integer",
+            "description": "认证方式：0-本地账户，1-本地账户空密码，2-任意用户，3-RADIUS",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "example": 0
+          },
+          "nas_identifier": {
+            "type": "string",
+            "description": "NAS标识（authmode=3时必填，1-60个字符）",
+            "minLength": 1,
+            "maxLength": 60,
+            "example": "iKuai"
+          },
+          "nas_ip_address": {
+            "type": "string",
+            "description": "NAS IP地址（authmode=3时必填，合法IP）",
+            "example": ""
+          },
+          "radius_ip": {
+            "type": "string",
+            "description": "RADIUS服务端IP（authmode=3时必填）",
+            "example": "127.0.0.1"
+          },
+          "secret": {
+            "type": "string",
+            "description": "共享密钥（authmode=3时必填，1-60个字符）",
+            "minLength": 1,
+            "maxLength": 60,
+            "example": "123"
+          },
+          "authport": {
+            "type": "integer",
+            "description": "认证端口（authmode=3时必填）",
+            "minimum": 1,
+            "maximum": 65535,
+            "default": 1812,
+            "example": 1812
+          },
+          "accountport": {
+            "type": "integer",
+            "description": "记账端口（authmode=3时必填）",
+            "minimum": 1,
+            "maximum": 65535,
+            "default": 1813,
+            "example": 1813
+          },
+          "comment": {
+            "type": "string",
+            "description": "备注信息，最多64个字符，不支持特殊字符",
+            "maxLength": 64,
+            "example": ""
+          },
+          "addr_pool": {
+            "type": "string",
+            "description": "客户端地址池，格式为IP范围，多个用逗号分隔",
+            "example": "10.1.1.2-10.1.1.254"
+          },
+          "interface": {
+            "type": "string",
+            "description": "内网线路",
+            "example": "lan1"
+          },
+          "rate_limit_lan": {
+            "type": "integer",
+            "description": "对内网访问限速，0为关闭，1为开启",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 1
+          },
+          "drop_client": {
+            "type": "integer",
+            "description": "禁止客户端互访，0为关闭，1为开启",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 1
+          },
+          "force_pppoe": {
+            "type": "integer",
+            "description": "强制拨号上网，0为关闭，1为开启",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "enhance_check": {
+            "type": "integer",
+            "description": "加强断线检测，0为关闭，1为开启",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 1
+          },
+          "share_deny": {
+            "type": "integer",
+            "description": "共享数超出处理动作：0-踢掉，1-拒绝连接",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "bind_vlan": {
+            "type": "integer",
+            "description": "支持VLAN(QinQ)透传，0为关闭，1为开启",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "verify_vlan": {
+            "type": "integer",
+            "description": "是否校验VLAN（依赖bind_vlan=1时生效），0为不校验，1为校验",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 1
+          },
+          "bind_iface": {
+            "type": "integer",
+            "description": "支持绑定iface，0为关闭，1为开启",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "mtu": {
+            "type": "integer",
+            "description": "MTU值",
+            "minimum": 1000,
+            "maximum": 1492,
+            "default": 1480,
+            "example": 1480
+          },
+          "mru": {
+            "type": "integer",
+            "description": "MRU值",
+            "minimum": 1000,
+            "maximum": 1492,
+            "default": 1480,
+            "example": 1480
+          },
+          "lcp_echo_interval": {
+            "type": "integer",
+            "description": "LCP echo间隔（秒）",
+            "minimum": 1,
+            "maximum": 60,
+            "default": 10,
+            "example": 10
+          },
+          "lcp_echo_failure": {
+            "type": "integer",
+            "description": "LCP echo失败次数",
+            "minimum": 1,
+            "maximum": 60,
+            "default": 3,
+            "example": 3
+          },
+          "maxconnect": {
+            "type": "integer",
+            "description": "客户端最大连接时长（小时），0表示不限制",
+            "minimum": 0,
+            "maximum": 8760,
+            "example": 0
+          },
+          "restart_timer": {
+            "type": "integer",
+            "description": "定时重启PPPoE服务，0为关闭，1为开启",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "restart_week": {
+            "type": "string",
+            "description": "定时重启周期，由星期数字组成（1=周一...7=周日），如1234567表示每天，12345表示周一至周五。仅restart_timer=1时有效",
+            "example": ""
+          },
+          "restart_time": {
+            "type": "string",
+            "description": "定时重启时间，格式HH:MM，多个用逗号分隔如06:00,18:00。仅restart_timer=1时有效",
+            "example": ""
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_auth_pppoe_PppoeServerConfigInput": {
+        "type": "object",
+        "description": "PUT全量修改，条件字段（verify_vlan/restart_week/restart_time）及选输字段无需强制传入",
+        "required": [
+          "enabled",
+          "force_verify_name",
+          "server_ip",
+          "dns1",
+          "dns2",
+          "authmode",
+          "nas_identifier",
+          "nas_ip_address",
+          "radius_ip",
+          "secret",
+          "authport",
+          "accountport",
+          "addr_pool",
+          "interface",
+          "rate_limit_lan",
+          "drop_client",
+          "force_pppoe",
+          "enhance_check",
+          "share_deny",
+          "bind_vlan",
+          "verify_vlan",
+          "bind_iface",
+          "mtu",
+          "mru",
+          "lcp_echo_interval",
+          "lcp_echo_failure",
+          "maxconnect",
+          "restart_timer",
+          "comment"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "string",
+            "description": "服务开启状态",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "example": "no"
+          },
+          "server_name": {
+            "type": "string",
+            "description": "服务端名称",
+            "maxLength": 100,
+            "default": "iKuai",
+            "example": "iKuai"
+          },
+          "force_verify_name": {
+            "type": "integer",
+            "description": "强制校验服务名称，0为不强制，1为强制，不传则不修改",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "server_ip": {
+            "type": "string",
+            "description": "服务器地址，必须为合法IP",
+            "example": "10.1.1.1"
+          },
+          "dns1": {
+            "type": "string",
+            "description": "DNS服务器1，必须为合法IP",
+            "example": "114.114.114.114"
+          },
+          "dns2": {
+            "type": "string",
+            "description": "DNS服务器2，必须为合法IP",
+            "example": "119.29.29.29"
+          },
+          "authmode": {
+            "type": "integer",
+            "description": "认证方式：0-本地账户，1-本地账户空密码，2-任意用户，3-RADIUS",
+            "enum": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "nas_identifier": {
+            "type": "string",
+            "description": "NAS标识（authmode=3时必填，1-60个字符）",
+            "minLength": 1,
+            "maxLength": 60,
+            "example": "iKuai"
+          },
+          "nas_ip_address": {
+            "type": "string",
+            "description": "NAS IP地址（authmode=3时必填，合法IP）",
+            "example": ""
+          },
+          "radius_ip": {
+            "type": "string",
+            "description": "RADIUS服务端IP（authmode=3时必填）",
+            "example": "127.0.0.1"
+          },
+          "secret": {
+            "type": "string",
+            "description": "共享密钥（authmode=3时必填，1-60个字符）",
+            "minLength": 1,
+            "maxLength": 60,
+            "example": "123"
+          },
+          "authport": {
+            "type": "integer",
+            "description": "认证端口（authmode=3时必填）",
+            "minimum": 1,
+            "maximum": 65535,
+            "default": 1812,
+            "example": 1812
+          },
+          "accountport": {
+            "type": "integer",
+            "description": "记账端口（authmode=3时必填）",
+            "minimum": 1,
+            "maximum": 65535,
+            "default": 1813,
+            "example": 1813
+          },
+          "addr_pool": {
+            "type": "string",
+            "description": "客户端地址池，格式为IP范围，多个用逗号分隔",
+            "default": "10.1.1.2-10.1.1.254",
+            "example": "10.1.1.2-10.1.1.254"
+          },
+          "comment": {
+            "type": "string",
+            "description": "备注信息，最多64个字符，不支持特殊字符",
+            "maxLength": 64,
+            "example": ""
+          },
+          "interface": {
+            "type": "string",
+            "description": "内网线路",
+            "default": "lan1",
+            "example": "lan1"
+          },
+          "rate_limit_lan": {
+            "type": "integer",
+            "description": "对内网访问限速，0为关闭，1为开启",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1,
+            "example": 1
+          },
+          "drop_client": {
+            "type": "integer",
+            "description": "禁止客户端互访，0为关闭，1为开启",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1,
+            "example": 1
+          },
+          "force_pppoe": {
+            "type": "integer",
+            "description": "强制拨号上网，0为关闭，1为开启",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "enhance_check": {
+            "type": "integer",
+            "description": "加强断线检测，0为关闭，1为开启",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1,
+            "example": 1
+          },
+          "share_deny": {
+            "type": "integer",
+            "description": "共享数超出处理动作：0-踢掉，1-拒绝连接",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "bind_vlan": {
+            "type": "integer",
+            "description": "支持VLAN(QinQ)透传，0为关闭，1为开启",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "verify_vlan": {
+            "type": "integer",
+            "description": "是否校验VLAN（仅bind_vlan=1时必填），0为不校验，1为校验",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1,
+            "example": 1
+          },
+          "bind_iface": {
+            "type": "integer",
+            "description": "支持绑定iface，0为关闭，1为开启",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "mtu": {
+            "type": "integer",
+            "description": "MTU值",
+            "minimum": 1000,
+            "maximum": 1492,
+            "default": 1480,
+            "example": 1480
+          },
+          "mru": {
+            "type": "integer",
+            "description": "MRU值",
+            "minimum": 1000,
+            "maximum": 1492,
+            "default": 1480,
+            "example": 1480
+          },
+          "lcp_echo_interval": {
+            "type": "integer",
+            "description": "LCP echo间隔（秒）",
+            "minimum": 1,
+            "maximum": 60,
+            "default": 10,
+            "example": 10
+          },
+          "lcp_echo_failure": {
+            "type": "integer",
+            "description": "LCP echo失败次数",
+            "minimum": 1,
+            "maximum": 60,
+            "default": 3,
+            "example": 3
+          },
+          "maxconnect": {
+            "type": "integer",
+            "description": "客户端最大连接时长（小时），0表示不限制",
+            "minimum": 0,
+            "maximum": 8760,
+            "default": 0,
+            "example": 0
+          },
+          "restart_timer": {
+            "type": "integer",
+            "description": "定时重启PPPoE服务，0为关闭，1为开启",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "restart_week": {
+            "type": "string",
+            "description": "定时重启周期，由星期数字组成（1=周一...7=周日），如1234567表示每天。仅restart_timer=1时必填",
+            "example": ""
+          },
+          "restart_time": {
+            "type": "string",
+            "description": "定时重启时间，格式HH:MM，多个用逗号分隔如06:00,18:00。仅restart_timer=1时必填",
+            "example": ""
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_auth_pppoe_PppoeServerConfigResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/auth_auth_pppoe_PppoeServerConfig"
+                }
+              }
+            },
+            "required": [
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "auth_auth_pppoe_UpdateOperationResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/auth_auth_pppoe_UpdateSuccessResponse"
+          },
+          {
+            "$ref": "#/components/schemas/auth_auth_pppoe_UpdateBusinessErrorResponse"
+          }
+        ],
+        "description": "更新/状态变更操作的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：更新成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n"
+      },
+      "auth_auth_pppoe_UpdateSuccessResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0表示更新成功",
+            "const": 0,
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "操作结果消息",
+            "example": "Success"
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_auth_pppoe_UpdateBusinessErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，非0表示内部业务处理失败",
+            "example": 30001,
+            "not": {
+              "const": 0
+            }
+          },
+          "message": {
+            "type": "string",
+            "description": "业务错误消息",
+            "example": "请求参数不合法"
+          },
+          "details": {
+            "type": "array",
+            "description": "业务校验错误明细，部分错误场景返回。\n`field`、`type`、`msg` 的具体内容由实际业务校验规则决定，不固定。\n",
+            "items": {
+              "$ref": "#/components/schemas/auth_auth_pppoe_ValidationErrorDetail"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_auth_pppoe_ValidationErrorDetail": {
+        "type": "object",
+        "required": [
+          "field",
+          "type",
+          "msg"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "出错字段名。\n该值由具体业务决定，可能是单字段名，也可能是组合字段标识。\n",
+            "example": "key1"
+          },
+          "type": {
+            "type": "string",
+            "description": "校验类型，由业务返回",
+            "example": "unique"
+          },
+          "msg": {
+            "type": "string",
+            "description": "具体错误说明，由业务返回",
+            "example": "详细的错误输出"
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_auth_web_services_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "auth_auth_web_services_SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "响应状态码",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "example": "success"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "auth_auth_web_services_WebAuthServiceConfig": {
+        "type": "object",
+        "required": [
+          "id",
+          "enabled",
+          "max_time",
+          "idle_time"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "配置ID",
+            "minimum": 1,
+            "example": 1
+          },
+          "enabled": {
+            "type": "string",
+            "description": "服务开启状态",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "example": "yes"
+          },
+          "max_time": {
+            "type": "integer",
+            "description": "重新认证超时时间（分钟），0表示不限制",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "idle_time": {
+            "type": "integer",
+            "description": "空闲时间自动下线（秒），0表示不限制",
+            "minimum": 0,
+            "default": 60,
+            "example": 60
+          },
+          "enc_ssid_noauth": {
+            "type": "integer",
+            "description": "加密SSID免认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1,
+            "example": 1
+          },
+          "timer_restart": {
+            "type": "integer",
+            "description": "定时重新认证（定时全部踢下线）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "timer_event": {
+            "type": "string",
+            "description": "定时事件，默认为空；设置为period表示时间段开启认证",
+            "example": ""
+          },
+          "timer_restart_week": {
+            "type": "string",
+            "description": "定时重新认证周期（1-7代表周一到周日）",
+            "pattern": "^[1-7]*$",
+            "default": "1234567",
+            "example": "1234567"
+          },
+          "timer_restart_time": {
+            "type": "string",
+            "description": "定时重新认证时间，timer_event为period时为时间范围如08:00-18:00",
+            "default": "07:00",
+            "example": "07:00"
+          },
+          "user_auth": {
+            "type": "integer",
+            "description": "用户密码认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 1
+          },
+          "coupon_auth": {
+            "type": "integer",
+            "description": "优惠券认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 1
+          },
+          "qq_auth": {
+            "type": "integer",
+            "description": "QQ认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "weibo_auth": {
+            "type": "integer",
+            "description": "微博认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "phone_auth": {
+            "type": "integer",
+            "description": "手机认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "static_pwd": {
+            "type": "integer",
+            "description": "固定密码认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 1
+          },
+          "nopasswd": {
+            "type": "integer",
+            "description": "一键认证（无密码）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "weixin": {
+            "type": "integer",
+            "description": "微信认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1,
+            "example": 0
+          },
+          "weixin2": {
+            "type": "integer",
+            "description": "微信扫码认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "weixin_mini": {
+            "type": "integer",
+            "description": "微信小程序认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "facebook_auth": {
+            "type": "integer",
+            "description": "Facebook认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "twitter_auth": {
+            "type": "integer",
+            "description": "Twitter认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "google_auth": {
+            "type": "integer",
+            "description": "Google认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "redpacket_auth": {
+            "type": "integer",
+            "description": "红包认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "hotel_auth": {
+            "type": "integer",
+            "description": "酒店认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "openapi_auth": {
+            "type": "integer",
+            "description": "OpenAPI认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "custom_auth": {
+            "type": "integer",
+            "description": "自定义认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "custom_appkey": {
+            "type": "string",
+            "description": "自定义认证appkey",
+            "default": "",
+            "example": ""
+          },
+          "authip_mode": {
+            "type": "integer",
+            "description": "认证IP方式（0全部IP认证，1部分IP认证）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "allow_tryout": {
+            "type": "integer",
+            "description": "允许试用",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "tryout_time": {
+            "type": "integer",
+            "description": "试用时长（分钟）",
+            "minimum": 0,
+            "default": 30,
+            "example": 30
+          },
+          "auto_auth": {
+            "type": "integer",
+            "description": "开启自动认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "ldap_auth": {
+            "type": "integer",
+            "description": "LDAP协议认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "popups": {
+            "type": "integer",
+            "description": "开启portal弹窗",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1,
+            "example": 1
+          },
+          "popups_ios": {
+            "type": "integer",
+            "description": "开启iOS系统弹窗",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1,
+            "example": 1
+          },
+          "popups_android": {
+            "type": "integer",
+            "description": "开启安卓系统弹窗",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1,
+            "example": 1
+          },
+          "auto_auth_timeout": {
+            "type": "integer",
+            "description": "自动认证有效时长（天）",
+            "minimum": 0,
+            "default": 1,
+            "example": 1
+          },
+          "api_switch": {
+            "type": "integer",
+            "description": "第三方对接开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "api_url": {
+            "type": "string",
+            "description": "第三方对接跳转地址",
+            "example": ""
+          },
+          "passwd": {
+            "type": "string",
+            "description": "固定密码（MD5哈希值）",
+            "pattern": "^[a-fA-F0-9]{32}$",
+            "example": ""
+          },
+          "ipgroup": {
+            "type": "string",
+            "description": "认证IP群组，多个用逗号分隔，格式为IP范围如192.168.1.1-192.168.1.254",
+            "example": ""
+          },
+          "noauth_mac": {
+            "type": "string",
+            "description": "免认证MAC地址，多个用逗号分隔",
+            "example": ""
+          },
+          "whitelist": {
+            "type": "string",
+            "description": "白名单域名（HTTP），多个用逗号分隔",
+            "example": ""
+          },
+          "whitelist_https": {
+            "type": "string",
+            "description": "白名单域名（HTTPS），多个用逗号分隔",
+            "example": ""
+          },
+          "whiteip": {
+            "type": "string",
+            "description": "白名单IP，多个用逗号分隔",
+            "example": ""
+          },
+          "api_radius": {
+            "type": "integer",
+            "description": "开启Radius对接",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "imperceptible": {
+            "type": "integer",
+            "description": "Radius无感知认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "macbind_server": {
+            "type": "string",
+            "description": "MAC绑定服务器地址，为空时使用radius_ip",
+            "example": ""
+          },
+          "nasname": {
+            "type": "string",
+            "description": "Radius NAS名称",
+            "default": "iKuai",
+            "example": "iKuai"
+          },
+          "radius_ip": {
+            "type": "string",
+            "description": "Radius服务器IP",
+            "format": "ipv4",
+            "default": "127.0.0.1",
+            "example": "127.0.0.1"
+          },
+          "radius_key": {
+            "type": "string",
+            "description": "Radius共享密钥",
+            "default": "123",
+            "example": "123"
+          },
+          "radius_authport": {
+            "type": "integer",
+            "description": "Radius认证端口",
+            "minimum": 1,
+            "maximum": 65535,
+            "default": 1812,
+            "example": 1812
+          },
+          "radius_accountport": {
+            "type": "integer",
+            "description": "Radius记账端口",
+            "minimum": 1,
+            "maximum": 65535,
+            "default": 1813,
+            "example": 1813
+          },
+          "radius_interval": {
+            "type": "integer",
+            "description": "发送计费包间隔时长（秒）",
+            "minimum": 1,
+            "default": 60,
+            "example": 60
+          },
+          "radius_basip": {
+            "type": "string",
+            "description": "Portal回调Radius IP",
+            "example": ""
+          },
+          "api_ipchange_url": {
+            "type": "string",
+            "description": "用户IP变更上报地址",
+            "example": ""
+          },
+          "coupon_up": {
+            "type": "integer",
+            "description": "优惠券认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "coupon_down": {
+            "type": "integer",
+            "description": "优惠券认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weixin_up": {
+            "type": "integer",
+            "description": "微信认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weixin_down": {
+            "type": "integer",
+            "description": "微信认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "phone_up": {
+            "type": "integer",
+            "description": "手机认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "phone_down": {
+            "type": "integer",
+            "description": "手机认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "nopasswd_up": {
+            "type": "integer",
+            "description": "一键认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "nopasswd_down": {
+            "type": "integer",
+            "description": "一键认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "static_pwd_up": {
+            "type": "integer",
+            "description": "固定密码认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "static_pwd_down": {
+            "type": "integer",
+            "description": "固定密码认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weibo_up": {
+            "type": "integer",
+            "description": "微博认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weibo_down": {
+            "type": "integer",
+            "description": "微博认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "tryout_up": {
+            "type": "integer",
+            "description": "试用认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "tryout_down": {
+            "type": "integer",
+            "description": "试用认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "qq_up": {
+            "type": "integer",
+            "description": "QQ认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "qq_down": {
+            "type": "integer",
+            "description": "QQ认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "facebook_up": {
+            "type": "integer",
+            "description": "Facebook认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "facebook_down": {
+            "type": "integer",
+            "description": "Facebook认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "google_up": {
+            "type": "integer",
+            "description": "Google认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "google_down": {
+            "type": "integer",
+            "description": "Google认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "twitter_up": {
+            "type": "integer",
+            "description": "Twitter认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "twitter_down": {
+            "type": "integer",
+            "description": "Twitter认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "redpacket_up": {
+            "type": "integer",
+            "description": "红包认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "redpacket_down": {
+            "type": "integer",
+            "description": "红包认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "hotel_up": {
+            "type": "integer",
+            "description": "酒店认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "hotel_down": {
+            "type": "integer",
+            "description": "酒店认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weixin_absorb": {
+            "type": "integer",
+            "description": "微信吸粉（开启后自动启用weixin2扫码）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "https_redirect": {
+            "type": "integer",
+            "description": "HTTPS跳转portal页面",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "user_timeout": {
+            "type": "integer",
+            "description": "用户密码认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "coupon_timeout": {
+            "type": "integer",
+            "description": "优惠券认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "qq_timeout": {
+            "type": "integer",
+            "description": "QQ认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "weibo_timeout": {
+            "type": "integer",
+            "description": "微博认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "phone_timeout": {
+            "type": "integer",
+            "description": "手机认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "static_timeout": {
+            "type": "integer",
+            "description": "固定密码认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "nopasswd_timeout": {
+            "type": "integer",
+            "description": "一键认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "weixin_timeout": {
+            "type": "integer",
+            "description": "微信认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "redpacket_timeout": {
+            "type": "integer",
+            "description": "红包认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "facebook_timeout": {
+            "type": "integer",
+            "description": "Facebook认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "google_timeout": {
+            "type": "integer",
+            "description": "Google认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "twitter_timeout": {
+            "type": "integer",
+            "description": "Twitter认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "tryout_timeout": {
+            "type": "integer",
+            "description": "试用认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "hotel_timeout": {
+            "type": "integer",
+            "description": "酒店认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "user_max_time": {
+            "type": "integer",
+            "description": "用户密码认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "user_idle_time": {
+            "type": "integer",
+            "description": "用户密码认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "coupon_max_time": {
+            "type": "integer",
+            "description": "优惠券认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "coupon_idle_time": {
+            "type": "integer",
+            "description": "优惠券认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "qq_max_time": {
+            "type": "integer",
+            "description": "QQ认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "qq_idle_time": {
+            "type": "integer",
+            "description": "QQ认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weibo_max_time": {
+            "type": "integer",
+            "description": "微博认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weibo_idle_time": {
+            "type": "integer",
+            "description": "微博认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "phone_max_time": {
+            "type": "integer",
+            "description": "手机认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "phone_idle_time": {
+            "type": "integer",
+            "description": "手机认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "static_max_time": {
+            "type": "integer",
+            "description": "固定密码认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "static_idle_time": {
+            "type": "integer",
+            "description": "固定密码认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "nopasswd_max_time": {
+            "type": "integer",
+            "description": "一键认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "nopasswd_idle_time": {
+            "type": "integer",
+            "description": "一键认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weixin_max_time": {
+            "type": "integer",
+            "description": "微信认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weixin_idle_time": {
+            "type": "integer",
+            "description": "微信认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "facebook_max_time": {
+            "type": "integer",
+            "description": "Facebook认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "facebook_idle_time": {
+            "type": "integer",
+            "description": "Facebook认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "google_max_time": {
+            "type": "integer",
+            "description": "Google认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "google_idle_time": {
+            "type": "integer",
+            "description": "Google认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "twitter_max_time": {
+            "type": "integer",
+            "description": "Twitter认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "twitter_idle_time": {
+            "type": "integer",
+            "description": "Twitter认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "redpacket_max_time": {
+            "type": "integer",
+            "description": "红包认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "redpacket_idle_time": {
+            "type": "integer",
+            "description": "红包认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "tryout_max_time": {
+            "type": "integer",
+            "description": "试用认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "tryout_idle_time": {
+            "type": "integer",
+            "description": "试用认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "hotel_max_time": {
+            "type": "integer",
+            "description": "酒店认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "hotel_idle_time": {
+            "type": "integer",
+            "description": "酒店认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "uri_add_apinfo": {
+            "type": "integer",
+            "description": "portal页URL是否追加连接AP信息",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "sync_switch": {
+            "type": "integer",
+            "description": "同步认证开关（开启后需配置interface、group_key、group_id）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "interface": {
+            "type": "string",
+            "description": "同步认证网卡接口",
+            "default": "lan1",
+            "example": "lan1"
+          },
+          "group_key": {
+            "type": "string",
+            "description": "同步认证组密钥",
+            "default": "testing123",
+            "example": "testing123"
+          },
+          "group_id": {
+            "type": "integer",
+            "description": "同步认证组播ID",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "ldap_usergroup": {
+            "type": "string",
+            "description": "LDAP用户所在组路径",
+            "example": ""
+          },
+          "ldap_url": {
+            "type": "string",
+            "description": "LDAP服务器地址",
+            "example": ""
+          },
+          "ldap_port": {
+            "type": "integer",
+            "description": "LDAP端口",
+            "minimum": 1,
+            "maximum": 65535,
+            "default": 389,
+            "example": 389
+          },
+          "ldap_mode": {
+            "type": "integer",
+            "description": "LDAP用户模式（0单用户组，1多用户组）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "ldap_base": {
+            "type": "string",
+            "description": "LDAP base_dn",
+            "example": ""
+          },
+          "ldap_cname": {
+            "type": "string",
+            "description": "LDAP common name属性（cn或sAMAccountName）",
+            "default": "cn",
+            "example": "cn"
+          },
+          "ldap_admin_dn": {
+            "type": "string",
+            "description": "LDAP管理员全路径DN",
+            "example": ""
+          },
+          "ldap_admin_passwd": {
+            "type": "string",
+            "description": "LDAP管理员密码",
+            "example": ""
+          },
+          "ldap_share_count": {
+            "type": "integer",
+            "description": "LDAP允许同时上线个数（0表示不限制）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "proxy_service": {
+            "type": "integer",
+            "description": "HTTPS 443代理服务",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "proxy_ipaddr": {
+            "type": "string",
+            "description": "HTTPS代理IP地址",
+            "format": "ipv4",
+            "example": ""
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_auth_web_services_WebAuthServiceConfigInput": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "max_time",
+          "idle_time"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "string",
+            "description": "服务开启状态",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "example": "yes"
+          },
+          "max_time": {
+            "type": "integer",
+            "description": "重新认证超时时间（分钟），0表示不限制",
+            "minimum": 0,
+            "default": 0,
+            "example": 1200
+          },
+          "idle_time": {
+            "type": "integer",
+            "description": "空闲时间自动下线（秒），0表示不限制",
+            "minimum": 0,
+            "default": 60,
+            "example": 60
+          },
+          "enc_ssid_noauth": {
+            "type": "integer",
+            "description": "加密SSID免认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1,
+            "example": 1
+          },
+          "timer_restart": {
+            "type": "integer",
+            "description": "定时重新认证（定时全部踢下线）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "timer_event": {
+            "type": "string",
+            "description": "定时事件，默认为空；设置为period表示时间段开启认证",
+            "example": ""
+          },
+          "timer_restart_week": {
+            "type": "string",
+            "description": "定时重新认证周期（1-7代表周一到周日）",
+            "pattern": "^[1-7]*$",
+            "default": "1234567",
+            "example": "1234567"
+          },
+          "timer_restart_time": {
+            "type": "string",
+            "description": "定时重新认证时间，timer_event为period时为时间范围如08:00-18:00",
+            "default": "07:00",
+            "example": "07:00"
+          },
+          "user_auth": {
+            "type": "integer",
+            "description": "用户密码认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 1
+          },
+          "coupon_auth": {
+            "type": "integer",
+            "description": "优惠券认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 1
+          },
+          "qq_auth": {
+            "type": "integer",
+            "description": "QQ认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "weibo_auth": {
+            "type": "integer",
+            "description": "微博认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "phone_auth": {
+            "type": "integer",
+            "description": "手机认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "redpacket_auth": {
+            "type": "integer",
+            "description": "红包认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "static_pwd": {
+            "type": "integer",
+            "description": "固定密码认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 1
+          },
+          "nopasswd": {
+            "type": "integer",
+            "description": "一键认证（无密码）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "weixin": {
+            "type": "integer",
+            "description": "微信认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1,
+            "example": 1
+          },
+          "weixin2": {
+            "type": "integer",
+            "description": "微信扫码认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "weixin_mini": {
+            "type": "integer",
+            "description": "微信小程序认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "facebook_auth": {
+            "type": "integer",
+            "description": "Facebook认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "twitter_auth": {
+            "type": "integer",
+            "description": "Twitter认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "google_auth": {
+            "type": "integer",
+            "description": "Google认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "openapi_auth": {
+            "type": "integer",
+            "description": "OpenAPI认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "custom_auth": {
+            "type": "integer",
+            "description": "自定义认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "hotel_auth": {
+            "type": "integer",
+            "description": "酒店认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "custom_appkey": {
+            "type": "string",
+            "description": "自定义认证appkey",
+            "example": ""
+          },
+          "authip_mode": {
+            "type": "integer",
+            "description": "认证IP方式（0全部IP认证，1部分IP认证）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "allow_tryout": {
+            "type": "integer",
+            "description": "允许试用",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "tryout_time": {
+            "type": "integer",
+            "description": "试用时长（分钟）",
+            "minimum": 0,
+            "default": 30,
+            "example": 30
+          },
+          "auto_auth": {
+            "type": "integer",
+            "description": "开启自动认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "ldap_auth": {
+            "type": "integer",
+            "description": "LDAP协议认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "popups": {
+            "type": "integer",
+            "description": "开启portal弹窗",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1,
+            "example": 1
+          },
+          "popups_ios": {
+            "type": "integer",
+            "description": "开启iOS系统弹窗",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1,
+            "example": 1
+          },
+          "popups_android": {
+            "type": "integer",
+            "description": "开启安卓系统弹窗",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1,
+            "example": 1
+          },
+          "auto_auth_timeout": {
+            "type": "integer",
+            "description": "自动认证有效时长（天）",
+            "minimum": 0,
+            "default": 1,
+            "example": 1
+          },
+          "api_switch": {
+            "type": "integer",
+            "description": "第三方对接开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "api_url": {
+            "type": "string",
+            "description": "第三方对接跳转地址",
+            "example": ""
+          },
+          "passwd": {
+            "type": "string",
+            "description": "固定密码（MD5哈希值）",
+            "pattern": "^[a-fA-F0-9]{32}$",
+            "example": "96e79218965eb72c92a549dd5a330112"
+          },
+          "ipgroup": {
+            "type": "string",
+            "description": "认证IP群组，多个用逗号分隔，格式为IP范围如192.168.1.1-192.168.1.254",
+            "example": ""
+          },
+          "noauth_mac": {
+            "type": "string",
+            "description": "免认证MAC地址，多个用逗号分隔",
+            "example": ""
+          },
+          "whitelist": {
+            "type": "string",
+            "description": "白名单域名（HTTP），多个用逗号分隔",
+            "example": ""
+          },
+          "whitelist_https": {
+            "type": "string",
+            "description": "白名单域名（HTTPS），多个用逗号分隔",
+            "example": ""
+          },
+          "whiteip": {
+            "type": "string",
+            "description": "白名单IP，多个用逗号分隔",
+            "example": ""
+          },
+          "api_radius": {
+            "type": "integer",
+            "description": "开启Radius对接",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "imperceptible": {
+            "type": "integer",
+            "description": "Radius无感知认证",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "macbind_server": {
+            "type": "string",
+            "description": "MAC绑定服务器地址，为空时使用radius_ip",
+            "example": ""
+          },
+          "nasname": {
+            "type": "string",
+            "description": "Radius NAS名称",
+            "default": "iKuai",
+            "example": "iKuai"
+          },
+          "radius_ip": {
+            "type": "string",
+            "description": "Radius服务器IP",
+            "format": "ipv4",
+            "example": "127.0.0.1"
+          },
+          "radius_key": {
+            "type": "string",
+            "description": "Radius共享密钥",
+            "example": "123"
+          },
+          "radius_authport": {
+            "type": "integer",
+            "description": "Radius认证端口",
+            "minimum": 1,
+            "maximum": 65535,
+            "default": 1812,
+            "example": 1812
+          },
+          "radius_accountport": {
+            "type": "integer",
+            "description": "Radius记账端口",
+            "minimum": 1,
+            "maximum": 65535,
+            "default": 1813,
+            "example": 1813
+          },
+          "radius_interval": {
+            "type": "integer",
+            "description": "发送计费包间隔时长（秒）",
+            "minimum": 1,
+            "default": 60,
+            "example": 60
+          },
+          "radius_basip": {
+            "type": "string",
+            "description": "Portal回调Radius IP",
+            "example": ""
+          },
+          "api_ipchange_url": {
+            "type": "string",
+            "description": "用户IP变更上报地址",
+            "example": ""
+          },
+          "coupon_up": {
+            "type": "integer",
+            "description": "优惠券认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "coupon_down": {
+            "type": "integer",
+            "description": "优惠券认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weixin_up": {
+            "type": "integer",
+            "description": "微信认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weixin_down": {
+            "type": "integer",
+            "description": "微信认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "phone_up": {
+            "type": "integer",
+            "description": "手机认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "phone_down": {
+            "type": "integer",
+            "description": "手机认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "nopasswd_up": {
+            "type": "integer",
+            "description": "一键认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "nopasswd_down": {
+            "type": "integer",
+            "description": "一键认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "static_pwd_up": {
+            "type": "integer",
+            "description": "固定密码认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "static_pwd_down": {
+            "type": "integer",
+            "description": "固定密码认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weibo_up": {
+            "type": "integer",
+            "description": "微博认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weibo_down": {
+            "type": "integer",
+            "description": "微博认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "tryout_up": {
+            "type": "integer",
+            "description": "试用认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "tryout_down": {
+            "type": "integer",
+            "description": "试用认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "qq_up": {
+            "type": "integer",
+            "description": "QQ认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "qq_down": {
+            "type": "integer",
+            "description": "QQ认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "facebook_up": {
+            "type": "integer",
+            "description": "Facebook认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "facebook_down": {
+            "type": "integer",
+            "description": "Facebook认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "google_up": {
+            "type": "integer",
+            "description": "Google认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "google_down": {
+            "type": "integer",
+            "description": "Google认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "twitter_up": {
+            "type": "integer",
+            "description": "Twitter认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "twitter_down": {
+            "type": "integer",
+            "description": "Twitter认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "redpacket_up": {
+            "type": "integer",
+            "description": "红包认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "redpacket_down": {
+            "type": "integer",
+            "description": "红包认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "hotel_up": {
+            "type": "integer",
+            "description": "酒店认证上传限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "hotel_down": {
+            "type": "integer",
+            "description": "酒店认证下载限速（KByte/s），0不限速",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weixin_absorb": {
+            "type": "integer",
+            "description": "微信吸粉（开启后自动启用weixin2扫码）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "https_redirect": {
+            "type": "integer",
+            "description": "HTTPS跳转portal页面",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "user_timeout": {
+            "type": "integer",
+            "description": "用户密码认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "coupon_timeout": {
+            "type": "integer",
+            "description": "优惠券认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "qq_timeout": {
+            "type": "integer",
+            "description": "QQ认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "weibo_timeout": {
+            "type": "integer",
+            "description": "微博认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "phone_timeout": {
+            "type": "integer",
+            "description": "手机认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "static_timeout": {
+            "type": "integer",
+            "description": "固定密码认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "nopasswd_timeout": {
+            "type": "integer",
+            "description": "一键认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "weixin_timeout": {
+            "type": "integer",
+            "description": "微信认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "redpacket_timeout": {
+            "type": "integer",
+            "description": "红包认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "facebook_timeout": {
+            "type": "integer",
+            "description": "Facebook认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "google_timeout": {
+            "type": "integer",
+            "description": "Google认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "twitter_timeout": {
+            "type": "integer",
+            "description": "Twitter认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "tryout_timeout": {
+            "type": "integer",
+            "description": "试用认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "hotel_timeout": {
+            "type": "integer",
+            "description": "酒店认证独立超时开关",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "user_max_time": {
+            "type": "integer",
+            "description": "用户密码认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "user_idle_time": {
+            "type": "integer",
+            "description": "用户密码认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "coupon_max_time": {
+            "type": "integer",
+            "description": "优惠券认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "coupon_idle_time": {
+            "type": "integer",
+            "description": "优惠券认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "qq_max_time": {
+            "type": "integer",
+            "description": "QQ认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "qq_idle_time": {
+            "type": "integer",
+            "description": "QQ认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weibo_max_time": {
+            "type": "integer",
+            "description": "微博认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weibo_idle_time": {
+            "type": "integer",
+            "description": "微博认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "phone_max_time": {
+            "type": "integer",
+            "description": "手机认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "phone_idle_time": {
+            "type": "integer",
+            "description": "手机认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "static_max_time": {
+            "type": "integer",
+            "description": "固定密码认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "static_idle_time": {
+            "type": "integer",
+            "description": "固定密码认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "nopasswd_max_time": {
+            "type": "integer",
+            "description": "一键认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "nopasswd_idle_time": {
+            "type": "integer",
+            "description": "一键认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weixin_max_time": {
+            "type": "integer",
+            "description": "微信认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "weixin_idle_time": {
+            "type": "integer",
+            "description": "微信认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "facebook_max_time": {
+            "type": "integer",
+            "description": "Facebook认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "facebook_idle_time": {
+            "type": "integer",
+            "description": "Facebook认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "google_max_time": {
+            "type": "integer",
+            "description": "Google认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "google_idle_time": {
+            "type": "integer",
+            "description": "Google认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "twitter_max_time": {
+            "type": "integer",
+            "description": "Twitter认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "twitter_idle_time": {
+            "type": "integer",
+            "description": "Twitter认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "redpacket_max_time": {
+            "type": "integer",
+            "description": "红包认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "redpacket_idle_time": {
+            "type": "integer",
+            "description": "红包认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "tryout_max_time": {
+            "type": "integer",
+            "description": "试用认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "tryout_idle_time": {
+            "type": "integer",
+            "description": "试用认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "hotel_max_time": {
+            "type": "integer",
+            "description": "酒店认证重新认证超时（分钟）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "hotel_idle_time": {
+            "type": "integer",
+            "description": "酒店认证空闲超时下线（秒）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "uri_add_apinfo": {
+            "type": "integer",
+            "description": "portal页URL是否追加连接AP信息",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "sync_switch": {
+            "type": "integer",
+            "description": "同步认证开关（开启后需配置interface、group_key、group_id）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "interface": {
+            "type": "string",
+            "description": "同步认证网卡接口",
+            "example": "lan1"
+          },
+          "group_key": {
+            "type": "string",
+            "description": "同步认证组密钥",
+            "default": "testing123",
+            "example": "testing123"
+          },
+          "group_id": {
+            "type": "integer",
+            "description": "同步认证组播ID",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "ldap_usergroup": {
+            "type": "string",
+            "description": "LDAP用户所在组路径",
+            "example": ""
+          },
+          "ldap_url": {
+            "type": "string",
+            "description": "LDAP服务器地址",
+            "example": ""
+          },
+          "ldap_port": {
+            "type": "integer",
+            "description": "LDAP端口",
+            "minimum": 1,
+            "maximum": 65535,
+            "default": 389,
+            "example": 389
+          },
+          "ldap_mode": {
+            "type": "integer",
+            "description": "LDAP用户模式（0单用户组，1多用户组）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "ldap_base": {
+            "type": "string",
+            "description": "LDAP base_dn",
+            "example": ""
+          },
+          "ldap_cname": {
+            "type": "string",
+            "description": "LDAP common name属性（cn或sAMAccountName）",
+            "default": "cn",
+            "example": "cn"
+          },
+          "ldap_admin_dn": {
+            "type": "string",
+            "description": "LDAP管理员全路径DN",
+            "example": ""
+          },
+          "ldap_admin_passwd": {
+            "type": "string",
+            "description": "LDAP管理员密码",
+            "example": ""
+          },
+          "ldap_share_count": {
+            "type": "integer",
+            "description": "LDAP允许同时上线个数（0表示不限制）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "proxy_service": {
+            "type": "integer",
+            "description": "HTTPS 443代理服务",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "proxy_ipaddr": {
+            "type": "string",
+            "description": "HTTPS代理IP地址",
+            "format": "ipv4",
+            "example": ""
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_auth_web_services_WebAuthServiceConfigResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "响应状态码",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/auth_auth_web_services_WebAuthServiceConfig"
+                }
+              },
+              "interface": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "可用的网卡接口列表（wan和lan）",
+                "example": [
+                  "lan1",
+                  "lan2",
+                  "wan1"
+                ]
+              },
+              "template": {
+                "type": "integer",
+                "description": "是否有自定义模板（0无，1有）",
+                "example": 1
+              }
+            },
+            "required": [
+              "data",
+              "interface",
+              "template"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "auth_authusers_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "auth_authusers_SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "响应状态码",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "example": "success"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "auth_authusers_User": {
+        "type": "object",
+        "required": [
+          "id",
+          "enabled",
+          "username",
+          "passwd",
+          "ppptype"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "账号ID",
+            "minimum": 1,
+            "example": 3
+          },
+          "enabled": {
+            "type": "string",
+            "description": "账号状态",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "example": "yes"
+          },
+          "comment": {
+            "type": "string",
+            "description": "备注信息，最多64个字符，不支持特殊字符",
+            "maxLength": 64,
+            "example": "测试账号"
+          },
+          "username": {
+            "type": "string",
+            "description": "用户名",
+            "minLength": 1,
+            "maxLength": 64,
+            "example": "test001"
+          },
+          "passwd": {
+            "type": "string",
+            "description": "密码（必填，最多64个字符）",
+            "minLength": 1,
+            "maxLength": 64,
+            "example": "123456"
+          },
+          "expires": {
+            "type": "integer",
+            "description": "过期日期（时间戳）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "start_time": {
+            "type": "integer",
+            "description": "开始日期（时间戳）",
+            "minimum": 0,
+            "default": 0,
+            "example": 1766483024
+          },
+          "create_time": {
+            "type": "integer",
+            "description": "创建时间（时间戳）",
+            "minimum": 0,
+            "readOnly": true,
+            "example": 1766483041
+          },
+          "ppptype": {
+            "type": "string",
+            "description": "拨号类型：\n- any: 任意类型\n- pppoe: PPPoE拨号\n- pptp: PPTP拨号\n- l2tp: L2TP拨号\n- ovpn: OpenVPN拨号\n- web: WEB认证\n- pppoe_relay: PPPoE中继\n",
+            "enum": [
+              "any",
+              "pppoe",
+              "pptp",
+              "l2tp",
+              "ovpn",
+              "web",
+              "pppoe_relay",
+              "ike"
+            ],
+            "example": "any"
+          },
+          "pppname": {
+            "type": "string",
+            "description": "PPPoE中继类型使用，选择外网接口",
+            "example": "wan1"
+          },
+          "share": {
+            "type": "integer",
+            "description": "共享数",
+            "minimum": 1,
+            "default": 1,
+            "example": 10
+          },
+          "auto_mac": {
+            "type": "integer",
+            "description": "自动绑定MAC",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "upload": {
+            "type": "integer",
+            "description": "上传限速（KB/s）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "download": {
+            "type": "integer",
+            "description": "下载限速（KB/s）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "ip_type": {
+            "type": "integer",
+            "description": "IP类型（0:固定IP，1:地址池）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "src_addr": {
+            "type": "object",
+            "description": "固定IP或地址池配置。\n- ip_type=0时，使用custom格式，包含IP地址数组\n- ip_type=1时，使用object格式，包含地址池对象数组\n",
+            "properties": {
+              "custom": {
+                "type": "array",
+                "description": "自定义IP地址列表",
+                "items": {
+                  "type": "string",
+                  "format": "ipv4"
+                },
+                "example": [
+                  "10.10.1.1"
+                ]
+              },
+              "object": {
+                "type": "array",
+                "description": "地址池对象列表",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "gp_name": {
+                      "type": "string",
+                      "description": "地址池名称",
+                      "example": "000new11"
+                    },
+                    "type": {
+                      "type": "integer",
+                      "description": "地址池类型",
+                      "enum": [
+                        0,
+                        1,
+                        2,
+                        3,
+                        4,
+                        5,
+                        6
+                      ],
+                      "example": 0
+                    },
+                    "gid": {
+                      "type": "string",
+                      "description": "地址池组ID",
+                      "example": "IPGP1"
+                    }
+                  },
+                  "required": [
+                    "gp_name",
+                    "type",
+                    "gid"
+                  ]
+                }
+              }
+            },
+            "additionalProperties": false,
+            "example": {
+              "custom": [
+                "10.10.1.1"
+              ]
+            }
+          },
+          "mac": {
+            "type": "string",
+            "description": "绑定MAC地址",
+            "pattern": "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
+            "example": ""
+          },
+          "address": {
+            "type": "string",
+            "description": "住址",
+            "maxLength": 512,
+            "example": ""
+          },
+          "name": {
+            "type": "string",
+            "description": "姓名",
+            "maxLength": 128,
+            "example": ""
+          },
+          "phone": {
+            "type": "string",
+            "description": "手机号",
+            "maxLength": 64,
+            "example": ""
+          },
+          "cardid": {
+            "type": "string",
+            "description": "证件号码",
+            "maxLength": 64,
+            "example": ""
+          },
+          "pppoev6_wan": {
+            "type": "string",
+            "description": "PPPoE接口继承WAN的前缀",
+            "example": ""
+          },
+          "packages": {
+            "type": "integer",
+            "description": "套餐类型（对应套餐功能的id，id=0表示自定义）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "bind_vlanid": {
+            "type": "string",
+            "description": "绑定VLANID（0表示不绑定，支持格式2000/2000.400，数字范围1-4090）",
+            "pattern": "^(0|([1-9][0-9]{0,3}|[1-3][0-9]{4}|40[0-8][0-9]|4090)(\\/([1-9][0-9]{0,3}|[1-3][0-9]{4}|40[0-8][0-9]|4090)(\\.([1-9][0-9]{0,3}|[1-3][0-9]{4}|40[0-8][0-9]|4090))?)?)$",
+            "example": "0"
+          },
+          "bind_ifname": {
+            "type": "string",
+            "description": "绑定网卡名称（any表示任意网卡）",
+            "example": "any"
+          },
+          "auto_vlanid": {
+            "type": "integer",
+            "description": "开启自动绑定VLAN",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "tagname": {
+            "type": "string",
+            "description": "标识名称（支持中文/数字/字母/下划线/连字符，不能以符号开头，1-15字符）",
+            "minLength": 0,
+            "maxLength": 64,
+            "pattern": "^[\\\\u4e00-\\\\u9fa5a-zA-Z0-9][\\\\u4e00-\\\\u9fa5a-zA-Z0-9_-]{0,63}$",
+            "example": "test001"
+          },
+          "proxy_username": {
+            "type": "string",
+            "description": "代拨账号",
+            "example": ""
+          },
+          "last_conntime": {
+            "type": "integer",
+            "description": "最后一次连接时间（时间戳）",
+            "minimum": 0,
+            "readOnly": true,
+            "example": 1766484104
+          },
+          "last_offtime": {
+            "type": "integer",
+            "description": "最后一次离线时间（时间戳）",
+            "minimum": 0,
+            "readOnly": true,
+            "example": 0
+          },
+          "duration": {
+            "type": "integer",
+            "description": "连接时长（秒）",
+            "minimum": 0,
+            "readOnly": true,
+            "example": 5709
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_authusers_UserInput": {
+        "type": "object",
+        "required": [
+          "username",
+          "passwd",
+          "enabled",
+          "ppptype",
+          "packages",
+          "upload",
+          "download",
+          "start_time",
+          "expires",
+          "share",
+          "ip_type",
+          "auto_mac",
+          "auto_vlanid",
+          "bind_vlanid",
+          "bind_ifname"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "string",
+            "description": "账号状态",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "example": "yes"
+          },
+          "comment": {
+            "type": "string",
+            "description": "备注信息，最多64个字符，不支持特殊字符",
+            "maxLength": 64,
+            "example": "测试账号"
+          },
+          "username": {
+            "type": "string",
+            "description": "用户名",
+            "minLength": 1,
+            "maxLength": 128,
+            "example": "testuser"
+          },
+          "passwd": {
+            "type": "string",
+            "description": "密码（必填，最多64个字符）",
+            "minLength": 1,
+            "maxLength": 64,
+            "example": "123456"
+          },
+          "expires": {
+            "type": "integer",
+            "description": "过期日期（时间戳）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "start_time": {
+            "type": "integer",
+            "description": "开始日期（时间戳）",
+            "minimum": 0,
+            "default": 0,
+            "example": 1766483024
+          },
+          "ppptype": {
+            "type": "string",
+            "description": "拨号类型",
+            "enum": [
+              "any",
+              "pppoe",
+              "pptp",
+              "l2tp",
+              "ovpn",
+              "web",
+              "pppoe_relay",
+              "ike"
+            ],
+            "example": "pppoe"
+          },
+          "pppname": {
+            "type": "string",
+            "description": "PPPoE中继类型使用，选择外网接口",
+            "example": "wan1"
+          },
+          "share": {
+            "type": "integer",
+            "description": "共享数",
+            "minimum": 1,
+            "default": 1,
+            "example": 1
+          },
+          "auto_mac": {
+            "type": "integer",
+            "description": "自动绑定MAC",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "upload": {
+            "type": "integer",
+            "description": "上传限速（KB/s）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "download": {
+            "type": "integer",
+            "description": "下载限速（KB/s）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "ip_type": {
+            "type": "integer",
+            "description": "IP类型（0:固定IP，1:地址池）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          },
+          "src_addr": {
+            "type": "object",
+            "description": "固定IP或地址池配置",
+            "properties": {
+              "custom": {
+                "type": "object"
+              }
+            },
+            "additionalProperties": true,
+            "example": {
+              "custom": {}
+            }
+          },
+          "mac": {
+            "type": "string",
+            "description": "绑定MAC地址",
+            "pattern": "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
+            "example": ""
+          },
+          "address": {
+            "type": "string",
+            "description": "住址",
+            "maxLength": 512,
+            "example": ""
+          },
+          "name": {
+            "type": "string",
+            "description": "姓名",
+            "maxLength": 128,
+            "example": ""
+          },
+          "phone": {
+            "type": "string",
+            "description": "手机号",
+            "maxLength": 64,
+            "example": ""
+          },
+          "cardid": {
+            "type": "string",
+            "description": "证件号码",
+            "maxLength": 64,
+            "example": ""
+          },
+          "pppoev6_wan": {
+            "type": "string",
+            "description": "PPPoE接口继承WAN的前缀",
+            "example": ""
+          },
+          "packages": {
+            "type": "integer",
+            "description": "套餐类型（对应套餐功能的id，id=0表示自定义）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "bind_vlanid": {
+            "type": "string",
+            "description": "绑定VLANID（0表示不绑定，支持格式2000/2000.400，数字范围1-4090）",
+            "pattern": "^(0|([1-9][0-9]{0,3}|[1-3][0-9]{4}|40[0-8][0-9]|4090)(\\/([1-9][0-9]{0,3}|[1-3][0-9]{4}|40[0-8][0-9]|4090)(\\.([1-9][0-9]{0,3}|[1-3][0-9]{4}|40[0-8][0-9]|4090))?)?)$",
+            "example": "0"
+          },
+          "bind_ifname": {
+            "type": "string",
+            "description": "绑定网卡名称（any表示任意网卡）",
+            "example": "any"
+          },
+          "auto_vlanid": {
+            "type": "integer",
+            "description": "开启自动绑定VLAN",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_authusers_UserUpdateInput": {
+        "type": "object",
+        "required": [
+          "username",
+          "passwd",
+          "enabled",
+          "ppptype",
+          "packages",
+          "upload",
+          "download",
+          "start_time",
+          "expires",
+          "share",
+          "ip_type",
+          "auto_mac",
+          "auto_vlanid",
+          "bind_vlanid",
+          "pppname",
+          "pppoev6_wan",
+          "bind_ifname",
+          "src_addr",
+          "mac",
+          "address",
+          "name",
+          "phone",
+          "cardid",
+          "comment"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "用户名（编辑页不可修改，需带回原值）",
+            "minLength": 1,
+            "maxLength": 64,
+            "example": "testuser"
+          },
+          "passwd": {
+            "type": "string",
+            "description": "密码（最多64个字符）",
+            "minLength": 1,
+            "maxLength": 64,
+            "example": "newpassword"
+          },
+          "enabled": {
+            "type": "string",
+            "description": "账号状态",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "example": "yes"
+          },
+          "ppptype": {
+            "type": "string",
+            "description": "拨号类型",
+            "enum": [
+              "any",
+              "pppoe",
+              "pptp",
+              "l2tp",
+              "ovpn",
+              "web",
+              "pppoe_relay",
+              "ike"
+            ],
+            "example": "any"
+          },
+          "packages": {
+            "type": "integer",
+            "description": "套餐类型（0表示自定义）",
+            "minimum": 0,
+            "example": 0
+          },
+          "upload": {
+            "type": "integer",
+            "description": "上传限速（KB/s）",
+            "minimum": 0,
+            "maximum": 999999,
+            "example": 0
+          },
+          "download": {
+            "type": "integer",
+            "description": "下载限速（KB/s）",
+            "minimum": 0,
+            "maximum": 999999,
+            "example": 0
+          },
+          "start_time": {
+            "type": "integer",
+            "description": "开始日期（时间戳）",
+            "minimum": 0,
+            "example": 1766483024
+          },
+          "expires": {
+            "type": "integer",
+            "description": "过期日期（时间戳，0表示不过期）",
+            "minimum": 0,
+            "example": 0
+          },
+          "share": {
+            "type": "integer",
+            "description": "共享数",
+            "minimum": 1,
+            "maximum": 999,
+            "example": 1
+          },
+          "ip_type": {
+            "type": "integer",
+            "description": "IP类型（0:固定IP，1:地址池）",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "auto_mac": {
+            "type": "integer",
+            "description": "自动绑定MAC",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "auto_vlanid": {
+            "type": "integer",
+            "description": "开启自动绑定VLAN",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "bind_vlanid": {
+            "type": "string",
+            "description": "绑定VLANID（0表示不绑定）",
+            "example": "0"
+          },
+          "pppname": {
+            "type": "string",
+            "description": "PPPoE中继类型使用，选择外网接口",
+            "example": ""
+          },
+          "pppoev6_wan": {
+            "type": "string",
+            "description": "PPPoE接口继承WAN的前缀",
+            "example": ""
+          },
+          "bind_ifname": {
+            "type": "string",
+            "description": "绑定网卡名称（any表示任意网卡）",
+            "example": "any"
+          },
+          "src_addr": {
+            "type": "object",
+            "description": "固定IP或地址池配置",
+            "additionalProperties": true,
+            "example": {
+              "custom": {}
+            }
+          },
+          "mac": {
+            "type": "string",
+            "description": "绑定MAC地址",
+            "example": ""
+          },
+          "address": {
+            "type": "string",
+            "description": "住址",
+            "example": ""
+          },
+          "name": {
+            "type": "string",
+            "description": "姓名",
+            "example": ""
+          },
+          "phone": {
+            "type": "string",
+            "description": "手机号",
+            "example": ""
+          },
+          "cardid": {
+            "type": "string",
+            "description": "证件号码",
+            "example": ""
+          },
+          "comment": {
+            "type": "string",
+            "description": "备注信息，最多64个字符，不支持特殊字符",
+            "maxLength": 64,
+            "example": ""
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_authusers_UserResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "响应状态码",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "example": 1
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/auth_authusers_User"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "auth_authusers_UserListResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "响应状态码",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "总记录数",
+                "example": 25
+              },
+              "data": {
+                "type": "array",
+                "description": "PPP用户账号列表",
+                "items": {
+                  "$ref": "#/components/schemas/auth_authusers_User"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "auth_authusers_CreateOperationResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/auth_authusers_SuccessResponse"
+          },
+          {
+            "$ref": "#/components/schemas/auth_authusers_CreateBusinessErrorResponse"
+          }
+        ],
+        "description": "创建/添加操作的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：创建成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n"
+      },
+      "auth_authusers_CreateBusinessErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，非0表示内部业务处理失败",
+            "example": 30001,
+            "not": {
+              "const": 0
+            }
+          },
+          "message": {
+            "type": "string",
+            "description": "业务错误消息",
+            "example": "请求参数不合法"
+          },
+          "details": {
+            "type": "array",
+            "description": "业务校验错误明细，部分错误场景返回。\n`field`、`type`、`msg` 的具体内容由实际业务校验规则决定，不固定。\n",
+            "items": {
+              "$ref": "#/components/schemas/auth_authusers_ValidationErrorDetail"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_authusers_ValidationErrorDetail": {
+        "type": "object",
+        "required": [
+          "field",
+          "type",
+          "msg"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "出错字段名。\n该值由具体业务决定，可能是单字段名，也可能是组合字段标识。\n",
+            "example": "key1"
+          },
+          "type": {
+            "type": "string",
+            "description": "校验类型，由业务返回",
+            "example": "unique"
+          },
+          "msg": {
+            "type": "string",
+            "description": "具体错误说明，由业务返回",
+            "example": "详细的错误输出"
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_authusers_UpdateOperationResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/auth_authusers_UpdateSuccessResponse"
+          },
+          {
+            "$ref": "#/components/schemas/auth_authusers_UpdateBusinessErrorResponse"
+          }
+        ],
+        "description": "更新/状态变更操作的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：更新成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n"
+      },
+      "auth_authusers_UpdateSuccessResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0表示更新成功",
+            "const": 0,
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "操作结果消息",
+            "example": "success"
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_authusers_UpdateBusinessErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，非0表示内部业务处理失败",
+            "example": 30001,
+            "not": {
+              "const": 0
+            }
+          },
+          "message": {
+            "type": "string",
+            "description": "业务错误消息",
+            "example": "请求参数不合法"
+          },
+          "details": {
+            "type": "array",
+            "description": "业务校验错误明细，部分错误场景返回。\n`field`、`type`、`msg` 的具体内容由实际业务校验规则决定，不固定。\n",
+            "items": {
+              "$ref": "#/components/schemas/auth_authusers_ValidationErrorDetail"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_online_users_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "auth_online_users_SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "success"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "auth_online_users_AuthUser": {
+        "type": "object",
+        "required": [
+          "id",
+          "auth_time",
+          "session",
+          "username",
+          "ppptype",
+          "ip_addr",
+          "mac"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "用户ID",
+            "minimum": 1,
+            "example": 1
+          },
+          "auth_time": {
+            "type": "integer",
+            "description": "认证时间（时间戳）",
+            "minimum": 0,
+            "example": 1766483110
+          },
+          "session": {
+            "type": "string",
+            "description": "SESSION会话ID",
+            "example": "1766483110220428830"
+          },
+          "uid": {
+            "type": "string",
+            "description": "用户ID",
+            "example": "user123"
+          },
+          "username": {
+            "type": "string",
+            "description": "用户名",
+            "minLength": 1,
+            "maxLength": 64,
+            "example": "test001"
+          },
+          "ppptype": {
+            "type": "string",
+            "description": "认证类型：\n- any: 任意认证\n- pppoe: PPPoE认证\n- pptp: PPTP认证\n- l2tp: L2TP认证\n- ovpn: OpenVPN认证\n- web: WEB认证\n- pppoe_relay: PPPoE中继\n- ike: IPSec认证\n",
+            "enum": [
+              "any",
+              "pppoe",
+              "pptp",
+              "l2tp",
+              "ovpn",
+              "web",
+              "pppoe_relay",
+              "ike"
+            ],
+            "example": "pptp"
+          },
+          "pppdev": {
+            "type": "string",
+            "description": "PPPD设备（PPPD认证时必填）",
+            "example": "ppp0"
+          },
+          "ip_addr": {
+            "type": "string",
+            "description": "客户端IP地址",
+            "format": "ipv4",
+            "example": "10.0.0.2"
+          },
+          "ip_addr_int": {
+            "type": "string",
+            "description": "客户端IP地址（整数格式）",
+            "example": "167772162"
+          },
+          "upload": {
+            "type": "integer",
+            "description": "限速上行（kbps）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "download": {
+            "type": "integer",
+            "description": "限速下行（kbps）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "mac": {
+            "type": "string",
+            "description": "MAC地址",
+            "pattern": "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
+            "example": "192.168.3.119"
+          },
+          "interface": {
+            "type": "string",
+            "description": "接口名称",
+            "example": "wan1"
+          },
+          "expires": {
+            "type": "integer",
+            "description": "过期时间（时间戳）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "packages": {
+            "type": "integer",
+            "description": "套餐ID",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          },
+          "packname": {
+            "type": "string",
+            "description": "套餐名称",
+            "example": "基础套餐"
+          },
+          "phone": {
+            "type": "string",
+            "description": "手机号",
+            "pattern": "^[0-9]{11}$",
+            "example": "13800138000"
+          },
+          "name": {
+            "type": "string",
+            "description": "姓名",
+            "example": "张三"
+          },
+          "comment": {
+            "type": "string",
+            "description": "备注信息，最多64个字符，不支持特殊字符",
+            "minLength": 0,
+            "maxLength": 64,
+            "pattern": "^[\\\\u4e00-\\\\u9fa5a-zA-Z0-9][\\\\u4e00-\\\\u9fa5a-zA-Z0-9_-]*$",
+            "example": ""
+          },
+          "proxy_username": {
+            "type": "string",
+            "description": "代拨账号",
+            "example": ""
+          },
+          "pppoev6_wan": {
+            "type": "string",
+            "description": "PPPoE接口继承WAN的前缀",
+            "example": ""
+          },
+          "check_vlan_res": {
+            "type": "integer",
+            "description": "PPPoE的QinQ VLAN检测结果",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 1,
+            "example": 1
+          },
+          "webid": {
+            "type": "integer",
+            "description": "WEB认证类型ID（WEB认证时必填）",
+            "minimum": 0,
+            "default": 0,
+            "example": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_online_users_AuthUserResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "example": 1
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/auth_online_users_AuthUser"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "auth_online_users_AuthUserListResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "总记录数",
+                "example": 25
+              },
+              "data": {
+                "type": "array",
+                "description": "认证用户列表",
+                "items": {
+                  "$ref": "#/components/schemas/auth_online_users_AuthUser"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "auth_packages_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "auth_packages_SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "成功状态码，创建接口中为0",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "example": "success"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "auth_packages_Package": {
+        "type": "object",
+        "required": [
+          "id",
+          "packname",
+          "packtime",
+          "price",
+          "up_speed",
+          "down_speed"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "套餐ID",
+            "minimum": 1,
+            "example": 1
+          },
+          "packname": {
+            "type": "string",
+            "description": "套餐名称（必填，最多15个字符）",
+            "minLength": 1,
+            "maxLength": 15,
+            "example": "test001"
+          },
+          "tagname": {
+            "type": "string",
+            "description": "名称，支持中文、英文、数字、下划线和连字符，1-15个字符，不能以下划线或连字符开头",
+            "maxLength": 15,
+            "example": "test001"
+          },
+          "packtime": {
+            "type": "string",
+            "description": "套餐时间（格式：数字+时间单位）\n- 时间单位：m=月，d=天，h=小时\n- 数字范围：1-999，不能为前导零\n- 示例：3m=3个月，3d=3天，3h=3小时\n",
+            "pattern": "^([1-9][0-9]{0,2})[mdh]$",
+            "example": "12m"
+          },
+          "price": {
+            "type": "integer",
+            "description": "套餐价格",
+            "minimum": 1,
+            "maximum": 99999,
+            "example": 100
+          },
+          "up_speed": {
+            "type": "integer",
+            "description": "上行速率（KB/s）",
+            "minimum": 0,
+            "maximum": 999999,
+            "example": 500
+          },
+          "down_speed": {
+            "type": "integer",
+            "description": "下行速率（KB/s）",
+            "minimum": 0,
+            "maximum": 999999,
+            "example": 500
+          },
+          "comment": {
+            "type": "string",
+            "description": "备注信息，最多64个字符，不支持特殊字符",
+            "maxLength": 64,
+            "example": ""
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_packages_PackageInput": {
+        "type": "object",
+        "required": [
+          "packname",
+          "packtime",
+          "price",
+          "up_speed",
+          "down_speed"
+        ],
+        "properties": {
+          "packname": {
+            "type": "string",
+            "description": "套餐名称（必填，最多15个字符）",
+            "minLength": 1,
+            "maxLength": 15,
+            "example": "基础套餐"
+          },
+          "packtime": {
+            "type": "string",
+            "description": "套餐时间（格式：数字+时间单位）\n- 时间单位：m=月，d=天，h=小时\n- 数字范围：1-999，不能为前导零\n- 示例：3m=3个月，3d=3天，3h=3小时\n",
+            "pattern": "^([1-9][0-9]{0,2})[mdh]$",
+            "example": "3m"
+          },
+          "price": {
+            "type": "integer",
+            "description": "套餐价格",
+            "minimum": 1,
+            "maximum": 99999,
+            "example": 100
+          },
+          "up_speed": {
+            "type": "integer",
+            "description": "上行速率（KB/s）",
+            "minimum": 0,
+            "maximum": 999999,
+            "example": 500
+          },
+          "down_speed": {
+            "type": "integer",
+            "description": "下行速率（KB/s）",
+            "minimum": 0,
+            "maximum": 999999,
+            "example": 1000
+          },
+          "comment": {
+            "type": "string",
+            "description": "备注信息，最多64个字符，不支持特殊字符",
+            "maxLength": 64,
+            "example": "月度基础套餐"
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_packages_PackageResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "example": 1
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/auth_packages_Package"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "auth_packages_PackageListResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "总记录数",
+                "example": 25
+              },
+              "data": {
+                "type": "array",
+                "description": "套餐列表",
+                "items": {
+                  "$ref": "#/components/schemas/auth_packages_Package"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "auth_packages_CreateOperationResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/auth_packages_SuccessResponse"
+          },
+          {
+            "$ref": "#/components/schemas/auth_packages_CreateBusinessErrorResponse"
+          }
+        ],
+        "description": "创建/添加操作的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：创建成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n"
+      },
+      "auth_packages_CreateBusinessErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，非0表示内部业务处理失败",
+            "example": 30001,
+            "not": {
+              "const": 0
+            }
+          },
+          "message": {
+            "type": "string",
+            "description": "业务错误消息",
+            "example": "请求参数不合法"
+          },
+          "details": {
+            "type": "array",
+            "description": "业务校验错误明细，部分错误场景返回。\n`field`、`type`、`msg` 的具体内容由实际业务校验规则决定，不固定。\n",
+            "items": {
+              "$ref": "#/components/schemas/auth_packages_ValidationErrorDetail"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_packages_ValidationErrorDetail": {
+        "type": "object",
+        "required": [
+          "field",
+          "type",
+          "msg"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "出错字段名。\n该值由具体业务决定，可能是单字段名，也可能是组合字段标识。\n",
+            "example": "key1"
+          },
+          "type": {
+            "type": "string",
+            "description": "校验类型，由业务返回",
+            "example": "unique"
+          },
+          "msg": {
+            "type": "string",
+            "description": "具体错误说明，由业务返回",
+            "example": "详细的错误输出"
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_packages_UpdateOperationResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/auth_packages_UpdateSuccessResponse"
+          },
+          {
+            "$ref": "#/components/schemas/auth_packages_UpdateBusinessErrorResponse"
+          }
+        ],
+        "description": "更新/状态变更操作的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：更新成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n"
+      },
+      "auth_packages_UpdateSuccessResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0表示更新成功",
+            "const": 0,
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "操作结果消息",
+            "example": "success"
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_packages_UpdateBusinessErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，非0表示内部业务处理失败",
+            "example": 30001,
+            "not": {
+              "const": 0
+            }
+          },
+          "message": {
+            "type": "string",
+            "description": "业务错误消息",
+            "example": "请求参数不合法"
+          },
+          "details": {
+            "type": "array",
+            "description": "业务校验错误明细，部分错误场景返回。\n`field`、`type`、`msg` 的具体内容由实际业务校验规则决定，不固定。\n",
+            "items": {
+              "$ref": "#/components/schemas/auth_packages_ValidationErrorDetail"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "x-tagGroups": [
+    {
+      "name": "认证服务",
+      "tags": [
+        "official_auth_auth_pppoe",
+        "official_auth_auth_web_services",
+        "official_auth_authusers",
+        "official_auth_online_users",
+        "official_auth_packages"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5109 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "爱快 OpenAPI - 日志",
+    "version": "1.0.0",
+    "license": {
+      "name": "内部测试文档",
+      "url": "http://192.168.9.1/"
+    },
+    "description": "来源于 `ikuai-doc/openapi_specs/log/`。\n\n为避免 Redoc 单页一次性加载全部 API 导致浏览器 heap 过高，部署版按分类拆分。"
+  },
+  "servers": [
+    {
+      "url": "http://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTP 地址"
+    },
+    {
+      "url": "https://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTPS 地址"
+    },
+    {
+      "url": "http://192.168.99.202",
+      "description": "VMware 测试环境 LAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.202",
+      "description": "VMware 测试环境 LAN1 HTTPS"
+    },
+    {
+      "url": "http://192.168.99.201",
+      "description": "VMware 测试环境 WAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.201",
+      "description": "VMware 测试环境 WAN1 HTTPS"
+    }
+  ],
+  "tags": [
+    {
+      "name": "official_log_log_arp",
+      "x-displayName": "ARP日志管理API",
+      "description": "来源文件: `log/log-arp.json`"
+    },
+    {
+      "name": "official_log_log_auth",
+      "x-displayName": "认证日志管理API",
+      "description": "来源文件: `log/log-auth.json`"
+    },
+    {
+      "name": "official_log_log_ddns",
+      "x-displayName": "动态域名日志管理API",
+      "description": "来源文件: `log/log-ddns.json`"
+    },
+    {
+      "name": "official_log_log_dhcp",
+      "x-displayName": "DHCP日志管理API",
+      "description": "来源文件: `log/log-dhcp.json`"
+    },
+    {
+      "name": "official_log_log_message_center",
+      "x-displayName": "消息中心API",
+      "description": "来源文件: `log/log-message-center.json`"
+    },
+    {
+      "name": "official_log_log_notice",
+      "x-displayName": "推送通知日志管理API",
+      "description": "来源文件: `log/log-notice.json`"
+    },
+    {
+      "name": "official_log_log_pppoe",
+      "x-displayName": "外网拨号日志管理API",
+      "description": "来源文件: `log/log-pppoe.json`"
+    },
+    {
+      "name": "official_log_log_system",
+      "x-displayName": "系统日志管理API",
+      "description": "来源文件: `log/log-system.json`"
+    },
+    {
+      "name": "official_log_log_terminal_presence",
+      "x-displayName": "终端上下线日志API",
+      "description": "来源文件: `log/log-terminal-presence.json`"
+    },
+    {
+      "name": "official_log_log_url_visits",
+      "x-displayName": "网址浏览记录API",
+      "description": "来源文件: `log/log-url-visits.json`"
+    },
+    {
+      "name": "official_log_log_warnings",
+      "x-displayName": "告警信息API",
+      "description": "来源文件: `log/log-warnings.json`"
+    },
+    {
+      "name": "official_log_log_web_activity",
+      "x-displayName": "WEB操作日志管理API",
+      "description": "来源文件: `log/log-web-activity.json`"
+    },
+    {
+      "name": "official_log_log_wireless_client",
+      "x-displayName": "无线终端日志管理API",
+      "description": "来源文件: `log/log-wireless-client.json`"
+    }
+  ],
+  "paths": {
+    "/api/v4.0/log/arp": {
+      "get": {
+        "summary": "获取ARP日志列表",
+        "description": "获取ARP日志记录列表。\n支持过滤和分页功能，可以查询ARP地址欺骗等安全事件。\n",
+        "operationId": "listArpLogs",
+        "tags": [
+          "official_log_log_arp"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/log_log_arp_pageParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_arp_limitParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_arp_orderParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_arp_orderByParam"
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "description": "模糊匹配字段列表，支持 content",
+            "schema": {
+              "type": "string"
+            },
+            "example": "content"
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "description": "模糊匹配内容",
+            "schema": {
+              "type": "string"
+            },
+            "example": "地址欺骗"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 单条件：filter=id==1\n- AND条件：filter=id>100&filter=timestamp<1736475000\n- OR条件：filter=content==欺骗,content==攻击\n- 时间范围：filter=timestamp>1736472000&filter=timestamp<1736475000\n",
+            "schema": {
+              "type": "string"
+            },
+            "example": "id==1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取ARP日志列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_arp_ArpLogListResponse"
+                },
+                "example": {
+                  "message": "Success",
+                  "results": {
+                    "total": 2,
+                    "data": [
+                      {
+                        "content": "检测到一个ARP地址欺骗在接口(eth0): 192.168.0.14 08:9b:4b:44:ec:b6->88:68:4b:e4:f8:ef",
+                        "id": 1,
+                        "timestamp": 1736472037
+                      },
+                      {
+                        "content": "检测到一个ARP地址欺骗在接口(_vlan31): 192.168.31.6 24:14:07:0f:5c:f3->f2:a5:cf:d3:fd:6c",
+                        "id": 2,
+                        "timestamp": 1736472041
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/log_log_arp_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_arp_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_arp_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_arp_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "delete": {
+        "summary": "删除ARP日志",
+        "description": "清空所有ARP日志记录。\n此操作不可恢复，请谨慎操作。\n",
+        "operationId": "clearArpLogs",
+        "tags": [
+          "official_log_log_arp"
+        ],
+        "responses": {
+          "200": {
+            "description": "ARP日志清空成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_arp_SuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_arp_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_arp_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_arp_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/log/auth": {
+      "get": {
+        "summary": "获取认证日志列表",
+        "description": "获取用户认证日志记录列表。\n支持过滤和分页功能，可以查询不同类型的VPN认证记录。\n",
+        "operationId": "listAuthLogs",
+        "tags": [
+          "official_log_log_auth"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/log_log_auth_pageParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_auth_limitParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_auth_orderParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_auth_orderByParam"
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "description": "模糊匹配字段列表，支持 username, macip, ip_addr",
+            "schema": {
+              "type": "string"
+            },
+            "example": "username,macip"
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "description": "模糊匹配内容",
+            "schema": {
+              "type": "string"
+            },
+            "example": "test001"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 单条件：filter=ppptype==l2tp\n- AND条件：filter=ppptype==l2tp&filter=result==认证成功\n- OR条件：filter=username==test001,username==test002\n- 时间范围：filter=timestamp>1736474000&filter=timestamp<1736528000\n",
+            "schema": {
+              "type": "string"
+            },
+            "example": "ppptype==l2tp"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取认证日志列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_auth_AuthLogListResponse"
+                },
+                "example": {
+                  "message": "Success",
+                  "results": {
+                    "total": 2,
+                    "data": [
+                      {
+                        "id": 1,
+                        "timestamp": 1736474741,
+                        "username": "test001",
+                        "macip": "123.116.190.223",
+                        "ppptype": "l2tp",
+                        "result": "认证成功",
+                        "ip_addr": "192.168.30.101",
+                        "webid": 0,
+                        "event": "--",
+                        "interface": "--"
+                      },
+                      {
+                        "id": 2,
+                        "timestamp": 1736527419,
+                        "username": "test002",
+                        "macip": "37.19.205.242",
+                        "ppptype": "l2tp",
+                        "result": "认证成功",
+                        "ip_addr": "192.168.30.106",
+                        "webid": 0,
+                        "event": "--",
+                        "interface": "--"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/log_log_auth_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_auth_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_auth_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_auth_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "delete": {
+        "summary": "清空认证日志",
+        "description": "清空所有用户认证日志记录。\n此操作不可恢复，请谨慎操作。\n",
+        "operationId": "clearAuthLogs",
+        "tags": [
+          "official_log_log_auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "认证日志清空成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_auth_SuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_auth_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_auth_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_auth_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/log/ddns": {
+      "get": {
+        "summary": "获取动态域名日志列表",
+        "description": "获取动态域名日志记录列表。\n支持过滤和分页功能，可以查询动态域名解析等记录。\n",
+        "operationId": "listDdnsLogs",
+        "tags": [
+          "official_log_log_ddns"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/log_log_ddns_pageParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_ddns_limitParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_ddns_orderParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_ddns_orderByParam"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 单条件：filter=status==success\n- AND条件：filter=status==success&filter=domain==example.com\n- OR条件：filter=status==success,status==failure\n- 时间范围：filter=timestamp>1763450000&filter=timestamp<1763455000\n",
+            "schema": {
+              "type": "string"
+            },
+            "example": "status==success"
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "description": "模糊匹配字段列表，支持 domain, status, message",
+            "schema": {
+              "type": "string"
+            },
+            "example": "domain,status"
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "description": "模糊匹配内容",
+            "schema": {
+              "type": "string"
+            },
+            "example": "example.com"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取动态域名日志列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_ddns_DdnsLogListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/log_log_ddns_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_ddns_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_ddns_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_ddns_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "delete": {
+        "summary": "清空动态域名日志",
+        "description": "清空所有动态域名日志记录。\n此操作不可恢复，请谨慎操作。\n",
+        "operationId": "clearDdnsLogs",
+        "tags": [
+          "official_log_log_ddns"
+        ],
+        "responses": {
+          "200": {
+            "description": "动态域名日志清空成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_ddns_SuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_ddns_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_ddns_Forbidden"
+          },
+          "500": {
+            "description": "清空日志异常",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_ddns_DdnsLogErrorResponse"
+                },
+                "example": {
+                  "message": "清空动态域名日志异常"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/log/dhcp": {
+      "get": {
+        "summary": "获取DHCP日志列表",
+        "description": "获取DHCP日志记录列表。\n支持过滤和分页功能，可以查询DHCP协议交互等记录。\n",
+        "operationId": "listDhcpLogs",
+        "tags": [
+          "official_log_log_dhcp"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/log_log_dhcp_pageParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_dhcp_limitParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_dhcp_orderParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_dhcp_orderByParam"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 单条件：filter=msgtype==DHCPACK\n- AND条件：filter=msgtype==DHCPACK&filter=interface==lan1\n- OR条件：filter=msgtype==DHCPACK,msgtype==DHCPOFFER\n- MAC地址过滤：filter=mac==a6:8d:9a:61:96:90\n- 时间范围：filter=timestamp>1761842000&filter=timestamp<1761843000\n",
+            "schema": {
+              "type": "string"
+            },
+            "example": "msgtype==DHCPACK"
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "description": "模糊匹配字段列表，支持 msgtype, interface, ip_addr, mac",
+            "schema": {
+              "type": "string"
+            },
+            "example": "msgtype,interface"
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "description": "模糊匹配内容",
+            "schema": {
+              "type": "string"
+            },
+            "example": "DHCPACK"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取DHCP日志列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_dhcp_DhcpLogListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/log_log_dhcp_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_dhcp_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_dhcp_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_dhcp_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "delete": {
+        "summary": "清空DHCP日志",
+        "description": "清空所有DHCP日志记录。\n此操作不可恢复，请谨慎操作。\n",
+        "operationId": "clearDhcpLogs",
+        "tags": [
+          "official_log_log_dhcp"
+        ],
+        "responses": {
+          "200": {
+            "description": "DHCP日志清空成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_dhcp_SuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_dhcp_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_dhcp_Forbidden"
+          },
+          "500": {
+            "description": "清空日志异常",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_dhcp_DhcpLogErrorResponse"
+                },
+                "example": {
+                  "message": "清空DHCP日志异常"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/log/message-center": {
+      "get": {
+        "summary": "获取消息中心列表",
+        "description": "获取消息中心通知列表。\n支持按消息类型、已读状态、时间戳等字段过滤，也支持按标题、详情等字段模糊搜索。\n",
+        "operationId": "listMessageCenterMessages",
+        "tags": [
+          "official_log_log_message_center"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/log_log_message_center_pageParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_message_center_limitParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_message_center_orderParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_message_center_orderByParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_message_center_filterParam"
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "description": "模糊搜索字段名，与 pattern 联合使用，支持 title、detail",
+            "schema": {
+              "type": "string"
+            },
+            "example": "title,detail"
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "description": "模糊搜索关键词，与 key 联合使用",
+            "schema": {
+              "type": "string"
+            },
+            "example": "升级"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取消息中心列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_message_center_MessageNotificationListResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success",
+                  "results": {
+                    "total": 2,
+                    "data": [
+                      {
+                        "id": 1,
+                        "timestamp": 1778763600,
+                        "title": "发现新版本",
+                        "type": 1,
+                        "detail": "检测到可升级版本 4.0.111",
+                        "image": "",
+                        "status": 0
+                      },
+                      {
+                        "id": 2,
+                        "timestamp": 1778756400,
+                        "title": "自动备份成功",
+                        "type": 2,
+                        "detail": "配置文件自动备份已完成",
+                        "image": "",
+                        "status": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/log_log_message_center_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_message_center_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_message_center_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_message_center_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/log/notice": {
+      "get": {
+        "summary": "获取推送通知日志列表",
+        "description": "获取推送通知日志记录列表。\n支持过滤和分页功能，可以查询各类推送通知记录。\n",
+        "operationId": "listNoticeLogs",
+        "tags": [
+          "official_log_log_notice"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/log_log_notice_pageParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_notice_limitParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_notice_orderParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_notice_orderByParam"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 单条件：filter=type==email\n- AND条件：filter=type==email&filter=ip_addr==192.168.1.100\n- OR条件：filter=type==email,type==sms\n- 事件过滤：filter=event==通知发送成功\n- 时间范围：filter=timestamp>1762342000&filter=timestamp<1762343000\n",
+            "schema": {
+              "type": "string"
+            },
+            "example": "type==email"
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "description": "模糊匹配字段列表，支持 type, ip_addr, event",
+            "schema": {
+              "type": "string"
+            },
+            "example": "type,event"
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "description": "模糊匹配内容",
+            "schema": {
+              "type": "string"
+            },
+            "example": "通知"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取推送通知日志列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_notice_NoticeLogListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/log_log_notice_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_notice_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_notice_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_notice_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "delete": {
+        "summary": "清空推送通知日志",
+        "description": "清空所有推送通知日志记录。\n此操作不可恢复，请谨慎操作。\n",
+        "operationId": "clearNoticeLogs",
+        "tags": [
+          "official_log_log_notice"
+        ],
+        "responses": {
+          "200": {
+            "description": "推送通知日志清空成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_notice_SuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_notice_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_notice_Forbidden"
+          },
+          "500": {
+            "description": "清空日志异常",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_notice_NoticeLogErrorResponse"
+                },
+                "example": {
+                  "message": "清空推送通知日志异常"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/log/pppoe": {
+      "get": {
+        "summary": "获取外网拨号日志列表",
+        "description": "获取外网拨号日志记录列表。\n支持过滤和分页功能，可以查询PPP连接状态等信息。\n",
+        "operationId": "listPppoeLogs",
+        "tags": [
+          "official_log_log_pppoe"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/log_log_pppoe_pageParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_pppoe_limitParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_pppoe_orderParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_pppoe_orderByParam"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 单条件：filter=interface==adsl1\n- AND条件：filter=interface==adsl1&filter=content==pppd\n- OR条件：filter=interface==adsl1,interface==wan2_1\n- 内容过滤：filter=content==Connected\n- 时间范围：filter=timestamp>1762342000&filter=timestamp<1762343000\n",
+            "schema": {
+              "type": "string"
+            },
+            "example": "interface==adsl1"
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "description": "模糊匹配字段列表，支持 interface, content",
+            "schema": {
+              "type": "string"
+            },
+            "example": "interface,content"
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "description": "模糊匹配内容",
+            "schema": {
+              "type": "string"
+            },
+            "example": "pppd"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取外网拨号日志列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_pppoe_PppoeLogListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/log_log_pppoe_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_pppoe_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_pppoe_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_pppoe_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "delete": {
+        "summary": "清空外网拨号日志",
+        "description": "清空所有外网拨号日志记录。\n此操作不可恢复，请谨慎操作。\n",
+        "operationId": "clearPppoeLogs",
+        "tags": [
+          "official_log_log_pppoe"
+        ],
+        "responses": {
+          "200": {
+            "description": "外网拨号日志清空成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_pppoe_SuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_pppoe_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_pppoe_Forbidden"
+          },
+          "500": {
+            "description": "清空日志异常",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_pppoe_PppoeLogErrorResponse"
+                },
+                "example": {
+                  "message": "清空外网拨号日志异常"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/log/system": {
+      "get": {
+        "summary": "获取系统日志列表",
+        "description": "获取系统日志记录列表。\n支持过滤和分页功能，可以查询系统运行状态等记录。\n",
+        "operationId": "listSystemLogs",
+        "tags": [
+          "official_log_log_system"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/log_log_system_pageParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_system_limitParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_system_orderParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_system_orderByParam"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 单条件：filter=level==error\n- AND条件：filter=level==error&filter=module==system\n- OR条件：filter=level==error,level==warning\n- 模块过滤：filter=module==kernel\n- 时间范围：filter=timestamp>1763450000&filter=timestamp<1763455000\n",
+            "schema": {
+              "type": "string"
+            },
+            "example": "level==error"
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "description": "模糊匹配字段列表，支持 level, module, message, process",
+            "schema": {
+              "type": "string"
+            },
+            "example": "level,module"
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "description": "模糊匹配内容",
+            "schema": {
+              "type": "string"
+            },
+            "example": "error"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取系统日志列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_system_SystemLogListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/log_log_system_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_system_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_system_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_system_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "delete": {
+        "summary": "清空系统日志",
+        "description": "清空所有系统日志记录。\n此操作不可恢复，请谨慎操作。\n",
+        "operationId": "clearSystemLogs",
+        "tags": [
+          "official_log_log_system"
+        ],
+        "responses": {
+          "200": {
+            "description": "系统日志清空成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_system_SuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_system_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_system_Forbidden"
+          },
+          "500": {
+            "description": "清空日志异常",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_system_SystemLogErrorResponse"
+                },
+                "example": {
+                  "message": "清空系统日志异常"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/log/terminal-presence": {
+      "get": {
+        "summary": "获取终端上下线日志列表",
+        "description": "获取终端上下线日志记录列表。\n支持分页、排序、过滤、时间范围查询和模糊匹配。\n",
+        "operationId": "listTerminalPresenceLogs",
+        "tags": [
+          "official_log_log_terminal_presence"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/log_log_terminal_presence_pageParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_terminal_presence_limitParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_terminal_presence_orderParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_terminal_presence_orderByParam"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 单条件：filter=ip_addr==192.168.1.100\n- AND条件：filter=ip_addr==192.168.1.100&filter=mac==08:9b:4b:00:10:6e\n- OR条件：filter=systype==Windows,systype==Android\n- 时间范围：filter=timestamp>1761842000&filter=timestamp<1761843000\n",
+            "schema": {
+              "type": "string"
+            },
+            "example": "ip_addr==192.168.1.100"
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "description": "模糊匹配字段列表，支持 mac, ip_addr, systype, devtype, client_model, comment, username, termname",
+            "schema": {
+              "type": "string"
+            },
+            "example": "ip_addr,mac,username"
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "description": "模糊匹配内容",
+            "schema": {
+              "type": "string"
+            },
+            "example": "192.168.1"
+          },
+          {
+            "name": "starttime",
+            "in": "query",
+            "description": "查询开始时间，Unix 时间戳，非必填，用于限定查询时间范围",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1761842000
+          },
+          {
+            "name": "stoptime",
+            "in": "query",
+            "description": "查询结束时间，Unix 时间戳，非必填，用于限定查询时间范围",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1761843000
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取终端上下线日志列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_terminal_presence_TerminalPresenceLogListResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success",
+                  "results": {
+                    "total": 1,
+                    "data": [
+                      {
+                        "comment": "",
+                        "id": 47,
+                        "timestamp": 1778232965,
+                        "logout_time": 1778233560,
+                        "online_time": 595,
+                        "ip_addr": "192.168.99.102",
+                        "username": "",
+                        "mac": "68:da:73:a1:d9:01",
+                        "total_up": 743721,
+                        "total_down": 1953505,
+                        "ipv4_gnames": "",
+                        "date_time": "2026-05-08 17:36:05",
+                        "termname": "",
+                        "mac_gnames": "",
+                        "ipv6_gnames": "",
+                        "icon": "1_102",
+                        "auth": 0,
+                        "systype": "MacOS",
+                        "today_total": 0,
+                        "devtype": "Apple",
+                        "vlan_id": 0,
+                        "client_model": "",
+                        "client_typeid": 102000104
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/log_log_terminal_presence_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_terminal_presence_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_terminal_presence_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_terminal_presence_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/log/url-visits": {
+      "get": {
+        "summary": "获取网址浏览记录列表",
+        "description": "获取终端网址浏览记录列表。\n支持分页、时间范围查询和关键词搜索。\nlimit 默认 20，最大 500，超过最大值时按 500 处理。\n未传入时间范围时默认查询当天 00:00 至当前时间；最大查询跨度为 7 天，超出时自动按 stoptime 向前截取 7 天。\n当 limit、starttime 或 stoptime 不符合查询约束时，接口不会直接返回参数错误，而是按上述规则自动调整后再查询。\n时间范围较大时，请使用分页参数分批获取，避免单次返回数据过大。\n",
+        "operationId": "listUrlVisitLogs",
+        "tags": [
+          "official_log_log_url_visits"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/log_log_url_visits_pageParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_url_visits_limitParam"
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "description": "搜索关键词，根据索引自动匹配终端 IP、MAC、访问主机名或终端备注",
+            "schema": {
+              "type": "string"
+            },
+            "example": "example.com"
+          },
+          {
+            "name": "starttime",
+            "in": "query",
+            "description": "查询开始时间，Unix 时间戳，非必填；缺失、格式不合法或晚于 stoptime 时，服务端会自动调整为 stoptime 所在日期的 00:00",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1761842000
+          },
+          {
+            "name": "stoptime",
+            "in": "query",
+            "description": "查询结束时间，Unix 时间戳，非必填；缺失、格式不合法或晚于当前时间时，服务端会自动调整为当前时间",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": 1761843000
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取网址浏览记录列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_url_visits_UrlVisitLogListResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success",
+                  "results": {
+                    "data": [
+                      {
+                        "id": 2001,
+                        "timestamp": 1761842271,
+                        "ip_addr": "192.168.1.100",
+                        "mac": "08:9b:4b:00:10:6e",
+                        "host": "www.example.com",
+                        "uri": "/news/detail?id=1",
+                        "comment": "办公终端",
+                        "appname": "浏览器",
+                        "icon": "browser",
+                        "client_model": "ThinkPad",
+                        "client_type": "PC"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/log_log_url_visits_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_url_visits_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_url_visits_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_url_visits_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "delete": {
+        "summary": "清空网址浏览记录",
+        "description": "清空网址浏览记录。\n本接口用于清空全部网址浏览记录，不支持按时间范围清空。\n此操作不可恢复，请谨慎操作。\n",
+        "operationId": "clearUrlVisitLogs",
+        "tags": [
+          "official_log_log_url_visits"
+        ],
+        "responses": {
+          "200": {
+            "description": "网址浏览记录清空成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_url_visits_SuccessResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_url_visits_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_url_visits_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_url_visits_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/log/warnings": {
+      "get": {
+        "summary": "获取告警信息列表",
+        "description": "获取设备告警信息列表。\n支持按告警类型、告警事件、告警等级、已读状态、时间戳等字段过滤。\n",
+        "operationId": "listWarnings",
+        "tags": [
+          "official_log_log_warnings"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/log_log_warnings_pageParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_warnings_limitParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_warnings_orderParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_warnings_orderByParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_warnings_filterParam"
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "description": "模糊搜索字段名，与 pattern 联合使用，支持 event、title、detail、customize",
+            "schema": {
+              "type": "string"
+            },
+            "example": "title,detail"
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "description": "模糊搜索关键词，与 key 联合使用",
+            "schema": {
+              "type": "string"
+            },
+            "example": "CPU"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取告警信息列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_warnings_WarningListResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success",
+                  "results": {
+                    "total": 2,
+                    "data": [
+                      {
+                        "id": 1,
+                        "timestamp": 1778763600,
+                        "event": "CPU",
+                        "title": "CPU使用率过高",
+                        "type": 1,
+                        "level": 2,
+                        "detail": "CPU使用率持续超过阈值",
+                        "customize": "",
+                        "status": 0
+                      },
+                      {
+                        "id": 2,
+                        "timestamp": 1778756400,
+                        "event": "AP_CHUTIL",
+                        "title": "AP信道利用率过高",
+                        "type": 2,
+                        "level": 1,
+                        "detail": "AP信道利用率超过阈值",
+                        "customize": "00:11:22:33:44:55",
+                        "status": 1
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/log_log_warnings_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_warnings_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_warnings_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_warnings_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/log/web_activity": {
+      "get": {
+        "summary": "获取WEB操作日志列表",
+        "description": "获取用户WEB操作日志记录列表。\n支持过滤和分页功能，可以查询用户登录、配置操作等记录。\n",
+        "operationId": "listWebActivityLogs",
+        "tags": [
+          "official_log_log_web_activity"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/log_log_web_activity_pageParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_web_activity_limitParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_web_activity_orderParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_web_activity_orderByParam"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 单条件：filter=event==登录\n- AND条件：filter=event==登录&filter=username==admin\n- OR条件：filter=event==登录,event==登出\n- 用户过滤：filter=username==admin\n- IP地址过滤：filter=ip_addr==192.168.99.101\n- 时间范围：filter=timestamp>1763779000&filter=timestamp<1763780000\n",
+            "schema": {
+              "type": "string"
+            },
+            "example": "event==登录"
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "description": "模糊匹配字段列表，支持 username, ip_addr, function, event",
+            "schema": {
+              "type": "string"
+            },
+            "example": "username,event"
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "description": "模糊匹配内容",
+            "schema": {
+              "type": "string"
+            },
+            "example": "登录"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取WEB操作日志列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_web_activity_WebActivityLogListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/log_log_web_activity_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_web_activity_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_web_activity_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_web_activity_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "delete": {
+        "summary": "清空WEB操作日志",
+        "description": "清空所有WEB操作日志记录。\n此操作不可恢复，请谨慎操作。\n",
+        "operationId": "clearWebActivityLogs",
+        "tags": [
+          "official_log_log_web_activity"
+        ],
+        "responses": {
+          "200": {
+            "description": "WEB操作日志清空成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_web_activity_SuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_web_activity_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_web_activity_Forbidden"
+          },
+          "500": {
+            "description": "清空日志异常",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_web_activity_WebActivityLogErrorResponse"
+                },
+                "example": {
+                  "message": "清空WEB操作日志异常"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/log/wireless": {
+      "get": {
+        "summary": "获取无线终端日志列表",
+        "description": "获取无线终端连接/断开日志记录列表。\n支持过滤和分页功能，可以查询客户端的连接状态和信号信息。\n",
+        "operationId": "listWirelessLogs",
+        "tags": [
+          "official_log_log_wireless_client"
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/log_log_wireless_client_pageParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_wireless_client_limitParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_wireless_client_orderParam"
+          },
+          {
+            "$ref": "#/components/parameters/log_log_wireless_client_orderByParam"
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "description": "模糊匹配字段列表，支持 mac, ssid, errmsg, mac_comment, apmac_comment",
+            "schema": {
+              "type": "string"
+            },
+            "example": "mac,ssid"
+          },
+          {
+            "name": "pattern",
+            "in": "query",
+            "description": "模糊匹配内容",
+            "schema": {
+              "type": "string"
+            },
+            "example": "5G:IK-Work"
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 单条件：filter=action==login\n- AND条件：filter=action==login&filter=signal>-50\n- OR条件：filter=mac==de:8e:d0:1f:c1:d6,mac==46:61:43:b4:f6:07\n- 时间范围：filter=timestamp>1763450000&filter=timestamp<1763455000\n- MAC地址过滤：filter=apmac==08:9b:4b:11:22:33\n",
+            "schema": {
+              "type": "string"
+            },
+            "example": "action==login"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取无线终端日志列表",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_wireless_client_WirelessLogListResponse"
+                },
+                "example": {
+                  "message": "Success",
+                  "results": {
+                    "total": 2,
+                    "data": [
+                      {
+                        "action": "login",
+                        "id": 1,
+                        "timestamp": 1763450144,
+                        "mac": "de:8e:d0:1f:c1:d6",
+                        "apmac": "08:9b:4b:11:22:33",
+                        "bssid": "08:9b:4b:33:44:55",
+                        "ssid": "5G:IK-Work",
+                        "errmsg": "成功",
+                        "signal": -48,
+                        "mac_comment": "--",
+                        "apmac_comment": "销售-X7",
+                        "errid": 0
+                      },
+                      {
+                        "action": "logout",
+                        "id": 2,
+                        "timestamp": 1763450154,
+                        "mac": "46:61:43:b4:f6:07",
+                        "apmac": "08:9b:4b:11:22:33",
+                        "bssid": "08:9b:4b:33:44:55",
+                        "ssid": "5G:IK-Work",
+                        "errmsg": "成功",
+                        "signal": 0,
+                        "mac_comment": "--",
+                        "apmac_comment": "销售-X7",
+                        "errid": 0
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/log_log_wireless_client_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_wireless_client_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_wireless_client_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_wireless_client_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "delete": {
+        "summary": "清空无线终端日志",
+        "description": "清空所有无线终端连接日志记录。\n此操作不可恢复，请谨慎操作。\n",
+        "operationId": "clearWirelessLogs",
+        "tags": [
+          "official_log_log_wireless_client"
+        ],
+        "responses": {
+          "200": {
+            "description": "无线终端日志清空成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/log_log_wireless_client_SuccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/log_log_wireless_client_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/log_log_wireless_client_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/log_log_wireless_client_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "parameters": {
+      "log_log_arp_pageParam": {
+        "name": "page",
+        "in": "query",
+        "description": "页码（从1开始）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "example": 1
+        }
+      },
+      "log_log_arp_limitParam": {
+        "name": "limit",
+        "in": "query",
+        "description": "每页记录数",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 20,
+          "example": 20
+        }
+      },
+      "log_log_arp_orderParam": {
+        "name": "order",
+        "in": "query",
+        "description": "排序方向",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "default": "asc",
+          "example": "asc"
+        }
+      },
+      "log_log_arp_orderByParam": {
+        "name": "order_by",
+        "in": "query",
+        "description": "排序字段",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "id",
+            "timestamp"
+          ],
+          "default": "id",
+          "example": "timestamp"
+        }
+      },
+      "log_log_auth_pageParam": {
+        "name": "page",
+        "in": "query",
+        "description": "页码（从1开始）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "example": 1
+        }
+      },
+      "log_log_auth_limitParam": {
+        "name": "limit",
+        "in": "query",
+        "description": "每页记录数",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "example": 50
+        }
+      },
+      "log_log_auth_orderParam": {
+        "name": "order",
+        "in": "query",
+        "description": "排序方向",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "default": "asc",
+          "example": "asc"
+        }
+      },
+      "log_log_auth_orderByParam": {
+        "name": "order_by",
+        "in": "query",
+        "description": "排序字段",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "id",
+            "timestamp",
+            "username"
+          ],
+          "default": "id",
+          "example": "timestamp"
+        }
+      },
+      "log_log_ddns_pageParam": {
+        "name": "page",
+        "in": "query",
+        "description": "页码（从1开始）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "example": 1
+        }
+      },
+      "log_log_ddns_limitParam": {
+        "name": "limit",
+        "in": "query",
+        "description": "每页记录数",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "example": 50
+        }
+      },
+      "log_log_ddns_orderParam": {
+        "name": "order",
+        "in": "query",
+        "description": "排序方向，asc为升序（默认），desc为降序",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "default": "asc",
+          "example": "asc"
+        }
+      },
+      "log_log_ddns_orderByParam": {
+        "name": "order_by",
+        "in": "query",
+        "description": "排序字段，支持id、timestamp、status等字段",
+        "schema": {
+          "type": "string",
+          "default": "id",
+          "example": "timestamp"
+        }
+      },
+      "log_log_dhcp_pageParam": {
+        "name": "page",
+        "in": "query",
+        "description": "页码（从1开始）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "example": 1
+        }
+      },
+      "log_log_dhcp_limitParam": {
+        "name": "limit",
+        "in": "query",
+        "description": "每页记录数",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "example": 50
+        }
+      },
+      "log_log_dhcp_orderParam": {
+        "name": "order",
+        "in": "query",
+        "description": "排序方向，asc为升序（默认），desc为降序",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "default": "asc",
+          "example": "asc"
+        }
+      },
+      "log_log_dhcp_orderByParam": {
+        "name": "order_by",
+        "in": "query",
+        "description": "排序字段，支持id、timestamp、msgtype、interface等字段",
+        "schema": {
+          "type": "string",
+          "default": "id",
+          "example": "timestamp"
+        }
+      },
+      "log_log_message_center_pageParam": {
+        "name": "page",
+        "in": "query",
+        "description": "页码（从1开始）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "example": 1
+        }
+      },
+      "log_log_message_center_limitParam": {
+        "name": "limit",
+        "in": "query",
+        "description": "每页记录数",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "example": 50
+        }
+      },
+      "log_log_message_center_orderParam": {
+        "name": "order",
+        "in": "query",
+        "description": "排序方向，asc为升序，desc为降序",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "default": "desc",
+          "example": "desc"
+        }
+      },
+      "log_log_message_center_orderByParam": {
+        "name": "order_by",
+        "in": "query",
+        "description": "排序字段，支持 id、timestamp、type、status、title",
+        "schema": {
+          "type": "string",
+          "default": "timestamp",
+          "example": "timestamp"
+        }
+      },
+      "log_log_message_center_filterParam": {
+        "name": "filter",
+        "in": "query",
+        "description": "过滤条件，支持精确匹配、范围匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n- \"：（包含）\"\n- \"!：（不包含）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 消息类型过滤：filter=type==1\n- 未读消息过滤：filter=status==0\n- 时间范围过滤：filter=timestamp>=1778760000&filter=timestamp<1778846400\n",
+        "schema": {
+          "type": "string"
+        },
+        "example": "status==0"
+      },
+      "log_log_notice_pageParam": {
+        "name": "page",
+        "in": "query",
+        "description": "页码（从1开始）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "example": 1
+        }
+      },
+      "log_log_notice_limitParam": {
+        "name": "limit",
+        "in": "query",
+        "description": "每页记录数",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "example": 50
+        }
+      },
+      "log_log_notice_orderParam": {
+        "name": "order",
+        "in": "query",
+        "description": "排序方向，asc为升序（默认），desc为降序",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "default": "asc",
+          "example": "asc"
+        }
+      },
+      "log_log_notice_orderByParam": {
+        "name": "order_by",
+        "in": "query",
+        "description": "排序字段，支持id、timestamp、type、ip_addr等字段",
+        "schema": {
+          "type": "string",
+          "default": "id",
+          "example": "timestamp"
+        }
+      },
+      "log_log_pppoe_pageParam": {
+        "name": "page",
+        "in": "query",
+        "description": "页码（从1开始）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "example": 1
+        }
+      },
+      "log_log_pppoe_limitParam": {
+        "name": "limit",
+        "in": "query",
+        "description": "每页记录数",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "example": 50
+        }
+      },
+      "log_log_pppoe_orderParam": {
+        "name": "order",
+        "in": "query",
+        "description": "排序方向，asc为升序（默认），desc为降序",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "default": "asc",
+          "example": "asc"
+        }
+      },
+      "log_log_pppoe_orderByParam": {
+        "name": "order_by",
+        "in": "query",
+        "description": "排序字段，支持id、timestamp、interface等字段",
+        "schema": {
+          "type": "string",
+          "default": "id",
+          "example": "timestamp"
+        }
+      },
+      "log_log_system_pageParam": {
+        "name": "page",
+        "in": "query",
+        "description": "页码（从1开始）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "example": 1
+        }
+      },
+      "log_log_system_limitParam": {
+        "name": "limit",
+        "in": "query",
+        "description": "每页记录数",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "example": 50
+        }
+      },
+      "log_log_system_orderParam": {
+        "name": "order",
+        "in": "query",
+        "description": "排序方向，asc为升序（默认），desc为降序",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "default": "asc",
+          "example": "asc"
+        }
+      },
+      "log_log_system_orderByParam": {
+        "name": "order_by",
+        "in": "query",
+        "description": "排序字段，支持id、timestamp、level、module等字段",
+        "schema": {
+          "type": "string",
+          "default": "id",
+          "example": "timestamp"
+        }
+      },
+      "log_log_terminal_presence_pageParam": {
+        "name": "page",
+        "in": "query",
+        "description": "页码（从1开始）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "example": 1
+        }
+      },
+      "log_log_terminal_presence_limitParam": {
+        "name": "limit",
+        "in": "query",
+        "description": "每页记录数",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "example": 50
+        }
+      },
+      "log_log_terminal_presence_orderParam": {
+        "name": "order",
+        "in": "query",
+        "description": "排序方向，asc为升序（默认），desc为降序",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "default": "asc",
+          "example": "desc"
+        }
+      },
+      "log_log_terminal_presence_orderByParam": {
+        "name": "order_by",
+        "in": "query",
+        "description": "排序字段，支持id、timestamp、logout_time、date_time、online_time、ip_addr、mac等字段",
+        "schema": {
+          "type": "string",
+          "default": "id",
+          "example": "timestamp"
+        }
+      },
+      "log_log_url_visits_pageParam": {
+        "name": "page",
+        "in": "query",
+        "description": "页码（从1开始）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "example": 1
+        }
+      },
+      "log_log_url_visits_limitParam": {
+        "name": "limit",
+        "in": "query",
+        "description": "每页记录数，默认 20，最大 500；超过最大值时服务端按 500 处理",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500,
+          "default": 20,
+          "example": 20
+        }
+      },
+      "log_log_warnings_pageParam": {
+        "name": "page",
+        "in": "query",
+        "description": "页码（从1开始）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "example": 1
+        }
+      },
+      "log_log_warnings_limitParam": {
+        "name": "limit",
+        "in": "query",
+        "description": "每页记录数",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "example": 50
+        }
+      },
+      "log_log_warnings_orderParam": {
+        "name": "order",
+        "in": "query",
+        "description": "排序方向，asc为升序，desc为降序",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "default": "desc",
+          "example": "desc"
+        }
+      },
+      "log_log_warnings_orderByParam": {
+        "name": "order_by",
+        "in": "query",
+        "description": "排序字段，支持 id、timestamp、type、event、level、status、title",
+        "schema": {
+          "type": "string",
+          "default": "timestamp",
+          "example": "timestamp"
+        }
+      },
+      "log_log_warnings_filterParam": {
+        "name": "filter",
+        "in": "query",
+        "description": "过滤条件，支持精确匹配、范围匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n- \"：（包含）\"\n- \"!：（不包含）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 告警类型过滤：filter=type==1\n- 告警事件过滤：filter=event==CPU\n- 告警等级过滤：filter=level==2\n- 未读告警过滤：filter=status==0\n- 时间范围过滤：filter=timestamp>=1778760000&filter=timestamp<1778846400\n",
+        "schema": {
+          "type": "string"
+        },
+        "example": "status==0"
+      },
+      "log_log_web_activity_pageParam": {
+        "name": "page",
+        "in": "query",
+        "description": "页码（从1开始）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "example": 1
+        }
+      },
+      "log_log_web_activity_limitParam": {
+        "name": "limit",
+        "in": "query",
+        "description": "每页记录数",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 50,
+          "example": 50
+        }
+      },
+      "log_log_web_activity_orderParam": {
+        "name": "order",
+        "in": "query",
+        "description": "排序方向，asc为升序（默认），desc为降序",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "default": "asc",
+          "example": "asc"
+        }
+      },
+      "log_log_web_activity_orderByParam": {
+        "name": "order_by",
+        "in": "query",
+        "description": "排序字段，支持id、timestamp、username、event等字段",
+        "schema": {
+          "type": "string",
+          "default": "id",
+          "example": "timestamp"
+        }
+      },
+      "log_log_wireless_client_pageParam": {
+        "name": "page",
+        "in": "query",
+        "description": "页码（从1开始）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "example": 1
+        }
+      },
+      "log_log_wireless_client_limitParam": {
+        "name": "limit",
+        "in": "query",
+        "description": "每页记录数",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 20,
+          "example": 20
+        }
+      },
+      "log_log_wireless_client_orderParam": {
+        "name": "order",
+        "in": "query",
+        "description": "排序方向",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "asc",
+            "desc"
+          ],
+          "default": "asc",
+          "example": "asc"
+        }
+      },
+      "log_log_wireless_client_orderByParam": {
+        "name": "order_by",
+        "in": "query",
+        "description": "排序字段",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "id",
+            "timestamp",
+            "mac",
+            "ssid"
+          ],
+          "default": "id",
+          "example": "timestamp"
+        }
+      }
+    },
+    "responses": {
+      "log_log_arp_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_arp_ErrorResponse"
+            },
+            "example": {
+              "message": "请求语法错误或参数不合法（检查请求体/参数、JSON 格式）"
+            }
+          }
+        }
+      },
+      "log_log_arp_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_arp_ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效（需登录/刷新 token）"
+            }
+          }
+        }
+      },
+      "log_log_arp_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_arp_ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问（检查授权、权限配置）"
+            }
+          }
+        }
+      },
+      "log_log_arp_NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_arp_ErrorResponse"
+            },
+            "example": {
+              "message": "资源不存在（检查 URL、路由、资源是否已删除）"
+            }
+          }
+        }
+      },
+      "log_log_arp_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_arp_ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误（查看服务器日志、修复异常）"
+            }
+          }
+        }
+      },
+      "log_log_auth_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/log_log_auth_ErrorResponse"
+                },
+                {
+                  "example": {
+                    "message": "请求参数错误"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "log_log_auth_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/log_log_auth_ErrorResponse"
+                },
+                {
+                  "example": {
+                    "message": "未认证或凭证无效"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "log_log_auth_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/log_log_auth_ErrorResponse"
+                },
+                {
+                  "example": {
+                    "message": "无权限访问"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "log_log_auth_NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/log_log_auth_ErrorResponse"
+                },
+                {
+                  "example": {
+                    "message": "资源不存在"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "log_log_auth_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/log_log_auth_ErrorResponse"
+                },
+                {
+                  "example": {
+                    "message": "服务器内部错误（查看服务器日志、修复异常）"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "log_log_ddns_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_ddns_ErrorResponse"
+            },
+            "example": {
+              "message": "请求语法错误或参数不合法（检查请求体/参数、JSON 格式）"
+            }
+          }
+        }
+      },
+      "log_log_ddns_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_ddns_ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效（需登录/刷新 token）"
+            }
+          }
+        }
+      },
+      "log_log_ddns_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_ddns_ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问（检查授权、权限配置）"
+            }
+          }
+        }
+      },
+      "log_log_ddns_NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_ddns_ErrorResponse"
+            },
+            "example": {
+              "message": "资源不存在（检查 URL、路由、资源是否已删除）"
+            }
+          }
+        }
+      },
+      "log_log_ddns_Conflict": {
+        "description": "资源冲突",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_ddns_ErrorResponse"
+            },
+            "example": {
+              "message": "资源冲突（如唯一性冲突，需调整请求逻辑）"
+            }
+          }
+        }
+      },
+      "log_log_ddns_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_ddns_ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误（查看服务器日志、修复异常）"
+            }
+          }
+        }
+      },
+      "log_log_dhcp_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_dhcp_ErrorResponse"
+            },
+            "example": {
+              "message": "请求语法错误或参数不合法（检查请求体/参数、JSON 格式）"
+            }
+          }
+        }
+      },
+      "log_log_dhcp_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_dhcp_ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效（需登录/刷新 token）"
+            }
+          }
+        }
+      },
+      "log_log_dhcp_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_dhcp_ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问（检查授权、权限配置）"
+            }
+          }
+        }
+      },
+      "log_log_dhcp_NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_dhcp_ErrorResponse"
+            },
+            "example": {
+              "message": "资源不存在（检查 URL、路由、资源是否已删除）"
+            }
+          }
+        }
+      },
+      "log_log_dhcp_Conflict": {
+        "description": "资源冲突",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_dhcp_ErrorResponse"
+            },
+            "example": {
+              "message": "资源冲突（如唯一性冲突，需调整请求逻辑）"
+            }
+          }
+        }
+      },
+      "log_log_dhcp_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_dhcp_ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误（查看服务器日志、修复异常）"
+            }
+          }
+        }
+      },
+      "log_log_message_center_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_message_center_ErrorResponse"
+            },
+            "example": {
+              "code": 400,
+              "message": "请求语法错误或参数不合法（检查请求参数、过滤条件或排序字段）"
+            }
+          }
+        }
+      },
+      "log_log_message_center_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_message_center_ErrorResponse"
+            },
+            "example": {
+              "code": 401,
+              "message": "未认证或凭证无效（需登录/刷新 token）"
+            }
+          }
+        }
+      },
+      "log_log_message_center_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_message_center_ErrorResponse"
+            },
+            "example": {
+              "code": 403,
+              "message": "无权限访问消息中心"
+            }
+          }
+        }
+      },
+      "log_log_message_center_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_message_center_ErrorResponse"
+            },
+            "example": {
+              "code": 500,
+              "message": "服务器内部错误（查看服务器日志、修复异常）"
+            }
+          }
+        }
+      },
+      "log_log_notice_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_notice_ErrorResponse"
+            },
+            "example": {
+              "message": "请求语法错误或参数不合法（检查请求体/参数、JSON 格式）"
+            }
+          }
+        }
+      },
+      "log_log_notice_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_notice_ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效（需登录/刷新 token）"
+            }
+          }
+        }
+      },
+      "log_log_notice_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_notice_ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问（检查授权、权限配置）"
+            }
+          }
+        }
+      },
+      "log_log_notice_NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_notice_ErrorResponse"
+            },
+            "example": {
+              "message": "资源不存在（检查 URL、路由、资源是否已删除）"
+            }
+          }
+        }
+      },
+      "log_log_notice_Conflict": {
+        "description": "资源冲突",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_notice_ErrorResponse"
+            },
+            "example": {
+              "message": "资源冲突（如唯一性冲突，需调整请求逻辑）"
+            }
+          }
+        }
+      },
+      "log_log_notice_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_notice_ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误（查看服务器日志、修复异常）"
+            }
+          }
+        }
+      },
+      "log_log_pppoe_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_pppoe_ErrorResponse"
+            },
+            "example": {
+              "message": "请求语法错误或参数不合法（检查请求体/参数、JSON 格式）"
+            }
+          }
+        }
+      },
+      "log_log_pppoe_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_pppoe_ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效（需登录/刷新 token）"
+            }
+          }
+        }
+      },
+      "log_log_pppoe_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_pppoe_ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问（检查授权、权限配置）"
+            }
+          }
+        }
+      },
+      "log_log_pppoe_NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_pppoe_ErrorResponse"
+            },
+            "example": {
+              "message": "资源不存在（检查 URL、路由、资源是否已删除）"
+            }
+          }
+        }
+      },
+      "log_log_pppoe_Conflict": {
+        "description": "资源冲突",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_pppoe_ErrorResponse"
+            },
+            "example": {
+              "message": "资源冲突（如唯一性冲突，需调整请求逻辑）"
+            }
+          }
+        }
+      },
+      "log_log_pppoe_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_pppoe_ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误（查看服务器日志、修复异常）"
+            }
+          }
+        }
+      },
+      "log_log_system_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_system_ErrorResponse"
+            },
+            "example": {
+              "message": "请求语法错误或参数不合法（检查请求体/参数、JSON 格式）"
+            }
+          }
+        }
+      },
+      "log_log_system_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_system_ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效（需登录/刷新 token）"
+            }
+          }
+        }
+      },
+      "log_log_system_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_system_ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问（检查授权、权限配置）"
+            }
+          }
+        }
+      },
+      "log_log_system_NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_system_ErrorResponse"
+            },
+            "example": {
+              "message": "资源不存在（检查 URL、路由、资源是否已删除）"
+            }
+          }
+        }
+      },
+      "log_log_system_Conflict": {
+        "description": "资源冲突",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_system_ErrorResponse"
+            },
+            "example": {
+              "message": "资源冲突（如唯一性冲突，需调整请求逻辑）"
+            }
+          }
+        }
+      },
+      "log_log_system_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_system_ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误（查看服务器日志、修复异常）"
+            }
+          }
+        }
+      },
+      "log_log_terminal_presence_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_terminal_presence_ErrorResponse"
+            },
+            "example": {
+              "code": 400,
+              "message": "请求语法错误或参数不合法（检查请求体/参数、JSON 格式）"
+            }
+          }
+        }
+      },
+      "log_log_terminal_presence_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_terminal_presence_ErrorResponse"
+            },
+            "example": {
+              "code": 401,
+              "message": "未认证或凭证无效（需登录/刷新 token）"
+            }
+          }
+        }
+      },
+      "log_log_terminal_presence_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_terminal_presence_ErrorResponse"
+            },
+            "example": {
+              "code": 403,
+              "message": "无权限访问（检查授权、权限配置）"
+            }
+          }
+        }
+      },
+      "log_log_terminal_presence_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_terminal_presence_ErrorResponse"
+            },
+            "example": {
+              "code": 500,
+              "message": "服务器内部错误（查看服务器日志、修复异常）"
+            }
+          }
+        }
+      },
+      "log_log_url_visits_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_url_visits_ErrorResponse"
+            },
+            "example": {
+              "code": 400,
+              "message": "请求语法错误或参数不合法（检查请求体/参数、JSON 格式）"
+            }
+          }
+        }
+      },
+      "log_log_url_visits_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_url_visits_ErrorResponse"
+            },
+            "example": {
+              "code": 401,
+              "message": "未认证或凭证无效（需登录/刷新 token）"
+            }
+          }
+        }
+      },
+      "log_log_url_visits_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_url_visits_ErrorResponse"
+            },
+            "example": {
+              "code": 403,
+              "message": "无权限访问（检查授权、权限配置）"
+            }
+          }
+        }
+      },
+      "log_log_url_visits_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_url_visits_ErrorResponse"
+            },
+            "example": {
+              "code": 500,
+              "message": "服务器内部错误（查看服务器日志、修复异常）"
+            }
+          }
+        }
+      },
+      "log_log_warnings_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_warnings_ErrorResponse"
+            },
+            "example": {
+              "code": 400,
+              "message": "请求语法错误或参数不合法（检查请求参数、过滤条件或排序字段）"
+            }
+          }
+        }
+      },
+      "log_log_warnings_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_warnings_ErrorResponse"
+            },
+            "example": {
+              "code": 401,
+              "message": "未认证或凭证无效（需登录/刷新 token）"
+            }
+          }
+        }
+      },
+      "log_log_warnings_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_warnings_ErrorResponse"
+            },
+            "example": {
+              "code": 403,
+              "message": "无权限访问告警信息"
+            }
+          }
+        }
+      },
+      "log_log_warnings_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_warnings_ErrorResponse"
+            },
+            "example": {
+              "code": 500,
+              "message": "服务器内部错误（查看服务器日志、修复异常）"
+            }
+          }
+        }
+      },
+      "log_log_web_activity_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_web_activity_ErrorResponse"
+            },
+            "example": {
+              "message": "请求语法错误或参数不合法（检查请求体/参数、JSON 格式）"
+            }
+          }
+        }
+      },
+      "log_log_web_activity_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_web_activity_ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效（需登录/刷新 token）"
+            }
+          }
+        }
+      },
+      "log_log_web_activity_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_web_activity_ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问（检查授权、权限配置）"
+            }
+          }
+        }
+      },
+      "log_log_web_activity_NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_web_activity_ErrorResponse"
+            },
+            "example": {
+              "message": "资源不存在（检查 URL、路由、资源是否已删除）"
+            }
+          }
+        }
+      },
+      "log_log_web_activity_Conflict": {
+        "description": "资源冲突",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_web_activity_ErrorResponse"
+            },
+            "example": {
+              "message": "资源冲突（如唯一性冲突，需调整请求逻辑）"
+            }
+          }
+        }
+      },
+      "log_log_web_activity_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_web_activity_ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误（查看服务器日志、修复异常）"
+            }
+          }
+        }
+      },
+      "log_log_wireless_client_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_wireless_client_ErrorResponse"
+            },
+            "example": {
+              "message": "请求参数错误"
+            }
+          }
+        }
+      },
+      "log_log_wireless_client_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_wireless_client_ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效"
+            }
+          }
+        }
+      },
+      "log_log_wireless_client_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_wireless_client_ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问"
+            }
+          }
+        }
+      },
+      "log_log_wireless_client_NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_wireless_client_ErrorResponse"
+            },
+            "example": {
+              "message": "资源不存在"
+            }
+          }
+        }
+      },
+      "log_log_wireless_client_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/log_log_wireless_client_ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误（查看服务器日志、修复异常）"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "log_log_arp_SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_arp_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_arp_ArpLog": {
+        "type": "object",
+        "required": [
+          "id",
+          "content",
+          "timestamp"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "日志记录ID",
+            "minimum": 1,
+            "example": 1
+          },
+          "content": {
+            "type": "string",
+            "description": "ARP日志内容",
+            "maxLength": 500,
+            "example": "检测到一个ARP地址欺骗在接口(eth0): 192.168.0.14 08:9b:4b:44:ec:b6->88:68:4b:e4:f8:ef"
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "时间戳（Unix时间戳）",
+            "example": 1736472037
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_arp_ArpLogListResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "返回记录总数",
+                "minimum": 0,
+                "example": 2
+              },
+              "data": {
+                "type": "array",
+                "description": "ARP日志记录列表",
+                "items": {
+                  "$ref": "#/components/schemas/log_log_arp_ArpLog"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_auth_SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_auth_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_auth_AuthLog": {
+        "type": "object",
+        "required": [
+          "id",
+          "timestamp",
+          "username",
+          "macip",
+          "ppptype",
+          "result",
+          "ip_addr",
+          "webid",
+          "event",
+          "interface"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "日志记录ID",
+            "minimum": 1,
+            "example": 1
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "时间戳（Unix时间戳）",
+            "example": 1736474741
+          },
+          "username": {
+            "type": "string",
+            "description": "认证用户名",
+            "maxLength": 100,
+            "example": "test001"
+          },
+          "macip": {
+            "type": "string",
+            "description": "客户端MAC地址或IP地址",
+            "maxLength": 50,
+            "example": "123.116.190.223"
+          },
+          "ppptype": {
+            "type": "string",
+            "description": "认证类型",
+            "enum": [
+              "l2tp",
+              "pptp",
+              "pppoe",
+              "openvpn",
+              "ikev2",
+              "ssl",
+              "web"
+            ],
+            "example": "l2tp"
+          },
+          "result": {
+            "type": "string",
+            "description": "认证结果",
+            "maxLength": 50,
+            "example": "认证成功"
+          },
+          "ip_addr": {
+            "type": "string",
+            "description": "分配的IP地址",
+            "pattern": "^([0-9]{1,3}\\\\.){3}[0-9]{1,3}$",
+            "example": "192.168.30.101"
+          },
+          "webid": {
+            "type": "integer",
+            "description": "Web认证标识",
+            "minimum": 0,
+            "example": 0
+          },
+          "event": {
+            "type": "string",
+            "description": "事件描述",
+            "maxLength": 100,
+            "example": "--"
+          },
+          "interface": {
+            "type": "string",
+            "description": "接口名称",
+            "maxLength": 50,
+            "example": "--"
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_auth_AuthLogListResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "返回记录总数",
+                "minimum": 0,
+                "example": 2
+              },
+              "data": {
+                "type": "array",
+                "description": "认证日志记录列表",
+                "items": {
+                  "$ref": "#/components/schemas/log_log_auth_AuthLog"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_ddns_SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_ddns_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_ddns_DdnsLogErrorResponse": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "动态域名日志业务错误信息描述"
+          }
+        }
+      },
+      "log_log_ddns_DdnsLogListResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "总记录数",
+                "example": 25
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/log_log_ddns_DdnsLog"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_ddns_DdnsLog": {
+        "type": "object",
+        "required": [
+          "id",
+          "timestamp",
+          "domain",
+          "status",
+          "ip_addr"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "日志记录ID",
+            "minimum": 1,
+            "example": 1
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "时间戳（Unix时间戳）",
+            "example": 1761842271
+          },
+          "domain": {
+            "type": "string",
+            "description": "域名",
+            "maxLength": 255,
+            "example": "example.com"
+          },
+          "status": {
+            "type": "string",
+            "description": "解析状态",
+            "enum": [
+              "success",
+              "failure",
+              "pending"
+            ],
+            "example": "success"
+          },
+          "ip_addr": {
+            "type": "string",
+            "description": "IP地址",
+            "format": "ipv4",
+            "example": "192.168.1.100"
+          },
+          "message": {
+            "type": "string",
+            "description": "详细信息",
+            "maxLength": 500,
+            "example": "解析成功"
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_dhcp_SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_dhcp_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_dhcp_DhcpLogErrorResponse": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "DHCP日志业务错误信息描述"
+          }
+        }
+      },
+      "log_log_dhcp_DhcpLogListResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "总记录数",
+                "example": 3
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/log_log_dhcp_DhcpLog"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_dhcp_DhcpLog": {
+        "type": "object",
+        "required": [
+          "id",
+          "timestamp",
+          "msgtype",
+          "event",
+          "interface",
+          "ip_addr",
+          "mac"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "日志记录ID",
+            "minimum": 1,
+            "example": 4241
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "时间戳（Unix时间戳）",
+            "example": 1761842271
+          },
+          "msgtype": {
+            "type": "string",
+            "description": "DHCP消息类型",
+            "enum": [
+              "DHCPDISCOVER",
+              "DHCPOFFER",
+              "DHCPREQUEST",
+              "DHCPACK",
+              "DHCPNACK",
+              "DHCPDECLINE",
+              "DHCPRELEASE"
+            ],
+            "example": "DHCPACK"
+          },
+          "event": {
+            "type": "string",
+            "description": "事件描述",
+            "maxLength": 255,
+            "example": "--"
+          },
+          "interface": {
+            "type": "string",
+            "description": "网络接口",
+            "maxLength": 50,
+            "example": "lan1"
+          },
+          "ip_addr": {
+            "type": "string",
+            "description": "IP地址",
+            "format": "ipv4",
+            "example": "192.168.9.106"
+          },
+          "mac": {
+            "type": "string",
+            "description": "MAC地址",
+            "pattern": "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
+            "example": "a6:8d:9a:61:96:90"
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_message_center_MessageNotificationListResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "results"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0表示成功",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          },
+          "results": {
+            "$ref": "#/components/schemas/log_log_message_center_MessageNotificationListResult"
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_message_center_MessageNotificationListResult": {
+        "type": "object",
+        "required": [
+          "total",
+          "data"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "符合过滤条件的消息总数",
+            "minimum": 0,
+            "example": 2
+          },
+          "data": {
+            "type": "array",
+            "description": "消息中心列表",
+            "items": {
+              "$ref": "#/components/schemas/log_log_message_center_MessageNotification"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_message_center_MessageNotification": {
+        "type": "object",
+        "required": [
+          "id",
+          "timestamp",
+          "title",
+          "type",
+          "detail",
+          "image",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "消息ID",
+            "minimum": 1,
+            "example": 1
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "消息产生时间戳",
+            "example": 1778763600
+          },
+          "title": {
+            "type": "string",
+            "description": "消息标题",
+            "maxLength": 255,
+            "example": "发现新版本"
+          },
+          "type": {
+            "type": "integer",
+            "description": "消息类型，1-路由，2-业务，3-固件，4-官方通知",
+            "enum": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "example": 1
+          },
+          "detail": {
+            "type": "string",
+            "description": "消息详情",
+            "maxLength": 2000,
+            "example": "检测到可升级版本 4.0.111"
+          },
+          "image": {
+            "type": "string",
+            "description": "文案图片路径，空字符串表示无图片",
+            "maxLength": 500,
+            "example": ""
+          },
+          "status": {
+            "type": "integer",
+            "description": "阅读状态，0-未读，1-已读",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_message_center_ErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "错误码",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "description": "错误信息",
+            "example": "请求参数错误"
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_notice_SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_notice_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_notice_NoticeLogErrorResponse": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "推送通知日志业务错误信息描述"
+          }
+        }
+      },
+      "log_log_notice_NoticeLogListResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "总记录数",
+                "example": 1
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/log_log_notice_NoticeLog"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_notice_NoticeLog": {
+        "type": "object",
+        "required": [
+          "id",
+          "timestamp",
+          "type",
+          "ip_addr",
+          "event"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "日志记录ID",
+            "minimum": 1,
+            "example": 1
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "时间戳（Unix时间戳）",
+            "example": 1762342517
+          },
+          "type": {
+            "type": "string",
+            "description": "通知类型",
+            "maxLength": 100,
+            "example": "email"
+          },
+          "ip_addr": {
+            "type": "string",
+            "description": "IP地址",
+            "format": "ipv4",
+            "example": "192.168.1.100"
+          },
+          "event": {
+            "type": "string",
+            "description": "事件描述",
+            "maxLength": 500,
+            "example": "通知发送成功"
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_pppoe_SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_pppoe_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_pppoe_PppoeLogErrorResponse": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "外网拨号日志业务错误信息描述"
+          }
+        }
+      },
+      "log_log_pppoe_PppoeLogListResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "总记录数",
+                "example": 3
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/log_log_pppoe_PppoeLog"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_pppoe_PppoeLog": {
+        "type": "object",
+        "required": [
+          "id",
+          "timestamp",
+          "interface",
+          "content"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "日志记录ID",
+            "minimum": 1,
+            "example": 1
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "时间戳（Unix时间戳）",
+            "example": 1762342517
+          },
+          "interface": {
+            "type": "string",
+            "description": "拨号接口",
+            "maxLength": 50,
+            "example": "adsl1"
+          },
+          "content": {
+            "type": "string",
+            "description": "日志内容",
+            "maxLength": 1000,
+            "example": "pppd 2.4.7 started by root, uid 0"
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_system_SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_system_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_system_SystemLogErrorResponse": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "系统日志业务错误信息描述"
+          }
+        }
+      },
+      "log_log_system_SystemLogListResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "总记录数",
+                "example": 25
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/log_log_system_SystemLog"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_system_SystemLog": {
+        "type": "object",
+        "required": [
+          "id",
+          "timestamp",
+          "level",
+          "module",
+          "message"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "日志记录ID",
+            "minimum": 1,
+            "example": 1
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "时间戳（Unix时间戳）",
+            "example": 1763450144
+          },
+          "level": {
+            "type": "string",
+            "description": "日志级别",
+            "enum": [
+              "debug",
+              "info",
+              "warning",
+              "error",
+              "critical"
+            ],
+            "example": "info"
+          },
+          "module": {
+            "type": "string",
+            "description": "系统模块",
+            "maxLength": 100,
+            "example": "kernel"
+          },
+          "message": {
+            "type": "string",
+            "description": "日志消息",
+            "maxLength": 1000,
+            "example": "系统启动完成"
+          },
+          "process": {
+            "type": "string",
+            "description": "进程名称",
+            "maxLength": 100,
+            "example": "systemd"
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_terminal_presence_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "状态码",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_terminal_presence_TerminalPresenceLogListResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "状态码，0表示成功",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应信息",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "总记录数",
+                "example": 1
+              },
+              "data": {
+                "type": "array",
+                "description": "终端上下线日志列表",
+                "items": {
+                  "$ref": "#/components/schemas/log_log_terminal_presence_TerminalPresenceLog"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_terminal_presence_TerminalPresenceLog": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "日志记录ID",
+            "example": 47
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "上线时间，Unix 时间戳",
+            "example": 1778232965
+          },
+          "logout_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "下线时间，Unix 时间戳，未下线时可能为0",
+            "example": 1778233560
+          },
+          "date_time": {
+            "type": "string",
+            "description": "日志时间文本",
+            "example": "2026-05-08 17:36:05"
+          },
+          "online_time": {
+            "type": "integer",
+            "format": "int64",
+            "description": "在线时长，单位秒",
+            "example": 595
+          },
+          "ip_addr": {
+            "type": "string",
+            "description": "终端IP地址",
+            "format": "ipv4",
+            "example": "192.168.99.102"
+          },
+          "mac": {
+            "type": "string",
+            "description": "终端MAC地址",
+            "pattern": "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
+            "example": "68:da:73:a1:d9:01"
+          },
+          "total_up": {
+            "type": "integer",
+            "format": "int64",
+            "description": "上行流量，单位字节",
+            "example": 743721
+          },
+          "total_down": {
+            "type": "integer",
+            "format": "int64",
+            "description": "下行流量，单位字节",
+            "example": 1953505
+          },
+          "auth": {
+            "type": "integer",
+            "description": "认证方式或认证状态",
+            "example": 0
+          },
+          "systype": {
+            "type": "string",
+            "description": "终端系统类型",
+            "example": "MacOS"
+          },
+          "devtype": {
+            "type": "string",
+            "description": "终端设备类型",
+            "example": "Apple"
+          },
+          "client_model": {
+            "type": "string",
+            "description": "终端型号",
+            "example": ""
+          },
+          "client_typeid": {
+            "type": "integer",
+            "description": "终端类型ID",
+            "example": 102000104
+          },
+          "comment": {
+            "type": "string",
+            "description": "终端备注",
+            "example": ""
+          },
+          "username": {
+            "type": "string",
+            "description": "用户名",
+            "example": ""
+          },
+          "termname": {
+            "type": "string",
+            "description": "终端名称",
+            "example": ""
+          },
+          "icon": {
+            "type": "string",
+            "description": "终端图标",
+            "example": "1_102"
+          },
+          "ipv4_gnames": {
+            "type": "string",
+            "description": "终端所属IPv4地址组名称",
+            "example": ""
+          },
+          "mac_gnames": {
+            "type": "string",
+            "description": "终端所属MAC地址组名称",
+            "example": ""
+          },
+          "ipv6_gnames": {
+            "type": "string",
+            "description": "终端所属IPv6地址组名称",
+            "example": ""
+          },
+          "today_total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "当日累计流量，单位字节",
+            "example": 0
+          },
+          "vlan_id": {
+            "type": "integer",
+            "description": "VLAN ID",
+            "example": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_url_visits_SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "状态码，0表示成功",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应信息",
+            "example": "Success"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_url_visits_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "状态码",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_url_visits_UrlVisitLogListResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "状态码，0表示成功",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应信息",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "description": "网址浏览记录列表",
+                "items": {
+                  "$ref": "#/components/schemas/log_log_url_visits_UrlVisitLog"
+                }
+              }
+            },
+            "required": [
+              "data"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_url_visits_UrlVisitLog": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "记录ID",
+            "example": 2001
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "访问时间，Unix 时间戳",
+            "example": 1761842271
+          },
+          "ip_addr": {
+            "type": "string",
+            "description": "终端IP地址",
+            "format": "ipv4",
+            "example": "192.168.1.100"
+          },
+          "mac": {
+            "type": "string",
+            "description": "终端MAC地址",
+            "pattern": "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
+            "example": "08:9b:4b:00:10:6e"
+          },
+          "host": {
+            "type": "string",
+            "description": "访问主机名",
+            "example": "www.example.com"
+          },
+          "uri": {
+            "type": "string",
+            "description": "访问URI",
+            "example": "/news/detail?id=1"
+          },
+          "comment": {
+            "type": "string",
+            "description": "终端备注",
+            "example": "办公终端"
+          },
+          "appname": {
+            "type": "string",
+            "description": "应用名称",
+            "example": "浏览器"
+          },
+          "icon": {
+            "type": "string",
+            "description": "应用或终端图标",
+            "example": "browser"
+          },
+          "client_model": {
+            "type": "string",
+            "description": "终端型号",
+            "example": "ThinkPad"
+          },
+          "client_type": {
+            "type": "string",
+            "description": "终端类型",
+            "example": "PC"
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_warnings_WarningListResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "results"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0表示成功",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          },
+          "results": {
+            "$ref": "#/components/schemas/log_log_warnings_WarningListResult"
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_warnings_WarningListResult": {
+        "type": "object",
+        "required": [
+          "total",
+          "data"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64",
+            "description": "符合过滤条件的告警总数",
+            "minimum": 0,
+            "example": 2
+          },
+          "data": {
+            "type": "array",
+            "description": "告警信息列表",
+            "items": {
+              "$ref": "#/components/schemas/log_log_warnings_WarningInfo"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_warnings_WarningInfo": {
+        "type": "object",
+        "required": [
+          "id",
+          "timestamp",
+          "event",
+          "title",
+          "type",
+          "level",
+          "detail",
+          "customize",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "告警ID",
+            "minimum": 1,
+            "example": 1
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "告警产生时间戳",
+            "example": 1778763600
+          },
+          "event": {
+            "type": "string",
+            "description": "告警事件标识",
+            "maxLength": 100,
+            "example": "CPU"
+          },
+          "title": {
+            "type": "string",
+            "description": "告警标题",
+            "maxLength": 255,
+            "example": "CPU使用率过高"
+          },
+          "type": {
+            "type": "integer",
+            "description": "告警类型，1-路由，2-AP，3-交换机，4-周边设备，5-其他",
+            "enum": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "example": 1
+          },
+          "level": {
+            "type": "integer",
+            "description": "告警等级",
+            "enum": [
+              1,
+              2,
+              3
+            ],
+            "example": 2
+          },
+          "detail": {
+            "type": "string",
+            "description": "告警详情",
+            "maxLength": 2000,
+            "example": "CPU使用率持续超过阈值"
+          },
+          "customize": {
+            "type": "string",
+            "description": "自定义内容，CPU温度告警时为温度字段名，AP告警时为AP MAC地址，其他场景为空字符串",
+            "maxLength": 255,
+            "example": ""
+          },
+          "status": {
+            "type": "integer",
+            "description": "阅读状态，0-未读，1-已读",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_warnings_ErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "错误码",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "description": "错误信息",
+            "example": "请求参数错误"
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_web_activity_SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_web_activity_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_web_activity_WebActivityLogErrorResponse": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "WEB操作日志业务错误信息描述"
+          }
+        }
+      },
+      "log_log_web_activity_WebActivityLogListResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "总记录数",
+                "example": 2
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/log_log_web_activity_WebActivityLog"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_web_activity_WebActivityLog": {
+        "type": "object",
+        "required": [
+          "id",
+          "timestamp",
+          "username",
+          "ip_addr",
+          "function",
+          "event"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "日志记录ID",
+            "minimum": 1,
+            "example": 363
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "时间戳（Unix时间戳）",
+            "example": 1763779604
+          },
+          "username": {
+            "type": "string",
+            "description": "用户名",
+            "maxLength": 100,
+            "example": "admin"
+          },
+          "ip_addr": {
+            "type": "string",
+            "description": "IP地址",
+            "format": "ipv4",
+            "example": "192.168.99.101"
+          },
+          "function": {
+            "type": "string",
+            "description": "功能模块",
+            "maxLength": 100,
+            "example": "--"
+          },
+          "event": {
+            "type": "string",
+            "description": "操作事件",
+            "maxLength": 200,
+            "example": "登录"
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_wireless_client_SuccessResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_wireless_client_ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "log_log_wireless_client_WirelessLog": {
+        "type": "object",
+        "required": [
+          "id",
+          "action",
+          "timestamp",
+          "mac",
+          "apmac",
+          "bssid",
+          "ssid",
+          "errmsg",
+          "signal",
+          "mac_comment",
+          "apmac_comment",
+          "errid"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "日志记录ID",
+            "minimum": 1,
+            "example": 1
+          },
+          "action": {
+            "type": "string",
+            "description": "连接动作",
+            "enum": [
+              "login",
+              "logout",
+              "connect",
+              "disconnect",
+              "auth",
+              "deauth"
+            ],
+            "example": "login"
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "时间戳（Unix时间戳）",
+            "example": 1763450144
+          },
+          "mac": {
+            "type": "string",
+            "description": "客户端MAC地址",
+            "pattern": "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
+            "example": "de:8e:d0:1f:c1:d6"
+          },
+          "apmac": {
+            "type": "string",
+            "description": "AP设备MAC地址",
+            "pattern": "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
+            "example": "08:9b:4b:11:22:33"
+          },
+          "bssid": {
+            "type": "string",
+            "description": "BSSID（AP的MAC地址）",
+            "pattern": "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
+            "example": "08:9b:4b:33:44:55"
+          },
+          "ssid": {
+            "type": "string",
+            "description": "WiFi网络名称",
+            "maxLength": 100,
+            "example": "5G:IK-Work"
+          },
+          "errmsg": {
+            "type": "string",
+            "description": "错误消息或状态描述",
+            "maxLength": 200,
+            "example": "成功"
+          },
+          "signal": {
+            "type": "integer",
+            "description": "信号强度（dBm）",
+            "minimum": -100,
+            "maximum": 0,
+            "example": -48
+          },
+          "mac_comment": {
+            "type": "string",
+            "description": "MAC地址备注",
+            "maxLength": 100,
+            "example": "--"
+          },
+          "apmac_comment": {
+            "type": "string",
+            "description": "AP设备备注",
+            "maxLength": 100,
+            "example": "销售-X7"
+          },
+          "errid": {
+            "type": "integer",
+            "description": "错误代码（0表示成功）",
+            "minimum": 0,
+            "example": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "log_log_wireless_client_WirelessLogListResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "properties": {
+              "total": {
+                "type": "integer",
+                "description": "返回记录总数",
+                "minimum": 0,
+                "example": 2
+              },
+              "data": {
+                "type": "array",
+                "description": "无线终端日志记录列表",
+                "items": {
+                  "$ref": "#/components/schemas/log_log_wireless_client_WirelessLog"
+                }
+              }
+            },
+            "required": [
+              "total",
+              "data"
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "results"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "x-tagGroups": [
+    {
+      "name": "日志",
+      "tags": [
+        "official_log_log_arp",
+        "official_log_log_auth",
+        "official_log_log_ddns",
+        "official_log_log_dhcp",
+        "official_log_log_message_center",
+        "official_log_log_notice",
+        "official_log_log_pppoe",
+        "official_log_log_system",
+        "official_log_log_terminal_presence",
+        "official_log_log_url_visits",
+        "official_log_log_warnings",
+        "official_log_log_web_activity",
+        "official_log_log_wireless_client"
+      ]
+    }
+  ]
+}

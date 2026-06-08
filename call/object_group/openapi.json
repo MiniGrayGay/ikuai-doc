@@ -1,0 +1,5406 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "爱快逆向 API - 对象分组",
+    "version": "1.0.0",
+    "license": {
+      "name": "内部测试文档",
+      "url": "http://192.168.9.1/"
+    },
+    "description": "浏览器账密模式 `/Action/call` 逆向 API，当前分组：对象分组。\n\n页面内真实调用仍然走 `/Action/call`；`/Action/call/_operations/*` 只是 OpenAPI 展示用路径。\n\n为避免 Redoc 单页一次性加载全部逆向接口导致浏览器 heap 过高，部署版按分类拆分。"
+  },
+  "servers": [
+    {
+      "url": "http://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTP 地址"
+    },
+    {
+      "url": "https://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTPS 地址"
+    },
+    {
+      "url": "http://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1"
+    },
+    {
+      "url": "http://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "reverse_base_001",
+      "x-displayName": "会话",
+      "description": "登录和会话建立"
+    },
+    {
+      "name": "reverse_base_002",
+      "x-displayName": "通用调用",
+      "description": "/Action/call 通用入口"
+    },
+    {
+      "name": "reverse_object_group_021",
+      "x-displayName": "IPv6对象管理API",
+      "description": "来源分类: object_group"
+    },
+    {
+      "name": "reverse_object_group_023",
+      "x-displayName": "IP对象管理API",
+      "description": "来源分类: object_group"
+    },
+    {
+      "name": "reverse_object_group_028",
+      "x-displayName": "MAC对象管理API",
+      "description": "来源分类: object_group"
+    },
+    {
+      "name": "reverse_object_group_055",
+      "x-displayName": "协议对象管理API",
+      "description": "来源分类: object_group"
+    },
+    {
+      "name": "reverse_object_group_059",
+      "x-displayName": "域名对象管理API",
+      "description": "来源分类: object_group"
+    },
+    {
+      "name": "reverse_object_group_074",
+      "x-displayName": "时间对象管理API",
+      "description": "来源分类: object_group"
+    },
+    {
+      "name": "reverse_object_group_079",
+      "x-displayName": "端口对象管理API",
+      "description": "来源分类: object_group"
+    }
+  ],
+  "paths": {
+    "/Action/login": {
+      "post": {
+        "tags": [
+          "reverse_base_001"
+        ],
+        "summary": "登录并建立浏览器 Cookie 会话",
+        "operationId": "login",
+        "description": "使用用户名和密码 MD5 登录。登录成功后，后续 `/Action/call` 依赖同一会话 Cookie。浏览器 API 可走 HTTP 或 HTTPS，实际是否允许 HTTP 取决于设备管理访问配置。",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "examples": {
+                "login": {
+                  "summary": "登录请求示例",
+                  "value": {
+                    "username": "admin",
+                    "passwd": "md5(password)",
+                    "pass": "md5(password)",
+                    "remember_password": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LoginResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call": {
+      "post": {
+        "tags": [
+          "reverse_base_002"
+        ],
+        "summary": "通用 /Action/call 调用入口",
+        "operationId": "actionCall",
+        "description": "所有页面内 API 调用都通过该路径提交 `{func_name, action, param}`。下方 `/Action/call/_operations/*` 路径是逐项文档展示路径，实际调用仍固定使用本路径。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionCallRequest"
+              },
+              "examples": {
+                "show": {
+                  "summary": "只读调用示例",
+                  "value": {
+                    "func_name": "wan",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call/_operations/listDomainObjects": {
+      "post": {
+        "tags": [
+          "reverse_object_group_059"
+        ],
+        "summary": "获取域名对象列表",
+        "operationId": "call_listDomainObjects",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/domain-objects`\n- 来源文件: `object_group/network-object-domain.json`\n- func_name: `route_object_domain`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_domain"
+                    ],
+                    "example": "route_object_domain"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_domain/show",
+                  "value": {
+                    "func_name": "route_object_domain",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_domain",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-domain.json",
+          "method": "get",
+          "path": "/api/v4.0/domain-objects",
+          "operationId": "listDomainObjects",
+          "summary": "获取域名对象列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createDomainObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_059"
+        ],
+        "summary": "创建域名对象",
+        "operationId": "call_createDomainObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/domain-objects`\n- 来源文件: `object_group/network-object-domain.json`\n- func_name: `route_object_domain`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_domain"
+                    ],
+                    "example": "route_object_domain"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "domain": "example.invalid",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "domain": "example.invalid",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "domain": "example.invalid",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "domain": "example.invalid",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_domain/add",
+                  "value": {
+                    "func_name": "route_object_domain",
+                    "action": "add",
+                    "param": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "domain": "example.invalid",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "domain": "example.invalid",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_domain",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "group_value": [
+            {
+              "domain": "example.invalid",
+              "comment": "codex_test"
+            },
+            {
+              "domain": "example.invalid",
+              "comment": "codex_test"
+            }
+          ]
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-domain.json",
+          "method": "post",
+          "path": "/api/v4.0/domain-objects",
+          "operationId": "createDomainObject",
+          "summary": "创建域名对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getDomainObjectReferences": {
+      "post": {
+        "tags": [
+          "reverse_object_group_059"
+        ],
+        "summary": "查询域名对象引用关系",
+        "operationId": "call_getDomainObjectReferences",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/domain-objects/ref`\n- 来源文件: `object_group/network-object-domain.json`\n- func_name: `route_object_domain`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_domain"
+                    ],
+                    "example": "route_object_domain"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_domain/show",
+                  "value": {
+                    "func_name": "route_object_domain",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_domain",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-domain.json",
+          "method": "get",
+          "path": "/api/v4.0/domain-objects/ref",
+          "operationId": "getDomainObjectReferences",
+          "summary": "查询域名对象引用关系"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/listIpObjects": {
+      "post": {
+        "tags": [
+          "reverse_object_group_023"
+        ],
+        "summary": "获取IP对象列表",
+        "operationId": "call_listIpObjects",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/ip-objects`\n- 来源文件: `object_group/network-object-ip.json`\n- func_name: `route_object_ip`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_ip"
+                    ],
+                    "example": "route_object_ip"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "total,data",
+                      "ORDER": "desc",
+                      "ORDER_BY": "id",
+                      "limit": "0,500",
+                      "FILTER1": "type,=,0"
+                    },
+                    "default": {
+                      "TYPE": "total,data",
+                      "ORDER": "desc",
+                      "ORDER_BY": "id",
+                      "limit": "0,500",
+                      "FILTER1": "type,=,0"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_ip/show",
+                  "value": {
+                    "func_name": "route_object_ip",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "total,data",
+                      "ORDER": "desc",
+                      "ORDER_BY": "id",
+                      "limit": "0,500",
+                      "FILTER1": "type,=,0"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_ip",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "total,data",
+          "ORDER": "desc",
+          "ORDER_BY": "id",
+          "limit": "0,500",
+          "FILTER1": "type,=,0"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-ip.json",
+          "method": "get",
+          "path": "/api/v4.0/ip-objects",
+          "operationId": "listIpObjects",
+          "summary": "获取IP对象列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createIpObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_023"
+        ],
+        "summary": "创建IP对象",
+        "operationId": "call_createIpObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/ip-objects`\n- 来源文件: `object_group/network-object-ip.json`\n- func_name: `route_object_ip`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_ip"
+                    ],
+                    "example": "route_object_ip"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "ip": "192.0.2.254",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "ip": "192.0.2.254",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "ip": "192.0.2.254",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "ip": "192.0.2.254",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "ip": "192.0.2.254",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "ip": "192.0.2.254",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_ip/add",
+                  "value": {
+                    "func_name": "route_object_ip",
+                    "action": "add",
+                    "param": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "ip": "192.0.2.254",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "ip": "192.0.2.254",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "ip": "192.0.2.254",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_ip",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "group_value": [
+            {
+              "ip": "192.0.2.254",
+              "comment": "codex_test"
+            },
+            {
+              "ip": "192.0.2.254",
+              "comment": "codex_test"
+            },
+            {
+              "ip": "192.0.2.254",
+              "comment": "codex_test"
+            }
+          ]
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-ip.json",
+          "method": "post",
+          "path": "/api/v4.0/ip-objects",
+          "operationId": "createIpObject",
+          "summary": "创建IP对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getIpObjectReferences": {
+      "post": {
+        "tags": [
+          "reverse_object_group_023"
+        ],
+        "summary": "查询IP对象引用",
+        "operationId": "call_getIpObjectReferences",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/ip-objects/ref`\n- 来源文件: `object_group/network-object-ip.json`\n- func_name: `route_object_ip`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_ip"
+                    ],
+                    "example": "route_object_ip"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "total,data",
+                      "ORDER": "desc",
+                      "ORDER_BY": "id",
+                      "limit": "0,500",
+                      "FILTER1": "type,=,0"
+                    },
+                    "default": {
+                      "TYPE": "total,data",
+                      "ORDER": "desc",
+                      "ORDER_BY": "id",
+                      "limit": "0,500",
+                      "FILTER1": "type,=,0"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_ip/show",
+                  "value": {
+                    "func_name": "route_object_ip",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "total,data",
+                      "ORDER": "desc",
+                      "ORDER_BY": "id",
+                      "limit": "0,500",
+                      "FILTER1": "type,=,0"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_ip",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "total,data",
+          "ORDER": "desc",
+          "ORDER_BY": "id",
+          "limit": "0,500",
+          "FILTER1": "type,=,0"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-ip.json",
+          "method": "get",
+          "path": "/api/v4.0/ip-objects/ref",
+          "operationId": "getIpObjectReferences",
+          "summary": "查询IP对象引用"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/listIp6Objects": {
+      "post": {
+        "tags": [
+          "reverse_object_group_021"
+        ],
+        "summary": "获取IPv6对象列表",
+        "operationId": "call_listIp6Objects",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/ip6-objects`\n- 来源文件: `object_group/network-object-ip6.json`\n- func_name: `route_object_ip6`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_ip6"
+                    ],
+                    "example": "route_object_ip6"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_ip6/show",
+                  "value": {
+                    "func_name": "route_object_ip6",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_ip6",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-ip6.json",
+          "method": "get",
+          "path": "/api/v4.0/ip6-objects",
+          "operationId": "listIp6Objects",
+          "summary": "获取IPv6对象列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createIp6Object": {
+      "post": {
+        "tags": [
+          "reverse_object_group_021"
+        ],
+        "summary": "创建IPv6对象",
+        "operationId": "call_createIp6Object",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/ip6-objects`\n- 来源文件: `object_group/network-object-ip6.json`\n- func_name: `route_object_ip6`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_ip6"
+                    ],
+                    "example": "route_object_ip6"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "ipv6": "2408:8207:3050:6360:aab8:e0ff:fe00:f72a",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "ipv6": "2408:8207:3050:6360:aab8:e0ff:fe00:f72a",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_ip6/add",
+                  "value": {
+                    "func_name": "route_object_ip6",
+                    "action": "add",
+                    "param": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "ipv6": "2408:8207:3050:6360:aab8:e0ff:fe00:f72a",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_ip6",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "group_value": [
+            {
+              "ipv6": "2408:8207:3050:6360:aab8:e0ff:fe00:f72a",
+              "comment": "codex_test"
+            }
+          ]
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-ip6.json",
+          "method": "post",
+          "path": "/api/v4.0/ip6-objects",
+          "operationId": "createIp6Object",
+          "summary": "创建IPv6对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getIp6ObjectReferences": {
+      "post": {
+        "tags": [
+          "reverse_object_group_021"
+        ],
+        "summary": "查询IPv6对象引用关系",
+        "operationId": "call_getIp6ObjectReferences",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/ip6-objects/ref`\n- 来源文件: `object_group/network-object-ip6.json`\n- func_name: `route_object_ip6`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_ip6"
+                    ],
+                    "example": "route_object_ip6"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_ip6/show",
+                  "value": {
+                    "func_name": "route_object_ip6",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_ip6",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-ip6.json",
+          "method": "get",
+          "path": "/api/v4.0/ip6-objects/ref",
+          "operationId": "getIp6ObjectReferences",
+          "summary": "查询IPv6对象引用关系"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/listMacObjects": {
+      "post": {
+        "tags": [
+          "reverse_object_group_028"
+        ],
+        "summary": "获取MAC对象列表",
+        "operationId": "call_listMacObjects",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/mac-objects`\n- 来源文件: `object_group/network-object-mac.json`\n- func_name: `route_object_mac`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_mac"
+                    ],
+                    "example": "route_object_mac"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_mac/show",
+                  "value": {
+                    "func_name": "route_object_mac",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_mac",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-mac.json",
+          "method": "get",
+          "path": "/api/v4.0/mac-objects",
+          "operationId": "listMacObjects",
+          "summary": "获取MAC对象列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createMacObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_028"
+        ],
+        "summary": "创建MAC对象",
+        "operationId": "call_createMacObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/mac-objects`\n- 来源文件: `object_group/network-object-mac.json`\n- func_name: `route_object_mac`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_mac"
+                    ],
+                    "example": "route_object_mac"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "mac": "02:00:5e:99:99:99",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "mac": "02:00:5e:99:99:99",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_mac/add",
+                  "value": {
+                    "func_name": "route_object_mac",
+                    "action": "add",
+                    "param": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "mac": "02:00:5e:99:99:99",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_mac",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "group_value": [
+            {
+              "mac": "02:00:5e:99:99:99",
+              "comment": "codex_test"
+            }
+          ]
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-mac.json",
+          "method": "post",
+          "path": "/api/v4.0/mac-objects",
+          "operationId": "createMacObject",
+          "summary": "创建MAC对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getMacObjectReferences": {
+      "post": {
+        "tags": [
+          "reverse_object_group_028"
+        ],
+        "summary": "查询MAC对象引用",
+        "operationId": "call_getMacObjectReferences",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/mac-objects/ref`\n- 来源文件: `object_group/network-object-mac.json`\n- func_name: `route_object_mac`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_mac"
+                    ],
+                    "example": "route_object_mac"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_mac/show",
+                  "value": {
+                    "func_name": "route_object_mac",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_mac",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-mac.json",
+          "method": "get",
+          "path": "/api/v4.0/mac-objects/ref",
+          "operationId": "getMacObjectReferences",
+          "summary": "查询MAC对象引用"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/listPortObjects": {
+      "post": {
+        "tags": [
+          "reverse_object_group_079"
+        ],
+        "summary": "获取端口对象列表",
+        "operationId": "call_listPortObjects",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/port-objects`\n- 来源文件: `object_group/network-object-port.json`\n- func_name: `route_object_port`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_port"
+                    ],
+                    "example": "route_object_port"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_port/show",
+                  "value": {
+                    "func_name": "route_object_port",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_port",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-port.json",
+          "method": "get",
+          "path": "/api/v4.0/port-objects",
+          "operationId": "listPortObjects",
+          "summary": "获取端口对象列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createPortObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_079"
+        ],
+        "summary": "创建端口对象",
+        "operationId": "call_createPortObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/port-objects`\n- 来源文件: `object_group/network-object-port.json`\n- func_name: `route_object_port`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_port"
+                    ],
+                    "example": "route_object_port"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "port": "9000",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "port": "10000-10200",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "port": "9000",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "port": "10000-10200",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_port/add",
+                  "value": {
+                    "func_name": "route_object_port",
+                    "action": "add",
+                    "param": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "port": "9000",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "port": "10000-10200",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_port",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "group_value": [
+            {
+              "port": "9000",
+              "comment": "codex_test"
+            },
+            {
+              "port": "10000-10200",
+              "comment": "codex_test"
+            }
+          ]
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-port.json",
+          "method": "post",
+          "path": "/api/v4.0/port-objects",
+          "operationId": "createPortObject",
+          "summary": "创建端口对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getPortObjectReferences": {
+      "post": {
+        "tags": [
+          "reverse_object_group_079"
+        ],
+        "summary": "查询端口对象引用关系",
+        "operationId": "call_getPortObjectReferences",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/port-objects/ref`\n- 来源文件: `object_group/network-object-port.json`\n- func_name: `route_object_port`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_port"
+                    ],
+                    "example": "route_object_port"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_port/show",
+                  "value": {
+                    "func_name": "route_object_port",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_port",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-port.json",
+          "method": "get",
+          "path": "/api/v4.0/port-objects/ref",
+          "operationId": "getPortObjectReferences",
+          "summary": "查询端口对象引用关系"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/listProtoObjects": {
+      "post": {
+        "tags": [
+          "reverse_object_group_055"
+        ],
+        "summary": "获取协议对象列表",
+        "operationId": "call_listProtoObjects",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/proto-objects`\n- 来源文件: `object_group/network-object-proto.json`\n- func_name: `route_object_proto`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_proto"
+                    ],
+                    "example": "route_object_proto"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_proto/show",
+                  "value": {
+                    "func_name": "route_object_proto",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_proto",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-proto.json",
+          "method": "get",
+          "path": "/api/v4.0/proto-objects",
+          "operationId": "listProtoObjects",
+          "summary": "获取协议对象列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createProtoObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_055"
+        ],
+        "summary": "创建协议对象",
+        "operationId": "call_createProtoObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/proto-objects`\n- 来源文件: `object_group/network-object-proto.json`\n- func_name: `route_object_proto`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_proto"
+                    ],
+                    "example": "route_object_proto"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "proto": "文件传输",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "proto": "DNS",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "proto": "文件传输",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "proto": "DNS",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_proto/add",
+                  "value": {
+                    "func_name": "route_object_proto",
+                    "action": "add",
+                    "param": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "proto": "文件传输",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "proto": "DNS",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_proto",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "group_value": [
+            {
+              "proto": "文件传输",
+              "comment": "codex_test"
+            },
+            {
+              "proto": "DNS",
+              "comment": "codex_test"
+            }
+          ]
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-proto.json",
+          "method": "post",
+          "path": "/api/v4.0/proto-objects",
+          "operationId": "createProtoObject",
+          "summary": "创建协议对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getProtoObjectReferences": {
+      "post": {
+        "tags": [
+          "reverse_object_group_055"
+        ],
+        "summary": "查询协议对象引用关系",
+        "operationId": "call_getProtoObjectReferences",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/proto-objects/ref`\n- 来源文件: `object_group/network-object-proto.json`\n- func_name: `route_object_proto`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_proto"
+                    ],
+                    "example": "route_object_proto"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_proto/show",
+                  "value": {
+                    "func_name": "route_object_proto",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_proto",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-proto.json",
+          "method": "get",
+          "path": "/api/v4.0/proto-objects/ref",
+          "operationId": "getProtoObjectReferences",
+          "summary": "查询协议对象引用关系"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/listTimeObjects": {
+      "post": {
+        "tags": [
+          "reverse_object_group_074"
+        ],
+        "summary": "获取时间对象列表",
+        "operationId": "call_listTimeObjects",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/time-objects`\n- 来源文件: `object_group/network-object-time.json`\n- func_name: `route_object_time`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_time"
+                    ],
+                    "example": "route_object_time"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_time/show",
+                  "value": {
+                    "func_name": "route_object_time",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_time",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-time.json",
+          "method": "get",
+          "path": "/api/v4.0/time-objects",
+          "operationId": "listTimeObjects",
+          "summary": "获取时间对象列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createTimeObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_074"
+        ],
+        "summary": "创建时间对象",
+        "operationId": "call_createTimeObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/time-objects`\n- 来源文件: `object_group/network-object-time.json`\n- func_name: `route_object_time`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_time"
+                    ],
+                    "example": "route_object_time"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "type": "weekly",
+                          "weekdays": "1234567",
+                          "start_time": "00:00",
+                          "end_time": "20:00",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "type": "date",
+                          "start_time": "2026-05-01T08:00",
+                          "end_time": "2026-05-10T08:00",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "type": "weekly",
+                          "weekdays": "1234567",
+                          "start_time": "00:00",
+                          "end_time": "20:00",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "type": "date",
+                          "start_time": "2026-05-01T08:00",
+                          "end_time": "2026-05-10T08:00",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_time/add",
+                  "value": {
+                    "func_name": "route_object_time",
+                    "action": "add",
+                    "param": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "type": "weekly",
+                          "weekdays": "1234567",
+                          "start_time": "00:00",
+                          "end_time": "20:00",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "type": "date",
+                          "start_time": "2026-05-01T08:00",
+                          "end_time": "2026-05-10T08:00",
+                          "comment": "codex_test"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_time",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "group_value": [
+            {
+              "type": "weekly",
+              "weekdays": "1234567",
+              "start_time": "00:00",
+              "end_time": "20:00",
+              "comment": "codex_test"
+            },
+            {
+              "type": "date",
+              "start_time": "2026-05-01T08:00",
+              "end_time": "2026-05-10T08:00",
+              "comment": "codex_test"
+            }
+          ]
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-time.json",
+          "method": "post",
+          "path": "/api/v4.0/time-objects",
+          "operationId": "createTimeObject",
+          "summary": "创建时间对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getTimeObjectReferences": {
+      "post": {
+        "tags": [
+          "reverse_object_group_074"
+        ],
+        "summary": "查询时间对象引用",
+        "operationId": "call_getTimeObjectReferences",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/time-objects/ref`\n- 来源文件: `object_group/network-object-time.json`\n- func_name: `route_object_time`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_time"
+                    ],
+                    "example": "route_object_time"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_time/show",
+                  "value": {
+                    "func_name": "route_object_time",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_time",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-time.json",
+          "method": "get",
+          "path": "/api/v4.0/time-objects/ref",
+          "operationId": "getTimeObjectReferences",
+          "summary": "查询时间对象引用"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/deleteDomainObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_059"
+        ],
+        "summary": "删除域名对象",
+        "operationId": "call_deleteDomainObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/domain-objects/{id}`\n- 来源文件: `object_group/network-object-domain.json`\n- func_name: `route_object_domain`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_domain"
+                    ],
+                    "example": "route_object_domain"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_domain/del",
+                  "value": {
+                    "func_name": "route_object_domain",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_domain",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-domain.json",
+          "method": "delete",
+          "path": "/api/v4.0/domain-objects/{id}",
+          "operationId": "deleteDomainObject",
+          "summary": "删除域名对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getDomainObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_059"
+        ],
+        "summary": "获取指定域名对象",
+        "operationId": "call_getDomainObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/domain-objects/{id}`\n- 来源文件: `object_group/network-object-domain.json`\n- func_name: `route_object_domain`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_domain"
+                    ],
+                    "example": "route_object_domain"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_domain/show",
+                  "value": {
+                    "func_name": "route_object_domain",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_domain",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-domain.json",
+          "method": "get",
+          "path": "/api/v4.0/domain-objects/{id}",
+          "operationId": "getDomainObject",
+          "summary": "获取指定域名对象"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateDomainObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_059"
+        ],
+        "summary": "更新域名对象",
+        "operationId": "call_updateDomainObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/domain-objects/{id}`\n- 来源文件: `object_group/network-object-domain.json`\n- func_name: `route_object_domain`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_domain"
+                    ],
+                    "example": "route_object_domain"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "domain": "example.invalid",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "domain": "example.invalid",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_domain/edit",
+                  "value": {
+                    "func_name": "route_object_domain",
+                    "action": "edit",
+                    "param": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "domain": "example.invalid",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_domain",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "group_value": [
+            {
+              "domain": "example.invalid",
+              "comment": "codex_test"
+            }
+          ],
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-domain.json",
+          "method": "put",
+          "path": "/api/v4.0/domain-objects/{id}",
+          "operationId": "updateDomainObject",
+          "summary": "更新域名对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteIpObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_023"
+        ],
+        "summary": "删除IP对象",
+        "operationId": "call_deleteIpObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/ip-objects/{id}`\n- 来源文件: `object_group/network-object-ip.json`\n- func_name: `route_object_ip`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_ip"
+                    ],
+                    "example": "route_object_ip"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_ip/del",
+                  "value": {
+                    "func_name": "route_object_ip",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_ip",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-ip.json",
+          "method": "delete",
+          "path": "/api/v4.0/ip-objects/{id}",
+          "operationId": "deleteIpObject",
+          "summary": "删除IP对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getIpObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_023"
+        ],
+        "summary": "获取指定IP对象",
+        "operationId": "call_getIpObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/ip-objects/{id}`\n- 来源文件: `object_group/network-object-ip.json`\n- func_name: `route_object_ip`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_ip"
+                    ],
+                    "example": "route_object_ip"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "total,data",
+                      "ORDER": "desc",
+                      "ORDER_BY": "id",
+                      "limit": "0,500",
+                      "FILTER1": "type,=,0",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "total,data",
+                      "ORDER": "desc",
+                      "ORDER_BY": "id",
+                      "limit": "0,500",
+                      "FILTER1": "type,=,0",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_ip/show",
+                  "value": {
+                    "func_name": "route_object_ip",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "total,data",
+                      "ORDER": "desc",
+                      "ORDER_BY": "id",
+                      "limit": "0,500",
+                      "FILTER1": "type,=,0",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_ip",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "total,data",
+          "ORDER": "desc",
+          "ORDER_BY": "id",
+          "limit": "0,500",
+          "FILTER1": "type,=,0",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-ip.json",
+          "method": "get",
+          "path": "/api/v4.0/ip-objects/{id}",
+          "operationId": "getIpObject",
+          "summary": "获取指定IP对象"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateIpObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_023"
+        ],
+        "summary": "更新IP对象",
+        "operationId": "call_updateIpObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/ip-objects/{id}`\n- 来源文件: `object_group/network-object-ip.json`\n- func_name: `route_object_ip`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_ip"
+                    ],
+                    "example": "route_object_ip"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "ip": "192.0.2.254",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "ip": "192.0.2.254",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "ip": "192.0.2.254",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "ip": "192.0.2.254",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_ip/edit",
+                  "value": {
+                    "func_name": "route_object_ip",
+                    "action": "edit",
+                    "param": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "ip": "192.0.2.254",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "ip": "192.0.2.254",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_ip",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "group_value": [
+            {
+              "ip": "192.0.2.254",
+              "comment": "codex_test"
+            },
+            {
+              "ip": "192.0.2.254",
+              "comment": "codex_test"
+            }
+          ],
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-ip.json",
+          "method": "put",
+          "path": "/api/v4.0/ip-objects/{id}",
+          "operationId": "updateIpObject",
+          "summary": "更新IP对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteIp6Object": {
+      "post": {
+        "tags": [
+          "reverse_object_group_021"
+        ],
+        "summary": "删除IPv6对象",
+        "operationId": "call_deleteIp6Object",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/ip6-objects/{id}`\n- 来源文件: `object_group/network-object-ip6.json`\n- func_name: `route_object_ip6`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_ip6"
+                    ],
+                    "example": "route_object_ip6"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_ip6/del",
+                  "value": {
+                    "func_name": "route_object_ip6",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_ip6",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-ip6.json",
+          "method": "delete",
+          "path": "/api/v4.0/ip6-objects/{id}",
+          "operationId": "deleteIp6Object",
+          "summary": "删除IPv6对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getIp6Object": {
+      "post": {
+        "tags": [
+          "reverse_object_group_021"
+        ],
+        "summary": "获取指定IPv6对象",
+        "operationId": "call_getIp6Object",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/ip6-objects/{id}`\n- 来源文件: `object_group/network-object-ip6.json`\n- func_name: `route_object_ip6`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_ip6"
+                    ],
+                    "example": "route_object_ip6"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_ip6/show",
+                  "value": {
+                    "func_name": "route_object_ip6",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_ip6",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-ip6.json",
+          "method": "get",
+          "path": "/api/v4.0/ip6-objects/{id}",
+          "operationId": "getIp6Object",
+          "summary": "获取指定IPv6对象"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateIp6Object": {
+      "post": {
+        "tags": [
+          "reverse_object_group_021"
+        ],
+        "summary": "更新IPv6对象",
+        "operationId": "call_updateIp6Object",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/ip6-objects/{id}`\n- 来源文件: `object_group/network-object-ip6.json`\n- func_name: `route_object_ip6`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_ip6"
+                    ],
+                    "example": "route_object_ip6"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "ipv6": "2408:8207:3050:6360:aab8:e0ff:fe00:f72a",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "ipv6": "2408:8207:3050:6360:aab8:e0ff:fe00:f72a",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_ip6/edit",
+                  "value": {
+                    "func_name": "route_object_ip6",
+                    "action": "edit",
+                    "param": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "ipv6": "2408:8207:3050:6360:aab8:e0ff:fe00:f72a",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_ip6",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "group_value": [
+            {
+              "ipv6": "2408:8207:3050:6360:aab8:e0ff:fe00:f72a",
+              "comment": "codex_test"
+            }
+          ],
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-ip6.json",
+          "method": "put",
+          "path": "/api/v4.0/ip6-objects/{id}",
+          "operationId": "updateIp6Object",
+          "summary": "更新IPv6对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteMacObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_028"
+        ],
+        "summary": "删除MAC对象",
+        "operationId": "call_deleteMacObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/mac-objects/{id}`\n- 来源文件: `object_group/network-object-mac.json`\n- func_name: `route_object_mac`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_mac"
+                    ],
+                    "example": "route_object_mac"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_mac/del",
+                  "value": {
+                    "func_name": "route_object_mac",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_mac",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-mac.json",
+          "method": "delete",
+          "path": "/api/v4.0/mac-objects/{id}",
+          "operationId": "deleteMacObject",
+          "summary": "删除MAC对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getMacObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_028"
+        ],
+        "summary": "获取指定MAC对象",
+        "operationId": "call_getMacObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/mac-objects/{id}`\n- 来源文件: `object_group/network-object-mac.json`\n- func_name: `route_object_mac`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_mac"
+                    ],
+                    "example": "route_object_mac"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_mac/show",
+                  "value": {
+                    "func_name": "route_object_mac",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_mac",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-mac.json",
+          "method": "get",
+          "path": "/api/v4.0/mac-objects/{id}",
+          "operationId": "getMacObject",
+          "summary": "获取指定MAC对象"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateMacObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_028"
+        ],
+        "summary": "更新MAC对象",
+        "operationId": "call_updateMacObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/mac-objects/{id}`\n- 来源文件: `object_group/network-object-mac.json`\n- func_name: `route_object_mac`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_mac"
+                    ],
+                    "example": "route_object_mac"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "mac": "02:00:5e:99:99:99",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "mac": "02:00:5e:99:99:99",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_mac/edit",
+                  "value": {
+                    "func_name": "route_object_mac",
+                    "action": "edit",
+                    "param": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "mac": "02:00:5e:99:99:99",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_mac",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "group_value": [
+            {
+              "mac": "02:00:5e:99:99:99",
+              "comment": "codex_test"
+            }
+          ],
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-mac.json",
+          "method": "put",
+          "path": "/api/v4.0/mac-objects/{id}",
+          "operationId": "updateMacObject",
+          "summary": "更新MAC对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deletePortObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_079"
+        ],
+        "summary": "删除端口对象",
+        "operationId": "call_deletePortObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/port-objects/{id}`\n- 来源文件: `object_group/network-object-port.json`\n- func_name: `route_object_port`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_port"
+                    ],
+                    "example": "route_object_port"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_port/del",
+                  "value": {
+                    "func_name": "route_object_port",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_port",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-port.json",
+          "method": "delete",
+          "path": "/api/v4.0/port-objects/{id}",
+          "operationId": "deletePortObject",
+          "summary": "删除端口对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getPortObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_079"
+        ],
+        "summary": "获取指定端口对象",
+        "operationId": "call_getPortObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/port-objects/{id}`\n- 来源文件: `object_group/network-object-port.json`\n- func_name: `route_object_port`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_port"
+                    ],
+                    "example": "route_object_port"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_port/show",
+                  "value": {
+                    "func_name": "route_object_port",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_port",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-port.json",
+          "method": "get",
+          "path": "/api/v4.0/port-objects/{id}",
+          "operationId": "getPortObject",
+          "summary": "获取指定端口对象"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updatePortObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_079"
+        ],
+        "summary": "更新端口对象",
+        "operationId": "call_updatePortObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/port-objects/{id}`\n- 来源文件: `object_group/network-object-port.json`\n- func_name: `route_object_port`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_port"
+                    ],
+                    "example": "route_object_port"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "port": "8080",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "port": "8080",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_port/edit",
+                  "value": {
+                    "func_name": "route_object_port",
+                    "action": "edit",
+                    "param": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "port": "8080",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_port",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "group_value": [
+            {
+              "port": "8080",
+              "comment": "codex_test"
+            }
+          ],
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-port.json",
+          "method": "put",
+          "path": "/api/v4.0/port-objects/{id}",
+          "operationId": "updatePortObject",
+          "summary": "更新端口对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteProtoObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_055"
+        ],
+        "summary": "删除协议对象",
+        "operationId": "call_deleteProtoObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/proto-objects/{id}`\n- 来源文件: `object_group/network-object-proto.json`\n- func_name: `route_object_proto`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_proto"
+                    ],
+                    "example": "route_object_proto"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_proto/del",
+                  "value": {
+                    "func_name": "route_object_proto",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_proto",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-proto.json",
+          "method": "delete",
+          "path": "/api/v4.0/proto-objects/{id}",
+          "operationId": "deleteProtoObject",
+          "summary": "删除协议对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getProtoObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_055"
+        ],
+        "summary": "获取指定协议对象",
+        "operationId": "call_getProtoObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/proto-objects/{id}`\n- 来源文件: `object_group/network-object-proto.json`\n- func_name: `route_object_proto`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_proto"
+                    ],
+                    "example": "route_object_proto"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_proto/show",
+                  "value": {
+                    "func_name": "route_object_proto",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_proto",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-proto.json",
+          "method": "get",
+          "path": "/api/v4.0/proto-objects/{id}",
+          "operationId": "getProtoObject",
+          "summary": "获取指定协议对象"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateProtoObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_055"
+        ],
+        "summary": "更新协议对象",
+        "operationId": "call_updateProtoObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/proto-objects/{id}`\n- 来源文件: `object_group/network-object-proto.json`\n- func_name: `route_object_proto`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_proto"
+                    ],
+                    "example": "route_object_proto"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "proto": "HTTP",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "proto": "HTTP",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_proto/edit",
+                  "value": {
+                    "func_name": "route_object_proto",
+                    "action": "edit",
+                    "param": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "proto": "HTTP",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_proto",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "group_value": [
+            {
+              "proto": "HTTP",
+              "comment": "codex_test"
+            }
+          ],
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-proto.json",
+          "method": "put",
+          "path": "/api/v4.0/proto-objects/{id}",
+          "operationId": "updateProtoObject",
+          "summary": "更新协议对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteTimeObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_074"
+        ],
+        "summary": "删除时间对象",
+        "operationId": "call_deleteTimeObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/time-objects/{id}`\n- 来源文件: `object_group/network-object-time.json`\n- func_name: `route_object_time`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_time"
+                    ],
+                    "example": "route_object_time"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_time/del",
+                  "value": {
+                    "func_name": "route_object_time",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_time",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-time.json",
+          "method": "delete",
+          "path": "/api/v4.0/time-objects/{id}",
+          "operationId": "deleteTimeObject",
+          "summary": "删除时间对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getTimeObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_074"
+        ],
+        "summary": "获取指定时间对象",
+        "operationId": "call_getTimeObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/time-objects/{id}`\n- 来源文件: `object_group/network-object-time.json`\n- func_name: `route_object_time`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_time"
+                    ],
+                    "example": "route_object_time"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_time/show",
+                  "value": {
+                    "func_name": "route_object_time",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_time",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-time.json",
+          "method": "get",
+          "path": "/api/v4.0/time-objects/{id}",
+          "operationId": "getTimeObject",
+          "summary": "获取指定时间对象"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateTimeObject": {
+      "post": {
+        "tags": [
+          "reverse_object_group_074"
+        ],
+        "summary": "更新时间对象",
+        "operationId": "call_updateTimeObject",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/time-objects/{id}`\n- 来源文件: `object_group/network-object-time.json`\n- func_name: `route_object_time`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "route_object_time"
+                    ],
+                    "example": "route_object_time"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "type": "weekly",
+                          "weekdays": "1234567",
+                          "start_time": "00:00",
+                          "end_time": "20:00",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "type": "date",
+                          "start_time": "2026-05-01T08:00",
+                          "end_time": "2026-05-10T08:00",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "type": "weekly",
+                          "weekdays": "1234567",
+                          "start_time": "00:00",
+                          "end_time": "20:00",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "type": "date",
+                          "start_time": "2026-05-01T08:00",
+                          "end_time": "2026-05-10T08:00",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "route_object_time/edit",
+                  "value": {
+                    "func_name": "route_object_time",
+                    "action": "edit",
+                    "param": {
+                      "group_name": "codex_test",
+                      "group_value": [
+                        {
+                          "type": "weekly",
+                          "weekdays": "1234567",
+                          "start_time": "00:00",
+                          "end_time": "20:00",
+                          "comment": "codex_test"
+                        },
+                        {
+                          "type": "date",
+                          "start_time": "2026-05-01T08:00",
+                          "end_time": "2026-05-10T08:00",
+                          "comment": "codex_test"
+                        }
+                      ],
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "route_object_time",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "group_value": [
+            {
+              "type": "weekly",
+              "weekdays": "1234567",
+              "start_time": "00:00",
+              "end_time": "20:00",
+              "comment": "codex_test"
+            },
+            {
+              "type": "date",
+              "start_time": "2026-05-01T08:00",
+              "end_time": "2026-05-10T08:00",
+              "comment": "codex_test"
+            }
+          ],
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "object_group/network-object-time.json",
+          "method": "put",
+          "path": "/api/v4.0/time-objects/{id}",
+          "operationId": "updateTimeObject",
+          "summary": "更新时间对象"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "IkuaiSessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessid",
+        "description": "通过 `/Action/login` 建立的浏览器会话 Cookie。不同版本 Cookie 名称可能不同，客户端应复用登录会话。"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "passwd",
+          "pass"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "登录用户名"
+          },
+          "passwd": {
+            "type": "string",
+            "description": "密码 MD5 值"
+          },
+          "pass": {
+            "type": "string",
+            "description": "密码 MD5 值，前端登录同时发送该字段"
+          },
+          "remember_password": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallRequest": {
+        "type": "object",
+        "required": [
+          "func_name",
+          "action",
+          "param"
+        ],
+        "properties": {
+          "func_name": {
+            "type": "string",
+            "description": "爱快前端模块函数名"
+          },
+          "action": {
+            "type": "string",
+            "description": "爱快前端动作名"
+          },
+          "param": {
+            "type": "object",
+            "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallResponse": {
+        "type": "object",
+        "description": "爱快 `/Action/call` 返回结构。不同模块可能使用 `results` 或 `Data`，业务码可能在 `code` 或 `Result`。",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "新版业务码，0 通常表示成功"
+          },
+          "message": {
+            "type": "string",
+            "description": "新版业务消息"
+          },
+          "Result": {
+            "type": "integer",
+            "description": "旧版业务码，10000/30000 常见成功值"
+          },
+          "ErrMsg": {
+            "type": "string",
+            "description": "旧版业务消息"
+          },
+          "results": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "Data": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "Result": {
+            "type": "integer"
+          },
+          "ErrMsg": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "responses": {
+      "LoginResponse": {
+        "description": "登录响应。成功后客户端需要保留 Cookie。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "ActionCallResponse": {
+        "description": "Action/call 响应。HTTP 200 不代表业务成功，需要检查 `code`/`Result`。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未登录或会话失效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "访问被拒绝。设备管理访问配置未开放 HTTP 时可能返回 403；部分模块也可能业务返回 Access denied。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-ikuai-generated-at": "2026-06-07T16:52:23.965302+00:00",
+  "x-ikuai-source": {
+    "docs_dir": "ikuai-doc",
+    "coverage_report": "test-results/ikuai-browser-account-api-coverage.zh-CN.json",
+    "documented_operations": 460,
+    "generated_operation_paths": 460
+  },
+  "x-tagGroups": [
+    {
+      "name": "会话与通用调用",
+      "tags": [
+        "reverse_base_001",
+        "reverse_base_002"
+      ]
+    },
+    {
+      "name": "对象分组",
+      "tags": [
+        "reverse_object_group_021",
+        "reverse_object_group_023",
+        "reverse_object_group_028",
+        "reverse_object_group_055",
+        "reverse_object_group_059",
+        "reverse_object_group_074",
+        "reverse_object_group_079"
+      ]
+    }
+  ]
+}

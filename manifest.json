@@ -1,0 +1,165 @@
+{
+  "pages": [
+    {
+      "kind": "v4",
+      "category": "system",
+      "label": "系统",
+      "spec": "v4/system/openapi.json",
+      "html": "v4/system/index.html"
+    },
+    {
+      "kind": "v4",
+      "category": "monitor",
+      "label": "监控",
+      "spec": "v4/monitor/openapi.json",
+      "html": "v4/monitor/index.html"
+    },
+    {
+      "kind": "v4",
+      "category": "network",
+      "label": "网络配置",
+      "spec": "v4/network/openapi.json",
+      "html": "v4/network/index.html"
+    },
+    {
+      "kind": "v4",
+      "category": "object_group",
+      "label": "对象分组",
+      "spec": "v4/object_group/openapi.json",
+      "html": "v4/object_group/index.html"
+    },
+    {
+      "kind": "v4",
+      "category": "route",
+      "label": "分流与路由",
+      "spec": "v4/route/openapi.json",
+      "html": "v4/route/index.html"
+    },
+    {
+      "kind": "v4",
+      "category": "vpn",
+      "label": "VPN",
+      "spec": "v4/vpn/openapi.json",
+      "html": "v4/vpn/index.html"
+    },
+    {
+      "kind": "v4",
+      "category": "wireless",
+      "label": "无线",
+      "spec": "v4/wireless/openapi.json",
+      "html": "v4/wireless/index.html"
+    },
+    {
+      "kind": "v4",
+      "category": "security",
+      "label": "安全",
+      "spec": "v4/security/openapi.json",
+      "html": "v4/security/index.html"
+    },
+    {
+      "kind": "v4",
+      "category": "auth",
+      "label": "认证服务",
+      "spec": "v4/auth/openapi.json",
+      "html": "v4/auth/index.html"
+    },
+    {
+      "kind": "v4",
+      "category": "advanced",
+      "label": "高级服务",
+      "spec": "v4/advanced/openapi.json",
+      "html": "v4/advanced/index.html"
+    },
+    {
+      "kind": "v4",
+      "category": "log",
+      "label": "日志",
+      "spec": "v4/log/openapi.json",
+      "html": "v4/log/index.html"
+    },
+    {
+      "kind": "call",
+      "category": "base",
+      "label": "会话与通用调用",
+      "spec": "call/base/openapi.json",
+      "html": "call/base/index.html"
+    },
+    {
+      "kind": "call",
+      "category": "system",
+      "label": "系统",
+      "spec": "call/system/openapi.json",
+      "html": "call/system/index.html"
+    },
+    {
+      "kind": "call",
+      "category": "monitor",
+      "label": "监控",
+      "spec": "call/monitor/openapi.json",
+      "html": "call/monitor/index.html"
+    },
+    {
+      "kind": "call",
+      "category": "network",
+      "label": "网络配置",
+      "spec": "call/network/openapi.json",
+      "html": "call/network/index.html"
+    },
+    {
+      "kind": "call",
+      "category": "object_group",
+      "label": "对象分组",
+      "spec": "call/object_group/openapi.json",
+      "html": "call/object_group/index.html"
+    },
+    {
+      "kind": "call",
+      "category": "route",
+      "label": "分流与路由",
+      "spec": "call/route/openapi.json",
+      "html": "call/route/index.html"
+    },
+    {
+      "kind": "call",
+      "category": "vpn",
+      "label": "VPN",
+      "spec": "call/vpn/openapi.json",
+      "html": "call/vpn/index.html"
+    },
+    {
+      "kind": "call",
+      "category": "wireless",
+      "label": "无线",
+      "spec": "call/wireless/openapi.json",
+      "html": "call/wireless/index.html"
+    },
+    {
+      "kind": "call",
+      "category": "security",
+      "label": "安全",
+      "spec": "call/security/openapi.json",
+      "html": "call/security/index.html"
+    },
+    {
+      "kind": "call",
+      "category": "auth",
+      "label": "认证服务",
+      "spec": "call/auth/openapi.json",
+      "html": "call/auth/index.html"
+    },
+    {
+      "kind": "call",
+      "category": "advanced",
+      "label": "高级服务",
+      "spec": "call/advanced/openapi.json",
+      "html": "call/advanced/index.html"
+    },
+    {
+      "kind": "call",
+      "category": "log",
+      "label": "日志",
+      "spec": "call/log/openapi.json",
+      "html": "call/log/index.html"
+    }
+  ]
+}

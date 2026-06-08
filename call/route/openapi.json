@@ -1,0 +1,5580 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "爱快逆向 API - 分流与路由",
+    "version": "1.0.0",
+    "license": {
+      "name": "内部测试文档",
+      "url": "http://192.168.9.1/"
+    },
+    "description": "浏览器账密模式 `/Action/call` 逆向 API，当前分组：分流与路由。\n\n页面内真实调用仍然走 `/Action/call`；`/Action/call/_operations/*` 只是 OpenAPI 展示用路径。\n\n为避免 Redoc 单页一次性加载全部逆向接口导致浏览器 heap 过高，部署版按分类拆分。"
+  },
+  "servers": [
+    {
+      "url": "http://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTP 地址"
+    },
+    {
+      "url": "https://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTPS 地址"
+    },
+    {
+      "url": "http://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1"
+    },
+    {
+      "url": "http://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "reverse_base_001",
+      "x-displayName": "会话",
+      "description": "登录和会话建立"
+    },
+    {
+      "name": "reverse_base_002",
+      "x-displayName": "通用调用",
+      "description": "/Action/call 通用入口"
+    },
+    {
+      "name": "reverse_route_049",
+      "x-displayName": "上下行分离策略管理API",
+      "description": "来源分类: route"
+    },
+    {
+      "name": "reverse_route_054",
+      "x-displayName": "协议分流策略管理API",
+      "description": "来源分类: route"
+    },
+    {
+      "name": "reverse_route_058",
+      "x-displayName": "域名分流策略管理API",
+      "description": "来源分类: route"
+    },
+    {
+      "name": "reverse_route_062",
+      "x-displayName": "多线负载分流策略管理API",
+      "description": "来源分类: route"
+    },
+    {
+      "name": "reverse_route_078",
+      "x-displayName": "端口分流策略管理API",
+      "description": "来源分类: route"
+    },
+    {
+      "name": "reverse_route_099",
+      "x-displayName": "静态路由策略管理API",
+      "description": "来源分类: route"
+    }
+  ],
+  "paths": {
+    "/Action/login": {
+      "post": {
+        "tags": [
+          "reverse_base_001"
+        ],
+        "summary": "登录并建立浏览器 Cookie 会话",
+        "operationId": "login",
+        "description": "使用用户名和密码 MD5 登录。登录成功后，后续 `/Action/call` 依赖同一会话 Cookie。浏览器 API 可走 HTTP 或 HTTPS，实际是否允许 HTTP 取决于设备管理访问配置。",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "examples": {
+                "login": {
+                  "summary": "登录请求示例",
+                  "value": {
+                    "username": "admin",
+                    "passwd": "md5(password)",
+                    "pass": "md5(password)",
+                    "remember_password": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LoginResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call": {
+      "post": {
+        "tags": [
+          "reverse_base_002"
+        ],
+        "summary": "通用 /Action/call 调用入口",
+        "operationId": "actionCall",
+        "description": "所有页面内 API 调用都通过该路径提交 `{func_name, action, param}`。下方 `/Action/call/_operations/*` 路径是逐项文档展示路径，实际调用仍固定使用本路径。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionCallRequest"
+              },
+              "examples": {
+                "show": {
+                  "summary": "只读调用示例",
+                  "value": {
+                    "func_name": "wan",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call/_operations/listAppProtocols": {
+      "post": {
+        "tags": [
+          "reverse_route_054"
+        ],
+        "summary": "获取所有协议分流策略",
+        "operationId": "call_listAppProtocols",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/routing/app-protocols`\n- 来源文件: `route/network-stream-l7.json`\n- func_name: `stream_layer7`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_layer7"
+                    ],
+                    "example": "stream_layer7"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "total,data",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "total,data",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_layer7/show",
+                  "value": {
+                    "func_name": "stream_layer7",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "total,data",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_layer7",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "total,data",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-l7.json",
+          "method": "get",
+          "path": "/api/v4.0/routing/app-protocols",
+          "operationId": "listAppProtocols",
+          "summary": "获取所有协议分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createAppProtocol": {
+      "post": {
+        "tags": [
+          "reverse_route_054"
+        ],
+        "summary": "添加协议分流策略",
+        "operationId": "call_createAppProtocol",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/routing/app-protocols`\n- 来源文件: `route/network-stream-l7.json`\n- func_name: `stream_layer7`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_layer7"
+                    ],
+                    "example": "stream_layer7"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "interface": "wan2",
+                      "mode": 0,
+                      "prio": 1,
+                      "iface_band": 0,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:1e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "11",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      },
+                      "app_proto": {
+                        "custom": [
+                          "其它HTTP",
+                          "文件传输",
+                          "DNS",
+                          "Baidu"
+                        ]
+                      },
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "11",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      }
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "interface": "wan2",
+                      "mode": 0,
+                      "prio": 1,
+                      "iface_band": 0,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:1e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "11",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      },
+                      "app_proto": {
+                        "custom": [
+                          "其它HTTP",
+                          "文件传输",
+                          "DNS",
+                          "Baidu"
+                        ]
+                      },
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "11",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_layer7/add",
+                  "value": {
+                    "func_name": "stream_layer7",
+                    "action": "add",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "interface": "wan2",
+                      "mode": 0,
+                      "prio": 1,
+                      "iface_band": 0,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:1e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "11",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      },
+                      "app_proto": {
+                        "custom": [
+                          "其它HTTP",
+                          "文件传输",
+                          "DNS",
+                          "Baidu"
+                        ]
+                      },
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "11",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_layer7",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "comment": "codex_test",
+          "interface": "wan2",
+          "mode": 0,
+          "prio": 1,
+          "iface_band": 0,
+          "src_addr": {
+            "custom": [
+              "192.168.9.169",
+              "08:9b:4b:00:10:1e"
+            ],
+            "object": [
+              {
+                "type": 0,
+                "gp_name": "11",
+                "gid": "GPIP1"
+              }
+            ]
+          },
+          "app_proto": {
+            "custom": [
+              "其它HTTP",
+              "文件传输",
+              "DNS",
+              "Baidu"
+            ]
+          },
+          "time": {
+            "custom": [
+              {
+                "type": "weekly",
+                "weekdays": "1234567",
+                "start_time": "00:00",
+                "end_time": "20:00",
+                "comment": "codex_test"
+              }
+            ],
+            "object": [
+              {
+                "type": 4,
+                "gp_name": "11",
+                "gid": "TIMEGP1"
+              }
+            ]
+          }
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-l7.json",
+          "method": "post",
+          "path": "/api/v4.0/routing/app-protocols",
+          "operationId": "createAppProtocol",
+          "summary": "添加协议分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listDomainRules": {
+      "post": {
+        "tags": [
+          "reverse_route_058"
+        ],
+        "summary": "获取所有域名分流策略",
+        "operationId": "call_listDomainRules",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/routing/domain-rules`\n- 来源文件: `route/network-stream-domain.json`\n- func_name: `stream_domain`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_domain"
+                    ],
+                    "example": "stream_domain"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_domain/show",
+                  "value": {
+                    "func_name": "stream_domain",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_domain",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-domain.json",
+          "method": "get",
+          "path": "/api/v4.0/routing/domain-rules",
+          "operationId": "listDomainRules",
+          "summary": "获取所有域名分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createDomainRule": {
+      "post": {
+        "tags": [
+          "reverse_route_058"
+        ],
+        "summary": "添加域名分流策略",
+        "operationId": "call_createDomainRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/routing/domain-rules`\n- 来源文件: `route/network-stream-domain.json`\n- func_name: `stream_domain`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_domain"
+                    ],
+                    "example": "stream_domain"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "domain": "example.invalid",
+                      "interface": "wan2",
+                      "prio": 31,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:1e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "11",
+                            "gid": "GPIP1"
+                          },
+                          {
+                            "type": 2,
+                            "gp_name": "22",
+                            "gid": "MACIP1"
+                          }
+                        ]
+                      },
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "11",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      }
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "domain": "example.invalid",
+                      "interface": "wan2",
+                      "prio": 31,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:1e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "11",
+                            "gid": "GPIP1"
+                          },
+                          {
+                            "type": 2,
+                            "gp_name": "22",
+                            "gid": "MACIP1"
+                          }
+                        ]
+                      },
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "11",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_domain/add",
+                  "value": {
+                    "func_name": "stream_domain",
+                    "action": "add",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "domain": "example.invalid",
+                      "interface": "wan2",
+                      "prio": 31,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:1e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "11",
+                            "gid": "GPIP1"
+                          },
+                          {
+                            "type": 2,
+                            "gp_name": "22",
+                            "gid": "MACIP1"
+                          }
+                        ]
+                      },
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "11",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_domain",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "comment": "codex_test",
+          "domain": "example.invalid",
+          "interface": "wan2",
+          "prio": 31,
+          "src_addr": {
+            "custom": [
+              "192.168.9.169",
+              "08:9b:4b:00:10:1e"
+            ],
+            "object": [
+              {
+                "type": 0,
+                "gp_name": "11",
+                "gid": "GPIP1"
+              },
+              {
+                "type": 2,
+                "gp_name": "22",
+                "gid": "MACIP1"
+              }
+            ]
+          },
+          "time": {
+            "custom": [
+              {
+                "type": "weekly",
+                "weekdays": "1234567",
+                "start_time": "00:00",
+                "end_time": "20:00",
+                "comment": "codex_test"
+              }
+            ],
+            "object": [
+              {
+                "type": 4,
+                "gp_name": "11",
+                "gid": "TIMEGP1"
+              }
+            ]
+          }
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-domain.json",
+          "method": "post",
+          "path": "/api/v4.0/routing/domain-rules",
+          "operationId": "createDomainRule",
+          "summary": "添加域名分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listFiveTupleRules": {
+      "post": {
+        "tags": [
+          "reverse_route_078"
+        ],
+        "summary": "获取所有端口分流策略",
+        "operationId": "call_listFiveTupleRules",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/routing/five-tuple-rules`\n- 来源文件: `route/network-stream-ipport.json`\n- func_name: `stream_ipport`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_ipport"
+                    ],
+                    "example": "stream_ipport"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_ipport/show",
+                  "value": {
+                    "func_name": "stream_ipport",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_ipport",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-ipport.json",
+          "method": "get",
+          "path": "/api/v4.0/routing/five-tuple-rules",
+          "operationId": "listFiveTupleRules",
+          "summary": "获取所有端口分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createFiveTupleRule": {
+      "post": {
+        "tags": [
+          "reverse_route_078"
+        ],
+        "summary": "添加端口分流策略",
+        "operationId": "call_createFiveTupleRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/routing/five-tuple-rules`\n- 来源文件: `route/network-stream-ipport.json`\n- func_name: `stream_ipport`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_ipport"
+                    ],
+                    "example": "stream_ipport"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "type": 0,
+                      "interface": "wan2",
+                      "protocol": "tcp",
+                      "prio": 31,
+                      "mode": 0,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:6e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "11",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      },
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "11",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      }
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "type": 0,
+                      "interface": "wan2",
+                      "protocol": "tcp",
+                      "prio": 31,
+                      "mode": 0,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:6e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "11",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      },
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "11",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_ipport/add",
+                  "value": {
+                    "func_name": "stream_ipport",
+                    "action": "add",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "type": 0,
+                      "interface": "wan2",
+                      "protocol": "tcp",
+                      "prio": 31,
+                      "mode": 0,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:6e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "11",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      },
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "11",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_ipport",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "type": 0,
+          "interface": "wan2",
+          "protocol": "tcp",
+          "prio": 31,
+          "mode": 0,
+          "src_addr": {
+            "custom": [
+              "192.168.9.169",
+              "08:9b:4b:00:10:6e"
+            ],
+            "object": [
+              {
+                "type": 0,
+                "gp_name": "11",
+                "gid": "GPIP1"
+              }
+            ]
+          },
+          "time": {
+            "custom": [
+              {
+                "type": "weekly",
+                "weekdays": "1234567",
+                "start_time": "00:00",
+                "end_time": "20:00",
+                "comment": "codex_test"
+              }
+            ],
+            "object": [
+              {
+                "type": 4,
+                "gp_name": "11",
+                "gid": "TIMEGP1"
+              }
+            ]
+          }
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-ipport.json",
+          "method": "post",
+          "path": "/api/v4.0/routing/five-tuple-rules",
+          "operationId": "createFiveTupleRule",
+          "summary": "添加端口分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listLoadBalanceRules": {
+      "post": {
+        "tags": [
+          "reverse_route_062"
+        ],
+        "summary": "获取所有多线负载分流策略",
+        "operationId": "call_listLoadBalanceRules",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/routing/load-balance-rules`\n- 来源文件: `route/network-stream-load.json`\n- func_name: `lb_pcc`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "lb_pcc"
+                    ],
+                    "example": "lb_pcc"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "lb_pcc/show",
+                  "value": {
+                    "func_name": "lb_pcc",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "lb_pcc",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-load.json",
+          "method": "get",
+          "path": "/api/v4.0/routing/load-balance-rules",
+          "operationId": "listLoadBalanceRules",
+          "summary": "获取所有多线负载分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createLoadBalanceRule": {
+      "post": {
+        "tags": [
+          "reverse_route_062"
+        ],
+        "summary": "添加多线负载分流策略",
+        "operationId": "call_createLoadBalanceRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/routing/load-balance-rules`\n- 来源文件: `route/network-stream-load.json`\n- func_name: `lb_pcc`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "lb_pcc"
+                    ],
+                    "example": "lb_pcc"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "mode": 0,
+                      "comment": "codex_test",
+                      "isp_name": "all",
+                      "interface": "wan2",
+                      "weight": "1",
+                      "enabled": "no",
+                      "tagname": "codex_test"
+                    },
+                    "default": {
+                      "mode": 0,
+                      "comment": "codex_test",
+                      "isp_name": "all",
+                      "interface": "wan2",
+                      "weight": "1",
+                      "enabled": "no",
+                      "tagname": "codex_test"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "lb_pcc/add",
+                  "value": {
+                    "func_name": "lb_pcc",
+                    "action": "add",
+                    "param": {
+                      "mode": 0,
+                      "comment": "codex_test",
+                      "isp_name": "all",
+                      "interface": "wan2",
+                      "weight": "1",
+                      "enabled": "no",
+                      "tagname": "codex_test"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "lb_pcc",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "mode": 0,
+          "comment": "codex_test",
+          "isp_name": "all",
+          "interface": "wan2",
+          "weight": "1",
+          "enabled": "no",
+          "tagname": "codex_test"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-load.json",
+          "method": "post",
+          "path": "/api/v4.0/routing/load-balance-rules",
+          "operationId": "createLoadBalanceRule",
+          "summary": "添加多线负载分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listStaticRoutes": {
+      "post": {
+        "tags": [
+          "reverse_route_099"
+        ],
+        "summary": "获取所有静态路由策略",
+        "operationId": "call_listStaticRoutes",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/routing/static-routes`\n- 来源文件: `route/network-static-routes.json`\n- func_name: `static_rt`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "static_rt"
+                    ],
+                    "example": "static_rt"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "total,data",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "total,data",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "static_rt/show",
+                  "value": {
+                    "func_name": "static_rt",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "total,data",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "static_rt",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "total,data",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-static-routes.json",
+          "method": "get",
+          "path": "/api/v4.0/routing/static-routes",
+          "operationId": "listStaticRoutes",
+          "summary": "获取所有静态路由策略"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createStaticRoute": {
+      "post": {
+        "tags": [
+          "reverse_route_099"
+        ],
+        "summary": "添加静态路由策略",
+        "operationId": "call_createStaticRoute",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/routing/static-routes`\n- 来源文件: `route/network-static-routes.json`\n- func_name: `static_rt`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "static_rt"
+                    ],
+                    "example": "static_rt"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "interface": "lan1",
+                      "dst_addr": "192.168.2.0",
+                      "netmask": "255.255.255.0",
+                      "gateway": "192.0.2.254",
+                      "prio": 1,
+                      "ip_type": "4"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "interface": "lan1",
+                      "dst_addr": "192.168.2.0",
+                      "netmask": "255.255.255.0",
+                      "gateway": "192.0.2.254",
+                      "prio": 1,
+                      "ip_type": "4"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "static_rt/add",
+                  "value": {
+                    "func_name": "static_rt",
+                    "action": "add",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "interface": "lan1",
+                      "dst_addr": "192.168.2.0",
+                      "netmask": "255.255.255.0",
+                      "gateway": "192.0.2.254",
+                      "prio": 1,
+                      "ip_type": "4"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "static_rt",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "comment": "codex_test",
+          "interface": "lan1",
+          "dst_addr": "192.168.2.0",
+          "netmask": "255.255.255.0",
+          "gateway": "192.0.2.254",
+          "prio": 1,
+          "ip_type": "4"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-static-routes.json",
+          "method": "post",
+          "path": "/api/v4.0/routing/static-routes",
+          "operationId": "createStaticRoute",
+          "summary": "添加静态路由策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listUpDownRules": {
+      "post": {
+        "tags": [
+          "reverse_route_049"
+        ],
+        "summary": "获取所有上下行分离策略",
+        "operationId": "call_listUpDownRules",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/routing/updown`\n- 来源文件: `route/network-stream-updown.json`\n- func_name: `stream_updown`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_updown"
+                    ],
+                    "example": "stream_updown"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "total,data",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "total,data",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_updown/show",
+                  "value": {
+                    "func_name": "stream_updown",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "total,data",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_updown",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "total,data",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-updown.json",
+          "method": "get",
+          "path": "/api/v4.0/routing/updown",
+          "operationId": "listUpDownRules",
+          "summary": "获取所有上下行分离策略"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createUpDownRule": {
+      "post": {
+        "tags": [
+          "reverse_route_049"
+        ],
+        "summary": "添加上下行分离策略",
+        "operationId": "call_createUpDownRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/routing/updown`\n- 来源文件: `route/network-stream-updown.json`\n- func_name: `stream_updown`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_updown"
+                    ],
+                    "example": "stream_updown"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "upiface": "wan1",
+                      "downiface": "wan2",
+                      "protocol": "tcp",
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "iKuai-Group",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      }
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "upiface": "wan1",
+                      "downiface": "wan2",
+                      "protocol": "tcp",
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "iKuai-Group",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_updown/add",
+                  "value": {
+                    "func_name": "stream_updown",
+                    "action": "add",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "upiface": "wan1",
+                      "downiface": "wan2",
+                      "protocol": "tcp",
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "iKuai-Group",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_updown",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "upiface": "wan1",
+          "downiface": "wan2",
+          "protocol": "tcp",
+          "src_addr": {
+            "custom": [
+              "192.168.9.169"
+            ],
+            "object": [
+              {
+                "type": 0,
+                "gp_name": "iKuai-Group",
+                "gid": "GPIP1"
+              }
+            ]
+          }
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-updown.json",
+          "method": "post",
+          "path": "/api/v4.0/routing/updown",
+          "operationId": "createUpDownRule",
+          "summary": "添加上下行分离策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteAppProtocol": {
+      "post": {
+        "tags": [
+          "reverse_route_054"
+        ],
+        "summary": "删除协议分流策略",
+        "operationId": "call_deleteAppProtocol",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/routing/app-protocols/{id}`\n- 来源文件: `route/network-stream-l7.json`\n- func_name: `stream_layer7`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_layer7"
+                    ],
+                    "example": "stream_layer7"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_layer7/del",
+                  "value": {
+                    "func_name": "stream_layer7",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_layer7",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-l7.json",
+          "method": "delete",
+          "path": "/api/v4.0/routing/app-protocols/{id}",
+          "operationId": "deleteAppProtocol",
+          "summary": "删除协议分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getAppProtocol": {
+      "post": {
+        "tags": [
+          "reverse_route_054"
+        ],
+        "summary": "获取指定协议分流策略",
+        "operationId": "call_getAppProtocol",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/routing/app-protocols/{id}`\n- 来源文件: `route/network-stream-l7.json`\n- func_name: `stream_layer7`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_layer7"
+                    ],
+                    "example": "stream_layer7"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "total,data",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "total,data",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_layer7/show",
+                  "value": {
+                    "func_name": "stream_layer7",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "total,data",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_layer7",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "total,data",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-l7.json",
+          "method": "get",
+          "path": "/api/v4.0/routing/app-protocols/{id}",
+          "operationId": "getAppProtocol",
+          "summary": "获取指定协议分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateAppProtocolStatus": {
+      "post": {
+        "tags": [
+          "reverse_route_054"
+        ],
+        "summary": "启用/停用协议分流策略",
+        "operationId": "call_updateAppProtocolStatus",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PATCH /api/v4.0/routing/app-protocols/{id}`\n- 来源文件: `route/network-stream-l7.json`\n- func_name: `stream_layer7`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_layer7"
+                    ],
+                    "example": "stream_layer7"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_layer7/edit",
+                  "value": {
+                    "func_name": "stream_layer7",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_layer7",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-l7.json",
+          "method": "patch",
+          "path": "/api/v4.0/routing/app-protocols/{id}",
+          "operationId": "updateAppProtocolStatus",
+          "summary": "启用/停用协议分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/updateAppProtocol": {
+      "post": {
+        "tags": [
+          "reverse_route_054"
+        ],
+        "summary": "更新协议分流策略",
+        "operationId": "call_updateAppProtocol",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/routing/app-protocols/{id}`\n- 来源文件: `route/network-stream-l7.json`\n- func_name: `stream_layer7`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_layer7"
+                    ],
+                    "example": "stream_layer7"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "interface": "wan2",
+                      "mode": 0,
+                      "prio": 1,
+                      "iface_band": 0,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:1e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "iKuai-Group",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      },
+                      "app_proto": {
+                        "custom": [
+                          "其它HTTP",
+                          "文件传输",
+                          "DNS",
+                          "Baidu"
+                        ]
+                      },
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "iKuai-TimeGroup",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      },
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "interface": "wan2",
+                      "mode": 0,
+                      "prio": 1,
+                      "iface_band": 0,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:1e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "iKuai-Group",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      },
+                      "app_proto": {
+                        "custom": [
+                          "其它HTTP",
+                          "文件传输",
+                          "DNS",
+                          "Baidu"
+                        ]
+                      },
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "iKuai-TimeGroup",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      },
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_layer7/edit",
+                  "value": {
+                    "func_name": "stream_layer7",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "interface": "wan2",
+                      "mode": 0,
+                      "prio": 1,
+                      "iface_band": 0,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:1e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "iKuai-Group",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      },
+                      "app_proto": {
+                        "custom": [
+                          "其它HTTP",
+                          "文件传输",
+                          "DNS",
+                          "Baidu"
+                        ]
+                      },
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "iKuai-TimeGroup",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      },
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_layer7",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "comment": "codex_test",
+          "interface": "wan2",
+          "mode": 0,
+          "prio": 1,
+          "iface_band": 0,
+          "src_addr": {
+            "custom": [
+              "192.168.9.169",
+              "08:9b:4b:00:10:1e"
+            ],
+            "object": [
+              {
+                "type": 0,
+                "gp_name": "iKuai-Group",
+                "gid": "GPIP1"
+              }
+            ]
+          },
+          "app_proto": {
+            "custom": [
+              "其它HTTP",
+              "文件传输",
+              "DNS",
+              "Baidu"
+            ]
+          },
+          "time": {
+            "custom": [
+              {
+                "type": "weekly",
+                "weekdays": "1234567",
+                "start_time": "00:00",
+                "end_time": "20:00",
+                "comment": "codex_test"
+              }
+            ],
+            "object": [
+              {
+                "type": 4,
+                "gp_name": "iKuai-TimeGroup",
+                "gid": "TIMEGP1"
+              }
+            ]
+          },
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-l7.json",
+          "method": "put",
+          "path": "/api/v4.0/routing/app-protocols/{id}",
+          "operationId": "updateAppProtocol",
+          "summary": "更新协议分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteDomainRule": {
+      "post": {
+        "tags": [
+          "reverse_route_058"
+        ],
+        "summary": "删除域名分流策略",
+        "operationId": "call_deleteDomainRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/routing/domain-rules/{id}`\n- 来源文件: `route/network-stream-domain.json`\n- func_name: `stream_domain`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_domain"
+                    ],
+                    "example": "stream_domain"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_domain/del",
+                  "value": {
+                    "func_name": "stream_domain",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_domain",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-domain.json",
+          "method": "delete",
+          "path": "/api/v4.0/routing/domain-rules/{id}",
+          "operationId": "deleteDomainRule",
+          "summary": "删除域名分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getDomainRule": {
+      "post": {
+        "tags": [
+          "reverse_route_058"
+        ],
+        "summary": "获取指定域名分流策略",
+        "operationId": "call_getDomainRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/routing/domain-rules/{id}`\n- 来源文件: `route/network-stream-domain.json`\n- func_name: `stream_domain`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_domain"
+                    ],
+                    "example": "stream_domain"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_domain/show",
+                  "value": {
+                    "func_name": "stream_domain",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_domain",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-domain.json",
+          "method": "get",
+          "path": "/api/v4.0/routing/domain-rules/{id}",
+          "operationId": "getDomainRule",
+          "summary": "获取指定域名分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateDomainRuleStatus": {
+      "post": {
+        "tags": [
+          "reverse_route_058"
+        ],
+        "summary": "启用/停用域名分流策略",
+        "operationId": "call_updateDomainRuleStatus",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PATCH /api/v4.0/routing/domain-rules/{id}`\n- 来源文件: `route/network-stream-domain.json`\n- func_name: `stream_domain`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_domain"
+                    ],
+                    "example": "stream_domain"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_domain/edit",
+                  "value": {
+                    "func_name": "stream_domain",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_domain",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-domain.json",
+          "method": "patch",
+          "path": "/api/v4.0/routing/domain-rules/{id}",
+          "operationId": "updateDomainRuleStatus",
+          "summary": "启用/停用域名分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/updateDomainRule": {
+      "post": {
+        "tags": [
+          "reverse_route_058"
+        ],
+        "summary": "更新域名分流策略",
+        "operationId": "call_updateDomainRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/routing/domain-rules/{id}`\n- 来源文件: `route/network-stream-domain.json`\n- func_name: `stream_domain`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_domain"
+                    ],
+                    "example": "stream_domain"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "domain": "example.invalid",
+                      "interface": "wan2",
+                      "prio": 31,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:1e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "iKuai-Group",
+                            "gid": "GPIP1"
+                          },
+                          {
+                            "type": 2,
+                            "gp_name": "iKuai-Mac",
+                            "gid": "MACIP1"
+                          }
+                        ]
+                      },
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "iKuai-TimeGroup",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      },
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "domain": "example.invalid",
+                      "interface": "wan2",
+                      "prio": 31,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:1e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "iKuai-Group",
+                            "gid": "GPIP1"
+                          },
+                          {
+                            "type": 2,
+                            "gp_name": "iKuai-Mac",
+                            "gid": "MACIP1"
+                          }
+                        ]
+                      },
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "iKuai-TimeGroup",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      },
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_domain/edit",
+                  "value": {
+                    "func_name": "stream_domain",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "domain": "example.invalid",
+                      "interface": "wan2",
+                      "prio": 31,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:1e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "iKuai-Group",
+                            "gid": "GPIP1"
+                          },
+                          {
+                            "type": 2,
+                            "gp_name": "iKuai-Mac",
+                            "gid": "MACIP1"
+                          }
+                        ]
+                      },
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "iKuai-TimeGroup",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      },
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_domain",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "comment": "codex_test",
+          "domain": "example.invalid",
+          "interface": "wan2",
+          "prio": 31,
+          "src_addr": {
+            "custom": [
+              "192.168.9.169",
+              "08:9b:4b:00:10:1e"
+            ],
+            "object": [
+              {
+                "type": 0,
+                "gp_name": "iKuai-Group",
+                "gid": "GPIP1"
+              },
+              {
+                "type": 2,
+                "gp_name": "iKuai-Mac",
+                "gid": "MACIP1"
+              }
+            ]
+          },
+          "time": {
+            "custom": [
+              {
+                "type": "weekly",
+                "weekdays": "1234567",
+                "start_time": "00:00",
+                "end_time": "20:00",
+                "comment": "codex_test"
+              }
+            ],
+            "object": [
+              {
+                "type": 4,
+                "gp_name": "iKuai-TimeGroup",
+                "gid": "TIMEGP1"
+              }
+            ]
+          },
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-domain.json",
+          "method": "put",
+          "path": "/api/v4.0/routing/domain-rules/{id}",
+          "operationId": "updateDomainRule",
+          "summary": "更新域名分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteFiveTupleRule": {
+      "post": {
+        "tags": [
+          "reverse_route_078"
+        ],
+        "summary": "删除端口分流策略",
+        "operationId": "call_deleteFiveTupleRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/routing/five-tuple-rules/{id}`\n- 来源文件: `route/network-stream-ipport.json`\n- func_name: `stream_ipport`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_ipport"
+                    ],
+                    "example": "stream_ipport"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_ipport/del",
+                  "value": {
+                    "func_name": "stream_ipport",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_ipport",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-ipport.json",
+          "method": "delete",
+          "path": "/api/v4.0/routing/five-tuple-rules/{id}",
+          "operationId": "deleteFiveTupleRule",
+          "summary": "删除端口分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getFiveTupleRule": {
+      "post": {
+        "tags": [
+          "reverse_route_078"
+        ],
+        "summary": "获取指定端口分流策略",
+        "operationId": "call_getFiveTupleRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/routing/five-tuple-rules/{id}`\n- 来源文件: `route/network-stream-ipport.json`\n- func_name: `stream_ipport`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_ipport"
+                    ],
+                    "example": "stream_ipport"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_ipport/show",
+                  "value": {
+                    "func_name": "stream_ipport",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_ipport",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-ipport.json",
+          "method": "get",
+          "path": "/api/v4.0/routing/five-tuple-rules/{id}",
+          "operationId": "getFiveTupleRule",
+          "summary": "获取指定端口分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateFiveTupleRuleStatus": {
+      "post": {
+        "tags": [
+          "reverse_route_078"
+        ],
+        "summary": "启用/停用端口分流策略",
+        "operationId": "call_updateFiveTupleRuleStatus",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PATCH /api/v4.0/routing/five-tuple-rules/{id}`\n- 来源文件: `route/network-stream-ipport.json`\n- func_name: `stream_ipport`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_ipport"
+                    ],
+                    "example": "stream_ipport"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_ipport/edit",
+                  "value": {
+                    "func_name": "stream_ipport",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_ipport",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-ipport.json",
+          "method": "patch",
+          "path": "/api/v4.0/routing/five-tuple-rules/{id}",
+          "operationId": "updateFiveTupleRuleStatus",
+          "summary": "启用/停用端口分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/updateFiveTupleRule": {
+      "post": {
+        "tags": [
+          "reverse_route_078"
+        ],
+        "summary": "更新端口分流策略",
+        "operationId": "call_updateFiveTupleRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/routing/five-tuple-rules/{id}`\n- 来源文件: `route/network-stream-ipport.json`\n- func_name: `stream_ipport`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_ipport"
+                    ],
+                    "example": "stream_ipport"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "type": 0,
+                      "nexthop": "",
+                      "interface": "wan2",
+                      "protocol": "tcp",
+                      "prio": 31,
+                      "mode": 0,
+                      "iface_band": 0,
+                      "src_addr_inv": 0,
+                      "dst_addr_inv": 0,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:6e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "11",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      },
+                      "dst_addr": {},
+                      "src_port": {},
+                      "dst_port": {},
+                      "dst_type": 0,
+                      "area_code": "",
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "11",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      },
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "type": 0,
+                      "nexthop": "",
+                      "interface": "wan2",
+                      "protocol": "tcp",
+                      "prio": 31,
+                      "mode": 0,
+                      "iface_band": 0,
+                      "src_addr_inv": 0,
+                      "dst_addr_inv": 0,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:6e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "11",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      },
+                      "dst_addr": {},
+                      "src_port": {},
+                      "dst_port": {},
+                      "dst_type": 0,
+                      "area_code": "",
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "11",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      },
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_ipport/edit",
+                  "value": {
+                    "func_name": "stream_ipport",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "type": 0,
+                      "nexthop": "",
+                      "interface": "wan2",
+                      "protocol": "tcp",
+                      "prio": 31,
+                      "mode": 0,
+                      "iface_band": 0,
+                      "src_addr_inv": 0,
+                      "dst_addr_inv": 0,
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169",
+                          "08:9b:4b:00:10:6e"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "11",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      },
+                      "dst_addr": {},
+                      "src_port": {},
+                      "dst_port": {},
+                      "dst_type": 0,
+                      "area_code": "",
+                      "time": {
+                        "custom": [
+                          {
+                            "type": "weekly",
+                            "weekdays": "1234567",
+                            "start_time": "00:00",
+                            "end_time": "20:00",
+                            "comment": "codex_test"
+                          }
+                        ],
+                        "object": [
+                          {
+                            "type": 4,
+                            "gp_name": "11",
+                            "gid": "TIMEGP1"
+                          }
+                        ]
+                      },
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_ipport",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "comment": "codex_test",
+          "type": 0,
+          "nexthop": "",
+          "interface": "wan2",
+          "protocol": "tcp",
+          "prio": 31,
+          "mode": 0,
+          "iface_band": 0,
+          "src_addr_inv": 0,
+          "dst_addr_inv": 0,
+          "src_addr": {
+            "custom": [
+              "192.168.9.169",
+              "08:9b:4b:00:10:6e"
+            ],
+            "object": [
+              {
+                "type": 0,
+                "gp_name": "11",
+                "gid": "GPIP1"
+              }
+            ]
+          },
+          "dst_addr": {},
+          "src_port": {},
+          "dst_port": {},
+          "dst_type": 0,
+          "area_code": "",
+          "time": {
+            "custom": [
+              {
+                "type": "weekly",
+                "weekdays": "1234567",
+                "start_time": "00:00",
+                "end_time": "20:00",
+                "comment": "codex_test"
+              }
+            ],
+            "object": [
+              {
+                "type": 4,
+                "gp_name": "11",
+                "gid": "TIMEGP1"
+              }
+            ]
+          },
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-ipport.json",
+          "method": "put",
+          "path": "/api/v4.0/routing/five-tuple-rules/{id}",
+          "operationId": "updateFiveTupleRule",
+          "summary": "更新端口分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteLoadBalanceRule": {
+      "post": {
+        "tags": [
+          "reverse_route_062"
+        ],
+        "summary": "删除多线负载分流策略",
+        "operationId": "call_deleteLoadBalanceRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/routing/load-balance-rules/{id}`\n- 来源文件: `route/network-stream-load.json`\n- func_name: `lb_pcc`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "lb_pcc"
+                    ],
+                    "example": "lb_pcc"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "lb_pcc/del",
+                  "value": {
+                    "func_name": "lb_pcc",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "lb_pcc",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-load.json",
+          "method": "delete",
+          "path": "/api/v4.0/routing/load-balance-rules/{id}",
+          "operationId": "deleteLoadBalanceRule",
+          "summary": "删除多线负载分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getLoadBalanceRule": {
+      "post": {
+        "tags": [
+          "reverse_route_062"
+        ],
+        "summary": "获取指定多线负载分流策略",
+        "operationId": "call_getLoadBalanceRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/routing/load-balance-rules/{id}`\n- 来源文件: `route/network-stream-load.json`\n- func_name: `lb_pcc`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "lb_pcc"
+                    ],
+                    "example": "lb_pcc"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "lb_pcc/show",
+                  "value": {
+                    "func_name": "lb_pcc",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "lb_pcc",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-load.json",
+          "method": "get",
+          "path": "/api/v4.0/routing/load-balance-rules/{id}",
+          "operationId": "getLoadBalanceRule",
+          "summary": "获取指定多线负载分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateLoadBalanceRuleStatus": {
+      "post": {
+        "tags": [
+          "reverse_route_062"
+        ],
+        "summary": "启用/停用多线负载分流策略",
+        "operationId": "call_updateLoadBalanceRuleStatus",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PATCH /api/v4.0/routing/load-balance-rules/{id}`\n- 来源文件: `route/network-stream-load.json`\n- func_name: `lb_pcc`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "lb_pcc"
+                    ],
+                    "example": "lb_pcc"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "lb_pcc/edit",
+                  "value": {
+                    "func_name": "lb_pcc",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "lb_pcc",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-load.json",
+          "method": "patch",
+          "path": "/api/v4.0/routing/load-balance-rules/{id}",
+          "operationId": "updateLoadBalanceRuleStatus",
+          "summary": "启用/停用多线负载分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/updateLoadBalanceRule": {
+      "post": {
+        "tags": [
+          "reverse_route_062"
+        ],
+        "summary": "更新多线负载分流策略",
+        "operationId": "call_updateLoadBalanceRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/routing/load-balance-rules/{id}`\n- 来源文件: `route/network-stream-load.json`\n- func_name: `lb_pcc`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "lb_pcc"
+                    ],
+                    "example": "lb_pcc"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "tagname": "codex_test",
+                      "interface": "wan2",
+                      "mode": 0,
+                      "enabled": "no",
+                      "weight": "1",
+                      "isp_name": "all",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "tagname": "codex_test",
+                      "interface": "wan2",
+                      "mode": 0,
+                      "enabled": "no",
+                      "weight": "1",
+                      "isp_name": "all",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "lb_pcc/edit",
+                  "value": {
+                    "func_name": "lb_pcc",
+                    "action": "edit",
+                    "param": {
+                      "tagname": "codex_test",
+                      "interface": "wan2",
+                      "mode": 0,
+                      "enabled": "no",
+                      "weight": "1",
+                      "isp_name": "all",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "lb_pcc",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "tagname": "codex_test",
+          "interface": "wan2",
+          "mode": 0,
+          "enabled": "no",
+          "weight": "1",
+          "isp_name": "all",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-load.json",
+          "method": "put",
+          "path": "/api/v4.0/routing/load-balance-rules/{id}",
+          "operationId": "updateLoadBalanceRule",
+          "summary": "更新多线负载分流策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteStaticRoute": {
+      "post": {
+        "tags": [
+          "reverse_route_099"
+        ],
+        "summary": "删除静态路由策略",
+        "operationId": "call_deleteStaticRoute",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/routing/static-routes/{id}`\n- 来源文件: `route/network-static-routes.json`\n- func_name: `static_rt`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "static_rt"
+                    ],
+                    "example": "static_rt"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "static_rt/del",
+                  "value": {
+                    "func_name": "static_rt",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "static_rt",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-static-routes.json",
+          "method": "delete",
+          "path": "/api/v4.0/routing/static-routes/{id}",
+          "operationId": "deleteStaticRoute",
+          "summary": "删除静态路由策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getStaticRoute": {
+      "post": {
+        "tags": [
+          "reverse_route_099"
+        ],
+        "summary": "获取指定静态路由策略",
+        "operationId": "call_getStaticRoute",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/routing/static-routes/{id}`\n- 来源文件: `route/network-static-routes.json`\n- func_name: `static_rt`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "static_rt"
+                    ],
+                    "example": "static_rt"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "total,data",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "total,data",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "static_rt/show",
+                  "value": {
+                    "func_name": "static_rt",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "total,data",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "static_rt",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "total,data",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-static-routes.json",
+          "method": "get",
+          "path": "/api/v4.0/routing/static-routes/{id}",
+          "operationId": "getStaticRoute",
+          "summary": "获取指定静态路由策略"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateStaticRouteStatus": {
+      "post": {
+        "tags": [
+          "reverse_route_099"
+        ],
+        "summary": "启用/停用静态路由策略",
+        "operationId": "call_updateStaticRouteStatus",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PATCH /api/v4.0/routing/static-routes/{id}`\n- 来源文件: `route/network-static-routes.json`\n- func_name: `static_rt`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "static_rt"
+                    ],
+                    "example": "static_rt"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "static_rt/edit",
+                  "value": {
+                    "func_name": "static_rt",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "static_rt",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-static-routes.json",
+          "method": "patch",
+          "path": "/api/v4.0/routing/static-routes/{id}",
+          "operationId": "updateStaticRouteStatus",
+          "summary": "启用/停用静态路由策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/updateStaticRoute": {
+      "post": {
+        "tags": [
+          "reverse_route_099"
+        ],
+        "summary": "更新静态路由策略",
+        "operationId": "call_updateStaticRoute",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/routing/static-routes/{id}`\n- 来源文件: `route/network-static-routes.json`\n- func_name: `static_rt`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "static_rt"
+                    ],
+                    "example": "static_rt"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "tagname": "codex_test",
+                      "enabled": "no",
+                      "interface": "wan1",
+                      "dst_addr": "192.168.2.0",
+                      "netmask": "255.255.255.0",
+                      "ip_type": "4",
+                      "prio": 1,
+                      "comment": "codex_test",
+                      "gateway": "192.0.2.254",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "tagname": "codex_test",
+                      "enabled": "no",
+                      "interface": "wan1",
+                      "dst_addr": "192.168.2.0",
+                      "netmask": "255.255.255.0",
+                      "ip_type": "4",
+                      "prio": 1,
+                      "comment": "codex_test",
+                      "gateway": "192.0.2.254",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "static_rt/edit",
+                  "value": {
+                    "func_name": "static_rt",
+                    "action": "edit",
+                    "param": {
+                      "tagname": "codex_test",
+                      "enabled": "no",
+                      "interface": "wan1",
+                      "dst_addr": "192.168.2.0",
+                      "netmask": "255.255.255.0",
+                      "ip_type": "4",
+                      "prio": 1,
+                      "comment": "codex_test",
+                      "gateway": "192.0.2.254",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "static_rt",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "tagname": "codex_test",
+          "enabled": "no",
+          "interface": "wan1",
+          "dst_addr": "192.168.2.0",
+          "netmask": "255.255.255.0",
+          "ip_type": "4",
+          "prio": 1,
+          "comment": "codex_test",
+          "gateway": "192.0.2.254",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-static-routes.json",
+          "method": "put",
+          "path": "/api/v4.0/routing/static-routes/{id}",
+          "operationId": "updateStaticRoute",
+          "summary": "更新静态路由策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteUpDownRule": {
+      "post": {
+        "tags": [
+          "reverse_route_049"
+        ],
+        "summary": "删除上下行分离策略",
+        "operationId": "call_deleteUpDownRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/routing/updown/{id}`\n- 来源文件: `route/network-stream-updown.json`\n- func_name: `stream_updown`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_updown"
+                    ],
+                    "example": "stream_updown"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_updown/del",
+                  "value": {
+                    "func_name": "stream_updown",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_updown",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-updown.json",
+          "method": "delete",
+          "path": "/api/v4.0/routing/updown/{id}",
+          "operationId": "deleteUpDownRule",
+          "summary": "删除上下行分离策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getUpDownRule": {
+      "post": {
+        "tags": [
+          "reverse_route_049"
+        ],
+        "summary": "获取指定上下行分离策略",
+        "operationId": "call_getUpDownRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/routing/updown/{id}`\n- 来源文件: `route/network-stream-updown.json`\n- func_name: `stream_updown`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_updown"
+                    ],
+                    "example": "stream_updown"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "total,data",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "total,data",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_updown/show",
+                  "value": {
+                    "func_name": "stream_updown",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "total,data",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_updown",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "total,data",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-updown.json",
+          "method": "get",
+          "path": "/api/v4.0/routing/updown/{id}",
+          "operationId": "getUpDownRule",
+          "summary": "获取指定上下行分离策略"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateUpDownRuleStatus": {
+      "post": {
+        "tags": [
+          "reverse_route_049"
+        ],
+        "summary": "启用/停用上下行分离策略",
+        "operationId": "call_updateUpDownRuleStatus",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PATCH /api/v4.0/routing/updown/{id}`\n- 来源文件: `route/network-stream-updown.json`\n- func_name: `stream_updown`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_updown"
+                    ],
+                    "example": "stream_updown"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_updown/edit",
+                  "value": {
+                    "func_name": "stream_updown",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_updown",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-updown.json",
+          "method": "patch",
+          "path": "/api/v4.0/routing/updown/{id}",
+          "operationId": "updateUpDownRuleStatus",
+          "summary": "启用/停用上下行分离策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/updateUpDownRule": {
+      "post": {
+        "tags": [
+          "reverse_route_049"
+        ],
+        "summary": "更新上下行分离策略",
+        "operationId": "call_updateUpDownRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/routing/updown/{id}`\n- 来源文件: `route/network-stream-updown.json`\n- func_name: `stream_updown`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "stream_updown"
+                    ],
+                    "example": "stream_updown"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "upiface": "wan1",
+                      "downiface": "wan2",
+                      "protocol": "tcp",
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "iKuai-Group",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      },
+                      "src_port": {
+                        "custom": [
+                          "80",
+                          "443"
+                        ],
+                        "object": [
+                          {
+                            "type": 3,
+                            "gp_name": "iKuai-PortGroup",
+                            "gid": "PORTGP1"
+                          }
+                        ]
+                      },
+                      "dst_port": {
+                        "custom": [
+                          "8080"
+                        ],
+                        "object": [
+                          {
+                            "type": 3,
+                            "gp_name": "iKuai-DstPort",
+                            "gid": "PORTGP2"
+                          }
+                        ]
+                      },
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "upiface": "wan1",
+                      "downiface": "wan2",
+                      "protocol": "tcp",
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "iKuai-Group",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      },
+                      "src_port": {
+                        "custom": [
+                          "80",
+                          "443"
+                        ],
+                        "object": [
+                          {
+                            "type": 3,
+                            "gp_name": "iKuai-PortGroup",
+                            "gid": "PORTGP1"
+                          }
+                        ]
+                      },
+                      "dst_port": {
+                        "custom": [
+                          "8080"
+                        ],
+                        "object": [
+                          {
+                            "type": 3,
+                            "gp_name": "iKuai-DstPort",
+                            "gid": "PORTGP2"
+                          }
+                        ]
+                      },
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "stream_updown/edit",
+                  "value": {
+                    "func_name": "stream_updown",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "upiface": "wan1",
+                      "downiface": "wan2",
+                      "protocol": "tcp",
+                      "src_addr": {
+                        "custom": [
+                          "192.168.9.169"
+                        ],
+                        "object": [
+                          {
+                            "type": 0,
+                            "gp_name": "iKuai-Group",
+                            "gid": "GPIP1"
+                          }
+                        ]
+                      },
+                      "src_port": {
+                        "custom": [
+                          "80",
+                          "443"
+                        ],
+                        "object": [
+                          {
+                            "type": 3,
+                            "gp_name": "iKuai-PortGroup",
+                            "gid": "PORTGP1"
+                          }
+                        ]
+                      },
+                      "dst_port": {
+                        "custom": [
+                          "8080"
+                        ],
+                        "object": [
+                          {
+                            "type": 3,
+                            "gp_name": "iKuai-DstPort",
+                            "gid": "PORTGP2"
+                          }
+                        ]
+                      },
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "stream_updown",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "comment": "codex_test",
+          "upiface": "wan1",
+          "downiface": "wan2",
+          "protocol": "tcp",
+          "src_addr": {
+            "custom": [
+              "192.168.9.169"
+            ],
+            "object": [
+              {
+                "type": 0,
+                "gp_name": "iKuai-Group",
+                "gid": "GPIP1"
+              }
+            ]
+          },
+          "src_port": {
+            "custom": [
+              "80",
+              "443"
+            ],
+            "object": [
+              {
+                "type": 3,
+                "gp_name": "iKuai-PortGroup",
+                "gid": "PORTGP1"
+              }
+            ]
+          },
+          "dst_port": {
+            "custom": [
+              "8080"
+            ],
+            "object": [
+              {
+                "type": 3,
+                "gp_name": "iKuai-DstPort",
+                "gid": "PORTGP2"
+              }
+            ]
+          },
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "route/network-stream-updown.json",
+          "method": "put",
+          "path": "/api/v4.0/routing/updown/{id}",
+          "operationId": "updateUpDownRule",
+          "summary": "更新上下行分离策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "IkuaiSessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessid",
+        "description": "通过 `/Action/login` 建立的浏览器会话 Cookie。不同版本 Cookie 名称可能不同，客户端应复用登录会话。"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "passwd",
+          "pass"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "登录用户名"
+          },
+          "passwd": {
+            "type": "string",
+            "description": "密码 MD5 值"
+          },
+          "pass": {
+            "type": "string",
+            "description": "密码 MD5 值，前端登录同时发送该字段"
+          },
+          "remember_password": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallRequest": {
+        "type": "object",
+        "required": [
+          "func_name",
+          "action",
+          "param"
+        ],
+        "properties": {
+          "func_name": {
+            "type": "string",
+            "description": "爱快前端模块函数名"
+          },
+          "action": {
+            "type": "string",
+            "description": "爱快前端动作名"
+          },
+          "param": {
+            "type": "object",
+            "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallResponse": {
+        "type": "object",
+        "description": "爱快 `/Action/call` 返回结构。不同模块可能使用 `results` 或 `Data`，业务码可能在 `code` 或 `Result`。",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "新版业务码，0 通常表示成功"
+          },
+          "message": {
+            "type": "string",
+            "description": "新版业务消息"
+          },
+          "Result": {
+            "type": "integer",
+            "description": "旧版业务码，10000/30000 常见成功值"
+          },
+          "ErrMsg": {
+            "type": "string",
+            "description": "旧版业务消息"
+          },
+          "results": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "Data": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "Result": {
+            "type": "integer"
+          },
+          "ErrMsg": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "responses": {
+      "LoginResponse": {
+        "description": "登录响应。成功后客户端需要保留 Cookie。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "ActionCallResponse": {
+        "description": "Action/call 响应。HTTP 200 不代表业务成功，需要检查 `code`/`Result`。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未登录或会话失效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "访问被拒绝。设备管理访问配置未开放 HTTP 时可能返回 403；部分模块也可能业务返回 Access denied。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-ikuai-generated-at": "2026-06-07T16:52:23.965302+00:00",
+  "x-ikuai-source": {
+    "docs_dir": "ikuai-doc",
+    "coverage_report": "test-results/ikuai-browser-account-api-coverage.zh-CN.json",
+    "documented_operations": 460,
+    "generated_operation_paths": 460
+  },
+  "x-tagGroups": [
+    {
+      "name": "会话与通用调用",
+      "tags": [
+        "reverse_base_001",
+        "reverse_base_002"
+      ]
+    },
+    {
+      "name": "分流与路由",
+      "tags": [
+        "reverse_route_049",
+        "reverse_route_054",
+        "reverse_route_058",
+        "reverse_route_062",
+        "reverse_route_078",
+        "reverse_route_099"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,311 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "爱快逆向 API - 会话与通用调用",
+    "version": "1.0.0",
+    "license": {
+      "name": "内部测试文档",
+      "url": "http://192.168.9.1/"
+    },
+    "description": "浏览器账密模式 `/Action/call` 逆向 API，当前分组：会话与通用调用。\n\n页面内真实调用仍然走 `/Action/call`；`/Action/call/_operations/*` 只是 OpenAPI 展示用路径。\n\n为避免 Redoc 单页一次性加载全部逆向接口导致浏览器 heap 过高，部署版按分类拆分。"
+  },
+  "servers": [
+    {
+      "url": "http://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTP 地址"
+    },
+    {
+      "url": "https://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTPS 地址"
+    },
+    {
+      "url": "http://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1"
+    },
+    {
+      "url": "http://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "reverse_base_001",
+      "x-displayName": "会话",
+      "description": "登录和会话建立"
+    },
+    {
+      "name": "reverse_base_002",
+      "x-displayName": "通用调用",
+      "description": "/Action/call 通用入口"
+    }
+  ],
+  "paths": {
+    "/Action/login": {
+      "post": {
+        "tags": [
+          "reverse_base_001"
+        ],
+        "summary": "登录并建立浏览器 Cookie 会话",
+        "operationId": "login",
+        "description": "使用用户名和密码 MD5 登录。登录成功后，后续 `/Action/call` 依赖同一会话 Cookie。浏览器 API 可走 HTTP 或 HTTPS，实际是否允许 HTTP 取决于设备管理访问配置。",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "examples": {
+                "login": {
+                  "summary": "登录请求示例",
+                  "value": {
+                    "username": "admin",
+                    "passwd": "md5(password)",
+                    "pass": "md5(password)",
+                    "remember_password": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LoginResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call": {
+      "post": {
+        "tags": [
+          "reverse_base_002"
+        ],
+        "summary": "通用 /Action/call 调用入口",
+        "operationId": "actionCall",
+        "description": "所有页面内 API 调用都通过该路径提交 `{func_name, action, param}`。下方 `/Action/call/_operations/*` 路径是逐项文档展示路径，实际调用仍固定使用本路径。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionCallRequest"
+              },
+              "examples": {
+                "show": {
+                  "summary": "只读调用示例",
+                  "value": {
+                    "func_name": "wan",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "IkuaiSessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessid",
+        "description": "通过 `/Action/login` 建立的浏览器会话 Cookie。不同版本 Cookie 名称可能不同，客户端应复用登录会话。"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "passwd",
+          "pass"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "登录用户名"
+          },
+          "passwd": {
+            "type": "string",
+            "description": "密码 MD5 值"
+          },
+          "pass": {
+            "type": "string",
+            "description": "密码 MD5 值，前端登录同时发送该字段"
+          },
+          "remember_password": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallRequest": {
+        "type": "object",
+        "required": [
+          "func_name",
+          "action",
+          "param"
+        ],
+        "properties": {
+          "func_name": {
+            "type": "string",
+            "description": "爱快前端模块函数名"
+          },
+          "action": {
+            "type": "string",
+            "description": "爱快前端动作名"
+          },
+          "param": {
+            "type": "object",
+            "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallResponse": {
+        "type": "object",
+        "description": "爱快 `/Action/call` 返回结构。不同模块可能使用 `results` 或 `Data`，业务码可能在 `code` 或 `Result`。",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "新版业务码，0 通常表示成功"
+          },
+          "message": {
+            "type": "string",
+            "description": "新版业务消息"
+          },
+          "Result": {
+            "type": "integer",
+            "description": "旧版业务码，10000/30000 常见成功值"
+          },
+          "ErrMsg": {
+            "type": "string",
+            "description": "旧版业务消息"
+          },
+          "results": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "Data": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "Result": {
+            "type": "integer"
+          },
+          "ErrMsg": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "responses": {
+      "LoginResponse": {
+        "description": "登录响应。成功后客户端需要保留 Cookie。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "ActionCallResponse": {
+        "description": "Action/call 响应。HTTP 200 不代表业务成功，需要检查 `code`/`Result`。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未登录或会话失效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "访问被拒绝。设备管理访问配置未开放 HTTP 时可能返回 403；部分模块也可能业务返回 Access denied。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-ikuai-generated-at": "2026-06-07T16:52:23.965302+00:00",
+  "x-ikuai-source": {
+    "docs_dir": "ikuai-doc",
+    "coverage_report": "test-results/ikuai-browser-account-api-coverage.zh-CN.json",
+    "documented_operations": 460,
+    "generated_operation_paths": 460
+  },
+  "x-tagGroups": [
+    {
+      "name": "会话与通用调用",
+      "tags": [
+        "reverse_base_001",
+        "reverse_base_002"
+      ]
+    }
+  ]
+}

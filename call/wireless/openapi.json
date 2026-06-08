@@ -1,0 +1,3654 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "爱快逆向 API - 无线",
+    "version": "1.0.0",
+    "license": {
+      "name": "内部测试文档",
+      "url": "http://192.168.9.1/"
+    },
+    "description": "浏览器账密模式 `/Action/call` 逆向 API，当前分组：无线。\n\n页面内真实调用仍然走 `/Action/call`；`/Action/call/_operations/*` 只是 OpenAPI 展示用路径。\n\n为避免 Redoc 单页一次性加载全部逆向接口导致浏览器 heap 过高，部署版按分类拆分。"
+  },
+  "servers": [
+    {
+      "url": "http://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTP 地址"
+    },
+    {
+      "url": "https://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTPS 地址"
+    },
+    {
+      "url": "http://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1"
+    },
+    {
+      "url": "http://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "reverse_base_001",
+      "x-displayName": "会话",
+      "description": "登录和会话建立"
+    },
+    {
+      "name": "reverse_base_002",
+      "x-displayName": "通用调用",
+      "description": "/Action/call 通用入口"
+    },
+    {
+      "name": "reverse_wireless_004",
+      "x-displayName": "AC服务管理API",
+      "description": "来源分类: wireless"
+    },
+    {
+      "name": "reverse_wireless_071",
+      "x-displayName": "无线终端VLAN管理API",
+      "description": "来源分类: wireless"
+    },
+    {
+      "name": "reverse_wireless_073",
+      "x-displayName": "无线访问控制管理API",
+      "description": "来源分类: wireless"
+    }
+  ],
+  "paths": {
+    "/Action/login": {
+      "post": {
+        "tags": [
+          "reverse_base_001"
+        ],
+        "summary": "登录并建立浏览器 Cookie 会话",
+        "operationId": "login",
+        "description": "使用用户名和密码 MD5 登录。登录成功后，后续 `/Action/call` 依赖同一会话 Cookie。浏览器 API 可走 HTTP 或 HTTPS，实际是否允许 HTTP 取决于设备管理访问配置。",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "examples": {
+                "login": {
+                  "summary": "登录请求示例",
+                  "value": {
+                    "username": "admin",
+                    "passwd": "md5(password)",
+                    "pass": "md5(password)",
+                    "remember_password": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LoginResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call": {
+      "post": {
+        "tags": [
+          "reverse_base_002"
+        ],
+        "summary": "通用 /Action/call 调用入口",
+        "operationId": "actionCall",
+        "description": "所有页面内 API 调用都通过该路径提交 `{func_name, action, param}`。下方 `/Action/call/_operations/*` 路径是逐项文档展示路径，实际调用仍固定使用本路径。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionCallRequest"
+              },
+              "examples": {
+                "show": {
+                  "summary": "只读调用示例",
+                  "value": {
+                    "func_name": "wan",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call/_operations/listAPConfigs": {
+      "post": {
+        "tags": [
+          "reverse_wireless_004"
+        ],
+        "summary": "获取所有AP配置列表",
+        "operationId": "call_listAPConfigs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/network/ac/ap-config`\n- 来源文件: `wireless/ac_status.json`\n- func_name: `ac_status`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ac_status"
+                    ],
+                    "example": "ac_status"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    },
+                    "default": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ac_status/show",
+                  "value": {
+                    "func_name": "ac_status",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ac_status",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/ac_status.json",
+          "method": "get",
+          "path": "/api/v4.0/network/ac/ap-config",
+          "operationId": "listAPConfigs",
+          "summary": "获取所有AP配置列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getACServiceStatus": {
+      "post": {
+        "tags": [
+          "reverse_wireless_004"
+        ],
+        "summary": "获取AC服务状态",
+        "operationId": "call_getACServiceStatus",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/network/ac/services`\n- 来源文件: `wireless/ac_status.json`\n- func_name: `ac_status`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ac_status"
+                    ],
+                    "example": "ac_status"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "ac_status"
+                    },
+                    "default": {
+                      "TYPE": "ac_status"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ac_status/show",
+                  "value": {
+                    "func_name": "ac_status",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "ac_status"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ac_status",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "ac_status"
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/ac_status.json",
+          "method": "get",
+          "path": "/api/v4.0/network/ac/services",
+          "operationId": "getACServiceStatus",
+          "summary": "获取AC服务状态"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/startACService": {
+      "post": {
+        "tags": [
+          "reverse_wireless_004"
+        ],
+        "summary": "开启AC服务",
+        "operationId": "call_startACService",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/network/ac/services:start`\n- 来源文件: `wireless/ac_status.json`\n- func_name: `ac_status`\n- action: `start`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ac_status"
+                    ],
+                    "example": "ac_status"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "start"
+                    ],
+                    "example": "start"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ac_status/start",
+                  "value": {
+                    "func_name": "ac_status",
+                    "action": "start",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ac_status",
+        "x-ikuai-action": "start",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "wireless/ac_status.json",
+          "method": "post",
+          "path": "/api/v4.0/network/ac/services:start",
+          "operationId": "startACService",
+          "summary": "开启AC服务"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/stopACService": {
+      "post": {
+        "tags": [
+          "reverse_wireless_004"
+        ],
+        "summary": "关闭AC服务",
+        "operationId": "call_stopACService",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/network/ac/services:stop`\n- 来源文件: `wireless/ac_status.json`\n- func_name: `ac_status`\n- action: `stop`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ac_status"
+                    ],
+                    "example": "ac_status"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "stop"
+                    ],
+                    "example": "stop"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ac_status/stop",
+                  "value": {
+                    "func_name": "ac_status",
+                    "action": "stop",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ac_status",
+        "x-ikuai-action": "stop",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "wireless/ac_status.json",
+          "method": "post",
+          "path": "/api/v4.0/network/ac/services:stop",
+          "operationId": "stopACService",
+          "summary": "关闭AC服务"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listWirelessAccessRules": {
+      "post": {
+        "tags": [
+          "reverse_wireless_073"
+        ],
+        "summary": "获取无线黑白名单列表",
+        "operationId": "call_listWirelessAccessRules",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/wireless/access-control/rules`\n- 来源文件: `wireless/wireless-wls-black.json`\n- func_name: `wls_black`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "wls_black"
+                    ],
+                    "example": "wls_black"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "wls_black/show",
+                  "value": {
+                    "func_name": "wls_black",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "wls_black",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/wireless-wls-black.json",
+          "method": "get",
+          "path": "/api/v4.0/wireless/access-control/rules",
+          "operationId": "listWirelessAccessRules",
+          "summary": "获取无线黑白名单列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createWirelessAccessRule": {
+      "post": {
+        "tags": [
+          "reverse_wireless_073"
+        ],
+        "summary": "添加无线黑白名单配置",
+        "operationId": "call_createWirelessAccessRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/wireless/access-control/rules`\n- 来源文件: `wireless/wireless-wls-black.json`\n- func_name: `wls_black`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "wls_black"
+                    ],
+                    "example": "wls_black"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "mode": 0,
+                      "lmac": {
+                        "custom": [
+                          "08:9b:4b:00:10:6e"
+                        ],
+                        "object": [
+                          {
+                            "type": 2,
+                            "gp_name": "mac11",
+                            "gid": "MACGP23"
+                          }
+                        ]
+                      },
+                      "lssid": "10095g",
+                      "lap": "08:9b:4b:01:00:01",
+                      "week": "1234567",
+                      "time": "00:00-23:59",
+                      "comment": "codex_test"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "mode": 0,
+                      "lmac": {
+                        "custom": [
+                          "08:9b:4b:00:10:6e"
+                        ],
+                        "object": [
+                          {
+                            "type": 2,
+                            "gp_name": "mac11",
+                            "gid": "MACGP23"
+                          }
+                        ]
+                      },
+                      "lssid": "10095g",
+                      "lap": "08:9b:4b:01:00:01",
+                      "week": "1234567",
+                      "time": "00:00-23:59",
+                      "comment": "codex_test"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "wls_black/add",
+                  "value": {
+                    "func_name": "wls_black",
+                    "action": "add",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "mode": 0,
+                      "lmac": {
+                        "custom": [
+                          "08:9b:4b:00:10:6e"
+                        ],
+                        "object": [
+                          {
+                            "type": 2,
+                            "gp_name": "mac11",
+                            "gid": "MACGP23"
+                          }
+                        ]
+                      },
+                      "lssid": "10095g",
+                      "lap": "08:9b:4b:01:00:01",
+                      "week": "1234567",
+                      "time": "00:00-23:59",
+                      "comment": "codex_test"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "wls_black",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "mode": 0,
+          "lmac": {
+            "custom": [
+              "08:9b:4b:00:10:6e"
+            ],
+            "object": [
+              {
+                "type": 2,
+                "gp_name": "mac11",
+                "gid": "MACGP23"
+              }
+            ]
+          },
+          "lssid": "10095g",
+          "lap": "08:9b:4b:01:00:01",
+          "week": "1234567",
+          "time": "00:00-23:59",
+          "comment": "codex_test"
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/wireless-wls-black.json",
+          "method": "post",
+          "path": "/api/v4.0/wireless/access-control/rules",
+          "operationId": "createWirelessAccessRule",
+          "summary": "添加无线黑白名单配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listWirelessVlanRules": {
+      "post": {
+        "tags": [
+          "reverse_wireless_071"
+        ],
+        "summary": "获取无线终端VLAN列表",
+        "operationId": "call_listWirelessVlanRules",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/wireless/vlan/rules`\n- 来源文件: `wireless/wireless-wls-mvlan.json`\n- func_name: `wls_mvlan`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "wls_mvlan"
+                    ],
+                    "example": "wls_mvlan"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "wls_mvlan/show",
+                  "value": {
+                    "func_name": "wls_mvlan",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "wls_mvlan",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/wireless-wls-mvlan.json",
+          "method": "get",
+          "path": "/api/v4.0/wireless/vlan/rules",
+          "operationId": "listWirelessVlanRules",
+          "summary": "获取无线终端VLAN列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createWirelessVlanRule": {
+      "post": {
+        "tags": [
+          "reverse_wireless_071"
+        ],
+        "summary": "添加无线终端VLAN配置",
+        "operationId": "call_createWirelessVlanRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/wireless/vlan/rules`\n- 来源文件: `wireless/wireless-wls-mvlan.json`\n- func_name: `wls_mvlan`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "wls_mvlan"
+                    ],
+                    "example": "wls_mvlan"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "vlanid": 11,
+                      "lmac": {
+                        "custom": [
+                          "08:9b:4b:00:10:6e"
+                        ],
+                        "object": [
+                          {
+                            "type": 2,
+                            "gp_name": "mac11",
+                            "gid": "MACGP23"
+                          }
+                        ]
+                      },
+                      "lssid": "10095g",
+                      "comment": "codex_test"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "vlanid": 11,
+                      "lmac": {
+                        "custom": [
+                          "08:9b:4b:00:10:6e"
+                        ],
+                        "object": [
+                          {
+                            "type": 2,
+                            "gp_name": "mac11",
+                            "gid": "MACGP23"
+                          }
+                        ]
+                      },
+                      "lssid": "10095g",
+                      "comment": "codex_test"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "wls_mvlan/add",
+                  "value": {
+                    "func_name": "wls_mvlan",
+                    "action": "add",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "vlanid": 11,
+                      "lmac": {
+                        "custom": [
+                          "08:9b:4b:00:10:6e"
+                        ],
+                        "object": [
+                          {
+                            "type": 2,
+                            "gp_name": "mac11",
+                            "gid": "MACGP23"
+                          }
+                        ]
+                      },
+                      "lssid": "10095g",
+                      "comment": "codex_test"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "wls_mvlan",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "vlanid": 11,
+          "lmac": {
+            "custom": [
+              "08:9b:4b:00:10:6e"
+            ],
+            "object": [
+              {
+                "type": 2,
+                "gp_name": "mac11",
+                "gid": "MACGP23"
+              }
+            ]
+          },
+          "lssid": "10095g",
+          "comment": "codex_test"
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/wireless-wls-mvlan.json",
+          "method": "post",
+          "path": "/api/v4.0/wireless/vlan/rules",
+          "operationId": "createWirelessVlanRule",
+          "summary": "添加无线终端VLAN配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getAPConfig": {
+      "post": {
+        "tags": [
+          "reverse_wireless_004"
+        ],
+        "summary": "获取指定AP配置",
+        "operationId": "call_getAPConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/network/ac/ap-config/{id}`\n- 来源文件: `wireless/ac_status.json`\n- func_name: `ac_status`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ac_status"
+                    ],
+                    "example": "ac_status"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ac_status/show",
+                  "value": {
+                    "func_name": "ac_status",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ac_status",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/ac_status.json",
+          "method": "get",
+          "path": "/api/v4.0/network/ac/ap-config/{id}",
+          "operationId": "getAPConfig",
+          "summary": "获取指定AP配置"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateAPConfig": {
+      "post": {
+        "tags": [
+          "reverse_wireless_004"
+        ],
+        "summary": "更新AP配置",
+        "operationId": "call_updateAPConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/network/ac/ap-config/{id}`\n- 来源文件: `wireless/ac_status.json`\n- func_name: `ac_status`\n- action: `save`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ac_status"
+                    ],
+                    "example": "ac_status"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "save"
+                    ],
+                    "example": "save"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "gid": "0",
+                      "mlo_radio0": 0,
+                      "mlo_radio1": 0,
+                      "mlo_radio2": 0,
+                      "flicker": "off",
+                      "lights": 1,
+                      "ssid1": "iKuai172_2G",
+                      "ssid2": "",
+                      "hide_ssid1": 0,
+                      "hide_ssid2": 0,
+                      "isolate1": 0,
+                      "isolate2": 0,
+                      "qos_atf": 0,
+                      "load_strategy": 0,
+                      "autohide_maxsta": 1,
+                      "autohide_resume": 0,
+                      "max_pc": 0,
+                      "channel": 0,
+                      "min_signal": 0,
+                      "enc1": "off",
+                      "key1": "12345678",
+                      "enc2": "off",
+                      "key2": "",
+                      "ssid1_vlan": "off",
+                      "ssid1_vlan_id": 1,
+                      "ssid2_vlan": "off",
+                      "ssid2_vlan_id": 1,
+                      "ssid1_ratelimit": 0,
+                      "ssid1_upload": 0,
+                      "ssid1_download": 0,
+                      "ssid2_ratelimit": 0,
+                      "ssid2_upload": 0,
+                      "ssid2_download": 0,
+                      "auth_server1": "",
+                      "auth_port1": 1812,
+                      "acct_secret1": "",
+                      "slave_auth1": 0,
+                      "slave_auth_server1": "",
+                      "slave_auth_port1": 1812,
+                      "slave_acct_secret1": "",
+                      "auth_server2": "",
+                      "auth_port2": 1812,
+                      "acct_secret2": "",
+                      "slave_auth2": 0,
+                      "slave_auth_server2": "",
+                      "slave_auth_port2": 1812,
+                      "slave_acct_secret2": "",
+                      "signal_str": 0,
+                      "studio_ssid": "",
+                      "ssid3": "iKuai172_5G",
+                      "ssid4": "",
+                      "hide_ssid3": 0,
+                      "hide_ssid4": 0,
+                      "isolate3": 0,
+                      "isolate4": 0,
+                      "qos_atf_5g": 0,
+                      "load_strategy_5g": 0,
+                      "autohide_maxsta_5g": 1,
+                      "autohide_resume_5g": 0,
+                      "max_pc_5g": 0,
+                      "channel_5g": 0,
+                      "min_signal_5g": 0,
+                      "enc3": "wpa2",
+                      "key3": "12345678",
+                      "enc4": "off",
+                      "key4": "",
+                      "ssid3_vlan": "off",
+                      "ssid3_vlan_id": 1,
+                      "ssid4_vlan": "off",
+                      "ssid4_vlan_id": 1,
+                      "ssid3_ratelimit": 0,
+                      "ssid3_upload": 0,
+                      "ssid3_download": 0,
+                      "ssid4_ratelimit": 0,
+                      "ssid4_upload": 0,
+                      "ssid4_download": 0,
+                      "auth_server3": "",
+                      "auth_port3": 1812,
+                      "acct_secret3": "",
+                      "slave_auth3": 0,
+                      "slave_auth_server3": "",
+                      "slave_auth_port3": 1812,
+                      "slave_acct_secret3": "",
+                      "auth_server4": "",
+                      "auth_port4": 1812,
+                      "acct_secret4": "",
+                      "slave_auth4": 0,
+                      "slave_auth_server4": "",
+                      "slave_auth_port4": 1812,
+                      "slave_acct_secret4": "",
+                      "signal_str_5g": 0,
+                      "studio_ssid_5g": "",
+                      "task_switch1": 0,
+                      "task_strategy1": "one",
+                      "task_date1": "2018-01-01",
+                      "task_time1": "00:00-23:59",
+                      "task_switch2": 0,
+                      "task_strategy2": "one",
+                      "task_date2": "2018-01-01",
+                      "task_time2": "00:00-23:59",
+                      "task_switch3": 0,
+                      "task_strategy3": "one",
+                      "task_date3": "2018-01-01",
+                      "task_time3": "00:00-23:59",
+                      "reboot_strategy": "one",
+                      "reboot_date": "2018-01-01",
+                      "channel_width_2g": 20,
+                      "channel_width_5g": 40,
+                      "port1_vlan": "off",
+                      "port1_vlan_id": 1,
+                      "port2_vlan": "off",
+                      "port2_vlan_id": 1,
+                      "port3_vlan": "off",
+                      "port3_vlan_id": 1,
+                      "port4_vlan": "off",
+                      "port4_vlan_id": 1,
+                      "ap_roaming": 1,
+                      "perfer_5g": 1,
+                      "studio_mode": 0,
+                      "gateway_check": 0,
+                      "country": "CN",
+                      "ssid_union": 0,
+                      "ssid5": "",
+                      "ssid6": "",
+                      "hide_ssid5": 0,
+                      "hide_ssid6": 0,
+                      "isolate5": 0,
+                      "isolate6": 0,
+                      "enc5": "off",
+                      "key5": "",
+                      "enc6": "off",
+                      "key6": "",
+                      "ssid5_vlan": "off",
+                      "ssid5_vlan_id": 0,
+                      "ssid6_vlan": "off",
+                      "ssid6_vlan_id": 0,
+                      "ssid5_ratelimit": 0,
+                      "ssid5_upload": 0,
+                      "ssid5_download": 0,
+                      "ssid6_ratelimit": 0,
+                      "ssid6_upload": 0,
+                      "ssid6_download": 0,
+                      "auth_server5": "",
+                      "auth_port5": 1812,
+                      "acct_secret5": "",
+                      "slave_auth5": 0,
+                      "slave_auth_server5": "",
+                      "slave_auth_port5": 1812,
+                      "slave_acct_secret5": "",
+                      "auth_server6": "",
+                      "auth_port6": 1812,
+                      "acct_secret6": "",
+                      "slave_auth6": 0,
+                      "slave_auth_server6": "",
+                      "slave_auth_port6": 1812,
+                      "slave_acct_secret6": "",
+                      "ssid7": "",
+                      "ssid8": "",
+                      "hide_ssid7": 0,
+                      "hide_ssid8": 0,
+                      "isolate7": 0,
+                      "isolate8": 0,
+                      "enc7": "off",
+                      "key7": "",
+                      "enc8": "off",
+                      "key8": "",
+                      "ssid7_vlan": "off",
+                      "ssid7_vlan_id": 0,
+                      "ssid8_vlan": "off",
+                      "ssid8_vlan_id": 0,
+                      "ssid7_ratelimit": 0,
+                      "ssid7_upload": 0,
+                      "ssid7_download": 0,
+                      "ssid8_ratelimit": 0,
+                      "ssid8_upload": 0,
+                      "ssid8_download": 0,
+                      "auth_server7": "",
+                      "auth_port7": 1812,
+                      "acct_secret7": "",
+                      "slave_auth7": 0,
+                      "slave_auth_server7": "",
+                      "slave_auth_port7": 1812,
+                      "slave_acct_secret7": "",
+                      "auth_server8": "",
+                      "auth_port8": 1812,
+                      "acct_secret8": "",
+                      "slave_auth8": 0,
+                      "slave_auth_server8": "",
+                      "slave_auth_port8": 1812,
+                      "slave_acct_secret8": "",
+                      "ssid9": "",
+                      "ssid10": "",
+                      "ssid11": "",
+                      "ssid12": "",
+                      "hide_ssid9": 0,
+                      "hide_ssid10": 0,
+                      "hide_ssid11": 0,
+                      "hide_ssid12": 0,
+                      "isolate9": 0,
+                      "isolate10": 0,
+                      "isolate11": 0,
+                      "isolate12": 0,
+                      "enc9": "off",
+                      "key9": "",
+                      "enc10": "off",
+                      "key10": "",
+                      "enc11": "off",
+                      "key11": "",
+                      "enc12": "off",
+                      "key12": "",
+                      "ssid9_vlan": "off",
+                      "ssid9_vlan_id": 1,
+                      "ssid10_vlan": "off",
+                      "ssid10_vlan_id": 1,
+                      "ssid11_vlan": "off",
+                      "ssid11_vlan_id": 1,
+                      "ssid12_vlan": "off",
+                      "ssid12_vlan_id": 1,
+                      "ssid9_ratelimit": 0,
+                      "ssid9_upload": 0,
+                      "ssid9_download": 0,
+                      "ssid10_ratelimit": 0,
+                      "ssid10_upload": 0,
+                      "ssid10_download": 0,
+                      "ssid11_ratelimit": 0,
+                      "ssid11_upload": 0,
+                      "ssid11_download": 0,
+                      "ssid12_ratelimit": 0,
+                      "ssid12_upload": 0,
+                      "ssid12_download": 0,
+                      "auth_server9": "",
+                      "auth_port9": 1812,
+                      "acct_secret9": "",
+                      "slave_auth9": 0,
+                      "slave_auth_server9": "",
+                      "slave_auth_port9": 1812,
+                      "slave_acct_secret9": "",
+                      "auth_server10": "",
+                      "auth_port10": 1812,
+                      "acct_secret10": "",
+                      "slave_auth10": 0,
+                      "slave_auth_server10": "",
+                      "slave_auth_port10": 1812,
+                      "slave_acct_secret10": "",
+                      "auth_server11": "",
+                      "auth_port11": 1812,
+                      "acct_secret11": "",
+                      "slave_auth11": 0,
+                      "slave_auth_server11": "",
+                      "slave_auth_port11": 1812,
+                      "slave_acct_secret11": "",
+                      "auth_server12": "",
+                      "auth_port12": 1812,
+                      "acct_secret12": "",
+                      "slave_auth12": 0,
+                      "slave_auth_server12": "",
+                      "slave_auth_port12": 1812,
+                      "slave_acct_secret12": "",
+                      "load_strategy_d5g": 0,
+                      "autohide_maxsta_d5g": 1,
+                      "autohide_resume_d5g": 0,
+                      "qos_atf_d5g": 0,
+                      "channel_d5g": 0,
+                      "min_signal_d5g": 0,
+                      "signal_str_d5g": 0,
+                      "studio_ssid_d5g": "",
+                      "channel_width_d5g": 40,
+                      "advanced": 0,
+                      "beacon_interval": 200,
+                      "beacon_txpower": 0,
+                      "rts": 0,
+                      "hwmode": "",
+                      "dis_legacy": "0",
+                      "mgmt_rate": 1000,
+                      "advanced_5g": 0,
+                      "beacon_interval_5g": 200,
+                      "beacon_txpower_5g": 0,
+                      "rts_5g": 0,
+                      "hwmode_5g": "",
+                      "advanced_d5g": 0,
+                      "beacon_interval_d5g": 200,
+                      "beacon_txpower_d5g": 0,
+                      "rts_d5g": 0,
+                      "hwmode_d5g": ""
+                    },
+                    "default": {
+                      "id": "99999999",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "gid": "0",
+                      "mlo_radio0": 0,
+                      "mlo_radio1": 0,
+                      "mlo_radio2": 0,
+                      "flicker": "off",
+                      "lights": 1,
+                      "ssid1": "iKuai172_2G",
+                      "ssid2": "",
+                      "hide_ssid1": 0,
+                      "hide_ssid2": 0,
+                      "isolate1": 0,
+                      "isolate2": 0,
+                      "qos_atf": 0,
+                      "load_strategy": 0,
+                      "autohide_maxsta": 1,
+                      "autohide_resume": 0,
+                      "max_pc": 0,
+                      "channel": 0,
+                      "min_signal": 0,
+                      "enc1": "off",
+                      "key1": "12345678",
+                      "enc2": "off",
+                      "key2": "",
+                      "ssid1_vlan": "off",
+                      "ssid1_vlan_id": 1,
+                      "ssid2_vlan": "off",
+                      "ssid2_vlan_id": 1,
+                      "ssid1_ratelimit": 0,
+                      "ssid1_upload": 0,
+                      "ssid1_download": 0,
+                      "ssid2_ratelimit": 0,
+                      "ssid2_upload": 0,
+                      "ssid2_download": 0,
+                      "auth_server1": "",
+                      "auth_port1": 1812,
+                      "acct_secret1": "",
+                      "slave_auth1": 0,
+                      "slave_auth_server1": "",
+                      "slave_auth_port1": 1812,
+                      "slave_acct_secret1": "",
+                      "auth_server2": "",
+                      "auth_port2": 1812,
+                      "acct_secret2": "",
+                      "slave_auth2": 0,
+                      "slave_auth_server2": "",
+                      "slave_auth_port2": 1812,
+                      "slave_acct_secret2": "",
+                      "signal_str": 0,
+                      "studio_ssid": "",
+                      "ssid3": "iKuai172_5G",
+                      "ssid4": "",
+                      "hide_ssid3": 0,
+                      "hide_ssid4": 0,
+                      "isolate3": 0,
+                      "isolate4": 0,
+                      "qos_atf_5g": 0,
+                      "load_strategy_5g": 0,
+                      "autohide_maxsta_5g": 1,
+                      "autohide_resume_5g": 0,
+                      "max_pc_5g": 0,
+                      "channel_5g": 0,
+                      "min_signal_5g": 0,
+                      "enc3": "wpa2",
+                      "key3": "12345678",
+                      "enc4": "off",
+                      "key4": "",
+                      "ssid3_vlan": "off",
+                      "ssid3_vlan_id": 1,
+                      "ssid4_vlan": "off",
+                      "ssid4_vlan_id": 1,
+                      "ssid3_ratelimit": 0,
+                      "ssid3_upload": 0,
+                      "ssid3_download": 0,
+                      "ssid4_ratelimit": 0,
+                      "ssid4_upload": 0,
+                      "ssid4_download": 0,
+                      "auth_server3": "",
+                      "auth_port3": 1812,
+                      "acct_secret3": "",
+                      "slave_auth3": 0,
+                      "slave_auth_server3": "",
+                      "slave_auth_port3": 1812,
+                      "slave_acct_secret3": "",
+                      "auth_server4": "",
+                      "auth_port4": 1812,
+                      "acct_secret4": "",
+                      "slave_auth4": 0,
+                      "slave_auth_server4": "",
+                      "slave_auth_port4": 1812,
+                      "slave_acct_secret4": "",
+                      "signal_str_5g": 0,
+                      "studio_ssid_5g": "",
+                      "task_switch1": 0,
+                      "task_strategy1": "one",
+                      "task_date1": "2018-01-01",
+                      "task_time1": "00:00-23:59",
+                      "task_switch2": 0,
+                      "task_strategy2": "one",
+                      "task_date2": "2018-01-01",
+                      "task_time2": "00:00-23:59",
+                      "task_switch3": 0,
+                      "task_strategy3": "one",
+                      "task_date3": "2018-01-01",
+                      "task_time3": "00:00-23:59",
+                      "reboot_strategy": "one",
+                      "reboot_date": "2018-01-01",
+                      "channel_width_2g": 20,
+                      "channel_width_5g": 40,
+                      "port1_vlan": "off",
+                      "port1_vlan_id": 1,
+                      "port2_vlan": "off",
+                      "port2_vlan_id": 1,
+                      "port3_vlan": "off",
+                      "port3_vlan_id": 1,
+                      "port4_vlan": "off",
+                      "port4_vlan_id": 1,
+                      "ap_roaming": 1,
+                      "perfer_5g": 1,
+                      "studio_mode": 0,
+                      "gateway_check": 0,
+                      "country": "CN",
+                      "ssid_union": 0,
+                      "ssid5": "",
+                      "ssid6": "",
+                      "hide_ssid5": 0,
+                      "hide_ssid6": 0,
+                      "isolate5": 0,
+                      "isolate6": 0,
+                      "enc5": "off",
+                      "key5": "",
+                      "enc6": "off",
+                      "key6": "",
+                      "ssid5_vlan": "off",
+                      "ssid5_vlan_id": 0,
+                      "ssid6_vlan": "off",
+                      "ssid6_vlan_id": 0,
+                      "ssid5_ratelimit": 0,
+                      "ssid5_upload": 0,
+                      "ssid5_download": 0,
+                      "ssid6_ratelimit": 0,
+                      "ssid6_upload": 0,
+                      "ssid6_download": 0,
+                      "auth_server5": "",
+                      "auth_port5": 1812,
+                      "acct_secret5": "",
+                      "slave_auth5": 0,
+                      "slave_auth_server5": "",
+                      "slave_auth_port5": 1812,
+                      "slave_acct_secret5": "",
+                      "auth_server6": "",
+                      "auth_port6": 1812,
+                      "acct_secret6": "",
+                      "slave_auth6": 0,
+                      "slave_auth_server6": "",
+                      "slave_auth_port6": 1812,
+                      "slave_acct_secret6": "",
+                      "ssid7": "",
+                      "ssid8": "",
+                      "hide_ssid7": 0,
+                      "hide_ssid8": 0,
+                      "isolate7": 0,
+                      "isolate8": 0,
+                      "enc7": "off",
+                      "key7": "",
+                      "enc8": "off",
+                      "key8": "",
+                      "ssid7_vlan": "off",
+                      "ssid7_vlan_id": 0,
+                      "ssid8_vlan": "off",
+                      "ssid8_vlan_id": 0,
+                      "ssid7_ratelimit": 0,
+                      "ssid7_upload": 0,
+                      "ssid7_download": 0,
+                      "ssid8_ratelimit": 0,
+                      "ssid8_upload": 0,
+                      "ssid8_download": 0,
+                      "auth_server7": "",
+                      "auth_port7": 1812,
+                      "acct_secret7": "",
+                      "slave_auth7": 0,
+                      "slave_auth_server7": "",
+                      "slave_auth_port7": 1812,
+                      "slave_acct_secret7": "",
+                      "auth_server8": "",
+                      "auth_port8": 1812,
+                      "acct_secret8": "",
+                      "slave_auth8": 0,
+                      "slave_auth_server8": "",
+                      "slave_auth_port8": 1812,
+                      "slave_acct_secret8": "",
+                      "ssid9": "",
+                      "ssid10": "",
+                      "ssid11": "",
+                      "ssid12": "",
+                      "hide_ssid9": 0,
+                      "hide_ssid10": 0,
+                      "hide_ssid11": 0,
+                      "hide_ssid12": 0,
+                      "isolate9": 0,
+                      "isolate10": 0,
+                      "isolate11": 0,
+                      "isolate12": 0,
+                      "enc9": "off",
+                      "key9": "",
+                      "enc10": "off",
+                      "key10": "",
+                      "enc11": "off",
+                      "key11": "",
+                      "enc12": "off",
+                      "key12": "",
+                      "ssid9_vlan": "off",
+                      "ssid9_vlan_id": 1,
+                      "ssid10_vlan": "off",
+                      "ssid10_vlan_id": 1,
+                      "ssid11_vlan": "off",
+                      "ssid11_vlan_id": 1,
+                      "ssid12_vlan": "off",
+                      "ssid12_vlan_id": 1,
+                      "ssid9_ratelimit": 0,
+                      "ssid9_upload": 0,
+                      "ssid9_download": 0,
+                      "ssid10_ratelimit": 0,
+                      "ssid10_upload": 0,
+                      "ssid10_download": 0,
+                      "ssid11_ratelimit": 0,
+                      "ssid11_upload": 0,
+                      "ssid11_download": 0,
+                      "ssid12_ratelimit": 0,
+                      "ssid12_upload": 0,
+                      "ssid12_download": 0,
+                      "auth_server9": "",
+                      "auth_port9": 1812,
+                      "acct_secret9": "",
+                      "slave_auth9": 0,
+                      "slave_auth_server9": "",
+                      "slave_auth_port9": 1812,
+                      "slave_acct_secret9": "",
+                      "auth_server10": "",
+                      "auth_port10": 1812,
+                      "acct_secret10": "",
+                      "slave_auth10": 0,
+                      "slave_auth_server10": "",
+                      "slave_auth_port10": 1812,
+                      "slave_acct_secret10": "",
+                      "auth_server11": "",
+                      "auth_port11": 1812,
+                      "acct_secret11": "",
+                      "slave_auth11": 0,
+                      "slave_auth_server11": "",
+                      "slave_auth_port11": 1812,
+                      "slave_acct_secret11": "",
+                      "auth_server12": "",
+                      "auth_port12": 1812,
+                      "acct_secret12": "",
+                      "slave_auth12": 0,
+                      "slave_auth_server12": "",
+                      "slave_auth_port12": 1812,
+                      "slave_acct_secret12": "",
+                      "load_strategy_d5g": 0,
+                      "autohide_maxsta_d5g": 1,
+                      "autohide_resume_d5g": 0,
+                      "qos_atf_d5g": 0,
+                      "channel_d5g": 0,
+                      "min_signal_d5g": 0,
+                      "signal_str_d5g": 0,
+                      "studio_ssid_d5g": "",
+                      "channel_width_d5g": 40,
+                      "advanced": 0,
+                      "beacon_interval": 200,
+                      "beacon_txpower": 0,
+                      "rts": 0,
+                      "hwmode": "",
+                      "dis_legacy": "0",
+                      "mgmt_rate": 1000,
+                      "advanced_5g": 0,
+                      "beacon_interval_5g": 200,
+                      "beacon_txpower_5g": 0,
+                      "rts_5g": 0,
+                      "hwmode_5g": "",
+                      "advanced_d5g": 0,
+                      "beacon_interval_d5g": 200,
+                      "beacon_txpower_d5g": 0,
+                      "rts_d5g": 0,
+                      "hwmode_d5g": ""
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ac_status/save",
+                  "value": {
+                    "func_name": "ac_status",
+                    "action": "save",
+                    "param": {
+                      "id": "99999999",
+                      "tagname": "codex_test",
+                      "comment": "codex_test",
+                      "gid": "0",
+                      "mlo_radio0": 0,
+                      "mlo_radio1": 0,
+                      "mlo_radio2": 0,
+                      "flicker": "off",
+                      "lights": 1,
+                      "ssid1": "iKuai172_2G",
+                      "ssid2": "",
+                      "hide_ssid1": 0,
+                      "hide_ssid2": 0,
+                      "isolate1": 0,
+                      "isolate2": 0,
+                      "qos_atf": 0,
+                      "load_strategy": 0,
+                      "autohide_maxsta": 1,
+                      "autohide_resume": 0,
+                      "max_pc": 0,
+                      "channel": 0,
+                      "min_signal": 0,
+                      "enc1": "off",
+                      "key1": "12345678",
+                      "enc2": "off",
+                      "key2": "",
+                      "ssid1_vlan": "off",
+                      "ssid1_vlan_id": 1,
+                      "ssid2_vlan": "off",
+                      "ssid2_vlan_id": 1,
+                      "ssid1_ratelimit": 0,
+                      "ssid1_upload": 0,
+                      "ssid1_download": 0,
+                      "ssid2_ratelimit": 0,
+                      "ssid2_upload": 0,
+                      "ssid2_download": 0,
+                      "auth_server1": "",
+                      "auth_port1": 1812,
+                      "acct_secret1": "",
+                      "slave_auth1": 0,
+                      "slave_auth_server1": "",
+                      "slave_auth_port1": 1812,
+                      "slave_acct_secret1": "",
+                      "auth_server2": "",
+                      "auth_port2": 1812,
+                      "acct_secret2": "",
+                      "slave_auth2": 0,
+                      "slave_auth_server2": "",
+                      "slave_auth_port2": 1812,
+                      "slave_acct_secret2": "",
+                      "signal_str": 0,
+                      "studio_ssid": "",
+                      "ssid3": "iKuai172_5G",
+                      "ssid4": "",
+                      "hide_ssid3": 0,
+                      "hide_ssid4": 0,
+                      "isolate3": 0,
+                      "isolate4": 0,
+                      "qos_atf_5g": 0,
+                      "load_strategy_5g": 0,
+                      "autohide_maxsta_5g": 1,
+                      "autohide_resume_5g": 0,
+                      "max_pc_5g": 0,
+                      "channel_5g": 0,
+                      "min_signal_5g": 0,
+                      "enc3": "wpa2",
+                      "key3": "12345678",
+                      "enc4": "off",
+                      "key4": "",
+                      "ssid3_vlan": "off",
+                      "ssid3_vlan_id": 1,
+                      "ssid4_vlan": "off",
+                      "ssid4_vlan_id": 1,
+                      "ssid3_ratelimit": 0,
+                      "ssid3_upload": 0,
+                      "ssid3_download": 0,
+                      "ssid4_ratelimit": 0,
+                      "ssid4_upload": 0,
+                      "ssid4_download": 0,
+                      "auth_server3": "",
+                      "auth_port3": 1812,
+                      "acct_secret3": "",
+                      "slave_auth3": 0,
+                      "slave_auth_server3": "",
+                      "slave_auth_port3": 1812,
+                      "slave_acct_secret3": "",
+                      "auth_server4": "",
+                      "auth_port4": 1812,
+                      "acct_secret4": "",
+                      "slave_auth4": 0,
+                      "slave_auth_server4": "",
+                      "slave_auth_port4": 1812,
+                      "slave_acct_secret4": "",
+                      "signal_str_5g": 0,
+                      "studio_ssid_5g": "",
+                      "task_switch1": 0,
+                      "task_strategy1": "one",
+                      "task_date1": "2018-01-01",
+                      "task_time1": "00:00-23:59",
+                      "task_switch2": 0,
+                      "task_strategy2": "one",
+                      "task_date2": "2018-01-01",
+                      "task_time2": "00:00-23:59",
+                      "task_switch3": 0,
+                      "task_strategy3": "one",
+                      "task_date3": "2018-01-01",
+                      "task_time3": "00:00-23:59",
+                      "reboot_strategy": "one",
+                      "reboot_date": "2018-01-01",
+                      "channel_width_2g": 20,
+                      "channel_width_5g": 40,
+                      "port1_vlan": "off",
+                      "port1_vlan_id": 1,
+                      "port2_vlan": "off",
+                      "port2_vlan_id": 1,
+                      "port3_vlan": "off",
+                      "port3_vlan_id": 1,
+                      "port4_vlan": "off",
+                      "port4_vlan_id": 1,
+                      "ap_roaming": 1,
+                      "perfer_5g": 1,
+                      "studio_mode": 0,
+                      "gateway_check": 0,
+                      "country": "CN",
+                      "ssid_union": 0,
+                      "ssid5": "",
+                      "ssid6": "",
+                      "hide_ssid5": 0,
+                      "hide_ssid6": 0,
+                      "isolate5": 0,
+                      "isolate6": 0,
+                      "enc5": "off",
+                      "key5": "",
+                      "enc6": "off",
+                      "key6": "",
+                      "ssid5_vlan": "off",
+                      "ssid5_vlan_id": 0,
+                      "ssid6_vlan": "off",
+                      "ssid6_vlan_id": 0,
+                      "ssid5_ratelimit": 0,
+                      "ssid5_upload": 0,
+                      "ssid5_download": 0,
+                      "ssid6_ratelimit": 0,
+                      "ssid6_upload": 0,
+                      "ssid6_download": 0,
+                      "auth_server5": "",
+                      "auth_port5": 1812,
+                      "acct_secret5": "",
+                      "slave_auth5": 0,
+                      "slave_auth_server5": "",
+                      "slave_auth_port5": 1812,
+                      "slave_acct_secret5": "",
+                      "auth_server6": "",
+                      "auth_port6": 1812,
+                      "acct_secret6": "",
+                      "slave_auth6": 0,
+                      "slave_auth_server6": "",
+                      "slave_auth_port6": 1812,
+                      "slave_acct_secret6": "",
+                      "ssid7": "",
+                      "ssid8": "",
+                      "hide_ssid7": 0,
+                      "hide_ssid8": 0,
+                      "isolate7": 0,
+                      "isolate8": 0,
+                      "enc7": "off",
+                      "key7": "",
+                      "enc8": "off",
+                      "key8": "",
+                      "ssid7_vlan": "off",
+                      "ssid7_vlan_id": 0,
+                      "ssid8_vlan": "off",
+                      "ssid8_vlan_id": 0,
+                      "ssid7_ratelimit": 0,
+                      "ssid7_upload": 0,
+                      "ssid7_download": 0,
+                      "ssid8_ratelimit": 0,
+                      "ssid8_upload": 0,
+                      "ssid8_download": 0,
+                      "auth_server7": "",
+                      "auth_port7": 1812,
+                      "acct_secret7": "",
+                      "slave_auth7": 0,
+                      "slave_auth_server7": "",
+                      "slave_auth_port7": 1812,
+                      "slave_acct_secret7": "",
+                      "auth_server8": "",
+                      "auth_port8": 1812,
+                      "acct_secret8": "",
+                      "slave_auth8": 0,
+                      "slave_auth_server8": "",
+                      "slave_auth_port8": 1812,
+                      "slave_acct_secret8": "",
+                      "ssid9": "",
+                      "ssid10": "",
+                      "ssid11": "",
+                      "ssid12": "",
+                      "hide_ssid9": 0,
+                      "hide_ssid10": 0,
+                      "hide_ssid11": 0,
+                      "hide_ssid12": 0,
+                      "isolate9": 0,
+                      "isolate10": 0,
+                      "isolate11": 0,
+                      "isolate12": 0,
+                      "enc9": "off",
+                      "key9": "",
+                      "enc10": "off",
+                      "key10": "",
+                      "enc11": "off",
+                      "key11": "",
+                      "enc12": "off",
+                      "key12": "",
+                      "ssid9_vlan": "off",
+                      "ssid9_vlan_id": 1,
+                      "ssid10_vlan": "off",
+                      "ssid10_vlan_id": 1,
+                      "ssid11_vlan": "off",
+                      "ssid11_vlan_id": 1,
+                      "ssid12_vlan": "off",
+                      "ssid12_vlan_id": 1,
+                      "ssid9_ratelimit": 0,
+                      "ssid9_upload": 0,
+                      "ssid9_download": 0,
+                      "ssid10_ratelimit": 0,
+                      "ssid10_upload": 0,
+                      "ssid10_download": 0,
+                      "ssid11_ratelimit": 0,
+                      "ssid11_upload": 0,
+                      "ssid11_download": 0,
+                      "ssid12_ratelimit": 0,
+                      "ssid12_upload": 0,
+                      "ssid12_download": 0,
+                      "auth_server9": "",
+                      "auth_port9": 1812,
+                      "acct_secret9": "",
+                      "slave_auth9": 0,
+                      "slave_auth_server9": "",
+                      "slave_auth_port9": 1812,
+                      "slave_acct_secret9": "",
+                      "auth_server10": "",
+                      "auth_port10": 1812,
+                      "acct_secret10": "",
+                      "slave_auth10": 0,
+                      "slave_auth_server10": "",
+                      "slave_auth_port10": 1812,
+                      "slave_acct_secret10": "",
+                      "auth_server11": "",
+                      "auth_port11": 1812,
+                      "acct_secret11": "",
+                      "slave_auth11": 0,
+                      "slave_auth_server11": "",
+                      "slave_auth_port11": 1812,
+                      "slave_acct_secret11": "",
+                      "auth_server12": "",
+                      "auth_port12": 1812,
+                      "acct_secret12": "",
+                      "slave_auth12": 0,
+                      "slave_auth_server12": "",
+                      "slave_auth_port12": 1812,
+                      "slave_acct_secret12": "",
+                      "load_strategy_d5g": 0,
+                      "autohide_maxsta_d5g": 1,
+                      "autohide_resume_d5g": 0,
+                      "qos_atf_d5g": 0,
+                      "channel_d5g": 0,
+                      "min_signal_d5g": 0,
+                      "signal_str_d5g": 0,
+                      "studio_ssid_d5g": "",
+                      "channel_width_d5g": 40,
+                      "advanced": 0,
+                      "beacon_interval": 200,
+                      "beacon_txpower": 0,
+                      "rts": 0,
+                      "hwmode": "",
+                      "dis_legacy": "0",
+                      "mgmt_rate": 1000,
+                      "advanced_5g": 0,
+                      "beacon_interval_5g": 200,
+                      "beacon_txpower_5g": 0,
+                      "rts_5g": 0,
+                      "hwmode_5g": "",
+                      "advanced_d5g": 0,
+                      "beacon_interval_d5g": 200,
+                      "beacon_txpower_d5g": 0,
+                      "rts_d5g": 0,
+                      "hwmode_d5g": ""
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ac_status",
+        "x-ikuai-action": "save",
+        "x-ikuai-param-example": {
+          "id": "99999999",
+          "tagname": "codex_test",
+          "comment": "codex_test",
+          "gid": "0",
+          "mlo_radio0": 0,
+          "mlo_radio1": 0,
+          "mlo_radio2": 0,
+          "flicker": "off",
+          "lights": 1,
+          "ssid1": "iKuai172_2G",
+          "ssid2": "",
+          "hide_ssid1": 0,
+          "hide_ssid2": 0,
+          "isolate1": 0,
+          "isolate2": 0,
+          "qos_atf": 0,
+          "load_strategy": 0,
+          "autohide_maxsta": 1,
+          "autohide_resume": 0,
+          "max_pc": 0,
+          "channel": 0,
+          "min_signal": 0,
+          "enc1": "off",
+          "key1": "12345678",
+          "enc2": "off",
+          "key2": "",
+          "ssid1_vlan": "off",
+          "ssid1_vlan_id": 1,
+          "ssid2_vlan": "off",
+          "ssid2_vlan_id": 1,
+          "ssid1_ratelimit": 0,
+          "ssid1_upload": 0,
+          "ssid1_download": 0,
+          "ssid2_ratelimit": 0,
+          "ssid2_upload": 0,
+          "ssid2_download": 0,
+          "auth_server1": "",
+          "auth_port1": 1812,
+          "acct_secret1": "",
+          "slave_auth1": 0,
+          "slave_auth_server1": "",
+          "slave_auth_port1": 1812,
+          "slave_acct_secret1": "",
+          "auth_server2": "",
+          "auth_port2": 1812,
+          "acct_secret2": "",
+          "slave_auth2": 0,
+          "slave_auth_server2": "",
+          "slave_auth_port2": 1812,
+          "slave_acct_secret2": "",
+          "signal_str": 0,
+          "studio_ssid": "",
+          "ssid3": "iKuai172_5G",
+          "ssid4": "",
+          "hide_ssid3": 0,
+          "hide_ssid4": 0,
+          "isolate3": 0,
+          "isolate4": 0,
+          "qos_atf_5g": 0,
+          "load_strategy_5g": 0,
+          "autohide_maxsta_5g": 1,
+          "autohide_resume_5g": 0,
+          "max_pc_5g": 0,
+          "channel_5g": 0,
+          "min_signal_5g": 0,
+          "enc3": "wpa2",
+          "key3": "12345678",
+          "enc4": "off",
+          "key4": "",
+          "ssid3_vlan": "off",
+          "ssid3_vlan_id": 1,
+          "ssid4_vlan": "off",
+          "ssid4_vlan_id": 1,
+          "ssid3_ratelimit": 0,
+          "ssid3_upload": 0,
+          "ssid3_download": 0,
+          "ssid4_ratelimit": 0,
+          "ssid4_upload": 0,
+          "ssid4_download": 0,
+          "auth_server3": "",
+          "auth_port3": 1812,
+          "acct_secret3": "",
+          "slave_auth3": 0,
+          "slave_auth_server3": "",
+          "slave_auth_port3": 1812,
+          "slave_acct_secret3": "",
+          "auth_server4": "",
+          "auth_port4": 1812,
+          "acct_secret4": "",
+          "slave_auth4": 0,
+          "slave_auth_server4": "",
+          "slave_auth_port4": 1812,
+          "slave_acct_secret4": "",
+          "signal_str_5g": 0,
+          "studio_ssid_5g": "",
+          "task_switch1": 0,
+          "task_strategy1": "one",
+          "task_date1": "2018-01-01",
+          "task_time1": "00:00-23:59",
+          "task_switch2": 0,
+          "task_strategy2": "one",
+          "task_date2": "2018-01-01",
+          "task_time2": "00:00-23:59",
+          "task_switch3": 0,
+          "task_strategy3": "one",
+          "task_date3": "2018-01-01",
+          "task_time3": "00:00-23:59",
+          "reboot_strategy": "one",
+          "reboot_date": "2018-01-01",
+          "channel_width_2g": 20,
+          "channel_width_5g": 40,
+          "port1_vlan": "off",
+          "port1_vlan_id": 1,
+          "port2_vlan": "off",
+          "port2_vlan_id": 1,
+          "port3_vlan": "off",
+          "port3_vlan_id": 1,
+          "port4_vlan": "off",
+          "port4_vlan_id": 1,
+          "ap_roaming": 1,
+          "perfer_5g": 1,
+          "studio_mode": 0,
+          "gateway_check": 0,
+          "country": "CN",
+          "ssid_union": 0,
+          "ssid5": "",
+          "ssid6": "",
+          "hide_ssid5": 0,
+          "hide_ssid6": 0,
+          "isolate5": 0,
+          "isolate6": 0,
+          "enc5": "off",
+          "key5": "",
+          "enc6": "off",
+          "key6": "",
+          "ssid5_vlan": "off",
+          "ssid5_vlan_id": 0,
+          "ssid6_vlan": "off",
+          "ssid6_vlan_id": 0,
+          "ssid5_ratelimit": 0,
+          "ssid5_upload": 0,
+          "ssid5_download": 0,
+          "ssid6_ratelimit": 0,
+          "ssid6_upload": 0,
+          "ssid6_download": 0,
+          "auth_server5": "",
+          "auth_port5": 1812,
+          "acct_secret5": "",
+          "slave_auth5": 0,
+          "slave_auth_server5": "",
+          "slave_auth_port5": 1812,
+          "slave_acct_secret5": "",
+          "auth_server6": "",
+          "auth_port6": 1812,
+          "acct_secret6": "",
+          "slave_auth6": 0,
+          "slave_auth_server6": "",
+          "slave_auth_port6": 1812,
+          "slave_acct_secret6": "",
+          "ssid7": "",
+          "ssid8": "",
+          "hide_ssid7": 0,
+          "hide_ssid8": 0,
+          "isolate7": 0,
+          "isolate8": 0,
+          "enc7": "off",
+          "key7": "",
+          "enc8": "off",
+          "key8": "",
+          "ssid7_vlan": "off",
+          "ssid7_vlan_id": 0,
+          "ssid8_vlan": "off",
+          "ssid8_vlan_id": 0,
+          "ssid7_ratelimit": 0,
+          "ssid7_upload": 0,
+          "ssid7_download": 0,
+          "ssid8_ratelimit": 0,
+          "ssid8_upload": 0,
+          "ssid8_download": 0,
+          "auth_server7": "",
+          "auth_port7": 1812,
+          "acct_secret7": "",
+          "slave_auth7": 0,
+          "slave_auth_server7": "",
+          "slave_auth_port7": 1812,
+          "slave_acct_secret7": "",
+          "auth_server8": "",
+          "auth_port8": 1812,
+          "acct_secret8": "",
+          "slave_auth8": 0,
+          "slave_auth_server8": "",
+          "slave_auth_port8": 1812,
+          "slave_acct_secret8": "",
+          "ssid9": "",
+          "ssid10": "",
+          "ssid11": "",
+          "ssid12": "",
+          "hide_ssid9": 0,
+          "hide_ssid10": 0,
+          "hide_ssid11": 0,
+          "hide_ssid12": 0,
+          "isolate9": 0,
+          "isolate10": 0,
+          "isolate11": 0,
+          "isolate12": 0,
+          "enc9": "off",
+          "key9": "",
+          "enc10": "off",
+          "key10": "",
+          "enc11": "off",
+          "key11": "",
+          "enc12": "off",
+          "key12": "",
+          "ssid9_vlan": "off",
+          "ssid9_vlan_id": 1,
+          "ssid10_vlan": "off",
+          "ssid10_vlan_id": 1,
+          "ssid11_vlan": "off",
+          "ssid11_vlan_id": 1,
+          "ssid12_vlan": "off",
+          "ssid12_vlan_id": 1,
+          "ssid9_ratelimit": 0,
+          "ssid9_upload": 0,
+          "ssid9_download": 0,
+          "ssid10_ratelimit": 0,
+          "ssid10_upload": 0,
+          "ssid10_download": 0,
+          "ssid11_ratelimit": 0,
+          "ssid11_upload": 0,
+          "ssid11_download": 0,
+          "ssid12_ratelimit": 0,
+          "ssid12_upload": 0,
+          "ssid12_download": 0,
+          "auth_server9": "",
+          "auth_port9": 1812,
+          "acct_secret9": "",
+          "slave_auth9": 0,
+          "slave_auth_server9": "",
+          "slave_auth_port9": 1812,
+          "slave_acct_secret9": "",
+          "auth_server10": "",
+          "auth_port10": 1812,
+          "acct_secret10": "",
+          "slave_auth10": 0,
+          "slave_auth_server10": "",
+          "slave_auth_port10": 1812,
+          "slave_acct_secret10": "",
+          "auth_server11": "",
+          "auth_port11": 1812,
+          "acct_secret11": "",
+          "slave_auth11": 0,
+          "slave_auth_server11": "",
+          "slave_auth_port11": 1812,
+          "slave_acct_secret11": "",
+          "auth_server12": "",
+          "auth_port12": 1812,
+          "acct_secret12": "",
+          "slave_auth12": 0,
+          "slave_auth_server12": "",
+          "slave_auth_port12": 1812,
+          "slave_acct_secret12": "",
+          "load_strategy_d5g": 0,
+          "autohide_maxsta_d5g": 1,
+          "autohide_resume_d5g": 0,
+          "qos_atf_d5g": 0,
+          "channel_d5g": 0,
+          "min_signal_d5g": 0,
+          "signal_str_d5g": 0,
+          "studio_ssid_d5g": "",
+          "channel_width_d5g": 40,
+          "advanced": 0,
+          "beacon_interval": 200,
+          "beacon_txpower": 0,
+          "rts": 0,
+          "hwmode": "",
+          "dis_legacy": "0",
+          "mgmt_rate": 1000,
+          "advanced_5g": 0,
+          "beacon_interval_5g": 200,
+          "beacon_txpower_5g": 0,
+          "rts_5g": 0,
+          "hwmode_5g": "",
+          "advanced_d5g": 0,
+          "beacon_interval_d5g": 200,
+          "beacon_txpower_d5g": 0,
+          "rts_d5g": 0,
+          "hwmode_d5g": ""
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/ac_status.json",
+          "method": "put",
+          "path": "/api/v4.0/network/ac/ap-config/{id}",
+          "operationId": "updateAPConfig",
+          "summary": "更新AP配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteWirelessAccessRule": {
+      "post": {
+        "tags": [
+          "reverse_wireless_073"
+        ],
+        "summary": "删除无线黑白名单",
+        "operationId": "call_deleteWirelessAccessRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/wireless/access-control/rules/{id}`\n- 来源文件: `wireless/wireless-wls-black.json`\n- func_name: `wls_black`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "wls_black"
+                    ],
+                    "example": "wls_black"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "wls_black/del",
+                  "value": {
+                    "func_name": "wls_black",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "wls_black",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/wireless-wls-black.json",
+          "method": "delete",
+          "path": "/api/v4.0/wireless/access-control/rules/{id}",
+          "operationId": "deleteWirelessAccessRule",
+          "summary": "删除无线黑白名单"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getWirelessAccessRule": {
+      "post": {
+        "tags": [
+          "reverse_wireless_073"
+        ],
+        "summary": "获取指定无线黑白名单",
+        "operationId": "call_getWirelessAccessRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/wireless/access-control/rules/{id}`\n- 来源文件: `wireless/wireless-wls-black.json`\n- func_name: `wls_black`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "wls_black"
+                    ],
+                    "example": "wls_black"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "wls_black/show",
+                  "value": {
+                    "func_name": "wls_black",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "wls_black",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/wireless-wls-black.json",
+          "method": "get",
+          "path": "/api/v4.0/wireless/access-control/rules/{id}",
+          "operationId": "getWirelessAccessRule",
+          "summary": "获取指定无线黑白名单"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/patchWirelessAccessRule": {
+      "post": {
+        "tags": [
+          "reverse_wireless_073"
+        ],
+        "summary": "启用/停用无线黑白名单",
+        "operationId": "call_patchWirelessAccessRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PATCH /api/v4.0/wireless/access-control/rules/{id}`\n- 来源文件: `wireless/wireless-wls-black.json`\n- func_name: `wls_black`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "wls_black"
+                    ],
+                    "example": "wls_black"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "wls_black/edit",
+                  "value": {
+                    "func_name": "wls_black",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "wls_black",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/wireless-wls-black.json",
+          "method": "patch",
+          "path": "/api/v4.0/wireless/access-control/rules/{id}",
+          "operationId": "patchWirelessAccessRule",
+          "summary": "启用/停用无线黑白名单"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/updateWirelessAccessRule": {
+      "post": {
+        "tags": [
+          "reverse_wireless_073"
+        ],
+        "summary": "更新无线黑白名单的配置",
+        "operationId": "call_updateWirelessAccessRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/wireless/access-control/rules/{id}`\n- 来源文件: `wireless/wireless-wls-black.json`\n- func_name: `wls_black`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "wls_black"
+                    ],
+                    "example": "wls_black"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "mode": 0,
+                      "lmac": {
+                        "custom": [
+                          "08:9b:4b:00:10:6e",
+                          "08:9b:4b:00:10:0e"
+                        ],
+                        "object": [
+                          {
+                            "type": 2,
+                            "gp_name": "mac11",
+                            "gid": "MACGP23"
+                          }
+                        ]
+                      },
+                      "lssid": "10095g",
+                      "week": "1234567",
+                      "time": "00:00-23:59",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "mode": 0,
+                      "lmac": {
+                        "custom": [
+                          "08:9b:4b:00:10:6e",
+                          "08:9b:4b:00:10:0e"
+                        ],
+                        "object": [
+                          {
+                            "type": 2,
+                            "gp_name": "mac11",
+                            "gid": "MACGP23"
+                          }
+                        ]
+                      },
+                      "lssid": "10095g",
+                      "week": "1234567",
+                      "time": "00:00-23:59",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "wls_black/edit",
+                  "value": {
+                    "func_name": "wls_black",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "mode": 0,
+                      "lmac": {
+                        "custom": [
+                          "08:9b:4b:00:10:6e",
+                          "08:9b:4b:00:10:0e"
+                        ],
+                        "object": [
+                          {
+                            "type": 2,
+                            "gp_name": "mac11",
+                            "gid": "MACGP23"
+                          }
+                        ]
+                      },
+                      "lssid": "10095g",
+                      "week": "1234567",
+                      "time": "00:00-23:59",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "wls_black",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "mode": 0,
+          "lmac": {
+            "custom": [
+              "08:9b:4b:00:10:6e",
+              "08:9b:4b:00:10:0e"
+            ],
+            "object": [
+              {
+                "type": 2,
+                "gp_name": "mac11",
+                "gid": "MACGP23"
+              }
+            ]
+          },
+          "lssid": "10095g",
+          "week": "1234567",
+          "time": "00:00-23:59",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/wireless-wls-black.json",
+          "method": "put",
+          "path": "/api/v4.0/wireless/access-control/rules/{id}",
+          "operationId": "updateWirelessAccessRule",
+          "summary": "更新无线黑白名单的配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteWirelessVlanRule": {
+      "post": {
+        "tags": [
+          "reverse_wireless_071"
+        ],
+        "summary": "删除无线终端VLAN",
+        "operationId": "call_deleteWirelessVlanRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/wireless/vlan/rules/{id}`\n- 来源文件: `wireless/wireless-wls-mvlan.json`\n- func_name: `wls_mvlan`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "wls_mvlan"
+                    ],
+                    "example": "wls_mvlan"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "wls_mvlan/del",
+                  "value": {
+                    "func_name": "wls_mvlan",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "wls_mvlan",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/wireless-wls-mvlan.json",
+          "method": "delete",
+          "path": "/api/v4.0/wireless/vlan/rules/{id}",
+          "operationId": "deleteWirelessVlanRule",
+          "summary": "删除无线终端VLAN"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getWirelessVlanRule": {
+      "post": {
+        "tags": [
+          "reverse_wireless_071"
+        ],
+        "summary": "获取指定无线终端VLAN",
+        "operationId": "call_getWirelessVlanRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/wireless/vlan/rules/{id}`\n- 来源文件: `wireless/wireless-wls-mvlan.json`\n- func_name: `wls_mvlan`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "wls_mvlan"
+                    ],
+                    "example": "wls_mvlan"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "wls_mvlan/show",
+                  "value": {
+                    "func_name": "wls_mvlan",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "wls_mvlan",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/wireless-wls-mvlan.json",
+          "method": "get",
+          "path": "/api/v4.0/wireless/vlan/rules/{id}",
+          "operationId": "getWirelessVlanRule",
+          "summary": "获取指定无线终端VLAN"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/patchWirelessVlanRule": {
+      "post": {
+        "tags": [
+          "reverse_wireless_071"
+        ],
+        "summary": "启用/停用无线终端VLAN",
+        "operationId": "call_patchWirelessVlanRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PATCH /api/v4.0/wireless/vlan/rules/{id}`\n- 来源文件: `wireless/wireless-wls-mvlan.json`\n- func_name: `wls_mvlan`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "wls_mvlan"
+                    ],
+                    "example": "wls_mvlan"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "wls_mvlan/edit",
+                  "value": {
+                    "func_name": "wls_mvlan",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "wls_mvlan",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/wireless-wls-mvlan.json",
+          "method": "patch",
+          "path": "/api/v4.0/wireless/vlan/rules/{id}",
+          "operationId": "patchWirelessVlanRule",
+          "summary": "启用/停用无线终端VLAN"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/updateWirelessVlanRule": {
+      "post": {
+        "tags": [
+          "reverse_wireless_071"
+        ],
+        "summary": "更新无线终端VLAN的配置",
+        "operationId": "call_updateWirelessVlanRule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/wireless/vlan/rules/{id}`\n- 来源文件: `wireless/wireless-wls-mvlan.json`\n- func_name: `wls_mvlan`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "wls_mvlan"
+                    ],
+                    "example": "wls_mvlan"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "vlanid": 11,
+                      "lmac": {
+                        "custom": [
+                          "08:9b:4b:00:10:6e",
+                          "08:9b:4b:00:10:0e"
+                        ],
+                        "object": [
+                          {
+                            "type": 2,
+                            "gp_name": "mac11",
+                            "gid": "MACGP23"
+                          }
+                        ]
+                      },
+                      "lssid": "10095g",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "vlanid": 11,
+                      "lmac": {
+                        "custom": [
+                          "08:9b:4b:00:10:6e",
+                          "08:9b:4b:00:10:0e"
+                        ],
+                        "object": [
+                          {
+                            "type": 2,
+                            "gp_name": "mac11",
+                            "gid": "MACGP23"
+                          }
+                        ]
+                      },
+                      "lssid": "10095g",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "wls_mvlan/edit",
+                  "value": {
+                    "func_name": "wls_mvlan",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "vlanid": 11,
+                      "lmac": {
+                        "custom": [
+                          "08:9b:4b:00:10:6e",
+                          "08:9b:4b:00:10:0e"
+                        ],
+                        "object": [
+                          {
+                            "type": 2,
+                            "gp_name": "mac11",
+                            "gid": "MACGP23"
+                          }
+                        ]
+                      },
+                      "lssid": "10095g",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "wls_mvlan",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "vlanid": 11,
+          "lmac": {
+            "custom": [
+              "08:9b:4b:00:10:6e",
+              "08:9b:4b:00:10:0e"
+            ],
+            "object": [
+              {
+                "type": 2,
+                "gp_name": "mac11",
+                "gid": "MACGP23"
+              }
+            ]
+          },
+          "lssid": "10095g",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "wireless/wireless-wls-mvlan.json",
+          "method": "put",
+          "path": "/api/v4.0/wireless/vlan/rules/{id}",
+          "operationId": "updateWirelessVlanRule",
+          "summary": "更新无线终端VLAN的配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "IkuaiSessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessid",
+        "description": "通过 `/Action/login` 建立的浏览器会话 Cookie。不同版本 Cookie 名称可能不同，客户端应复用登录会话。"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "passwd",
+          "pass"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "登录用户名"
+          },
+          "passwd": {
+            "type": "string",
+            "description": "密码 MD5 值"
+          },
+          "pass": {
+            "type": "string",
+            "description": "密码 MD5 值，前端登录同时发送该字段"
+          },
+          "remember_password": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallRequest": {
+        "type": "object",
+        "required": [
+          "func_name",
+          "action",
+          "param"
+        ],
+        "properties": {
+          "func_name": {
+            "type": "string",
+            "description": "爱快前端模块函数名"
+          },
+          "action": {
+            "type": "string",
+            "description": "爱快前端动作名"
+          },
+          "param": {
+            "type": "object",
+            "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallResponse": {
+        "type": "object",
+        "description": "爱快 `/Action/call` 返回结构。不同模块可能使用 `results` 或 `Data`，业务码可能在 `code` 或 `Result`。",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "新版业务码，0 通常表示成功"
+          },
+          "message": {
+            "type": "string",
+            "description": "新版业务消息"
+          },
+          "Result": {
+            "type": "integer",
+            "description": "旧版业务码，10000/30000 常见成功值"
+          },
+          "ErrMsg": {
+            "type": "string",
+            "description": "旧版业务消息"
+          },
+          "results": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "Data": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "Result": {
+            "type": "integer"
+          },
+          "ErrMsg": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "responses": {
+      "LoginResponse": {
+        "description": "登录响应。成功后客户端需要保留 Cookie。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "ActionCallResponse": {
+        "description": "Action/call 响应。HTTP 200 不代表业务成功，需要检查 `code`/`Result`。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未登录或会话失效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "访问被拒绝。设备管理访问配置未开放 HTTP 时可能返回 403；部分模块也可能业务返回 Access denied。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-ikuai-generated-at": "2026-06-07T16:52:23.965302+00:00",
+  "x-ikuai-source": {
+    "docs_dir": "ikuai-doc",
+    "coverage_report": "test-results/ikuai-browser-account-api-coverage.zh-CN.json",
+    "documented_operations": 460,
+    "generated_operation_paths": 460
+  },
+  "x-tagGroups": [
+    {
+      "name": "会话与通用调用",
+      "tags": [
+        "reverse_base_001",
+        "reverse_base_002"
+      ]
+    },
+    {
+      "name": "无线",
+      "tags": [
+        "reverse_wireless_004",
+        "reverse_wireless_071",
+        "reverse_wireless_073"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4992 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "爱快逆向 API - 监控",
+    "version": "1.0.0",
+    "license": {
+      "name": "内部测试文档",
+      "url": "http://192.168.9.1/"
+    },
+    "description": "浏览器账密模式 `/Action/call` 逆向 API，当前分组：监控。\n\n页面内真实调用仍然走 `/Action/call`；`/Action/call/_operations/*` 只是 OpenAPI 展示用路径。\n\n为避免 Redoc 单页一次性加载全部逆向接口导致浏览器 heap 过高，部署版按分类拆分。"
+  },
+  "servers": [
+    {
+      "url": "http://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTP 地址"
+    },
+    {
+      "url": "https://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTPS 地址"
+    },
+    {
+      "url": "http://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1"
+    },
+    {
+      "url": "http://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "reverse_base_001",
+      "x-displayName": "会话",
+      "description": "登录和会话建立"
+    },
+    {
+      "name": "reverse_base_002",
+      "x-displayName": "通用调用",
+      "description": "/Action/call 通用入口"
+    },
+    {
+      "name": "reverse_monitor_050",
+      "x-displayName": "云管交换机监控API",
+      "description": "来源分类: monitor"
+    },
+    {
+      "name": "reverse_monitor_052",
+      "x-displayName": "分流监控API",
+      "description": "来源分类: monitor"
+    },
+    {
+      "name": "reverse_monitor_057",
+      "x-displayName": "周边设备监控API",
+      "description": "来源分类: monitor"
+    },
+    {
+      "name": "reverse_monitor_066",
+      "x-displayName": "应用协议监控管理API",
+      "description": "来源分类: monitor"
+    },
+    {
+      "name": "reverse_monitor_067",
+      "x-displayName": "接口监控管理API",
+      "description": "来源分类: monitor"
+    },
+    {
+      "name": "reverse_monitor_069",
+      "x-displayName": "摄像头监控API",
+      "description": "来源分类: monitor"
+    },
+    {
+      "name": "reverse_monitor_070",
+      "x-displayName": "无线监控管理API",
+      "description": "来源分类: monitor"
+    },
+    {
+      "name": "reverse_monitor_075",
+      "x-displayName": "流量审计监控API",
+      "description": "来源分类: monitor"
+    },
+    {
+      "name": "reverse_monitor_090",
+      "x-displayName": "终端监控管理API",
+      "description": "来源分类: monitor"
+    },
+    {
+      "name": "reverse_monitor_096",
+      "x-displayName": "负载监控API",
+      "description": "来源分类: monitor"
+    }
+  ],
+  "paths": {
+    "/Action/login": {
+      "post": {
+        "tags": [
+          "reverse_base_001"
+        ],
+        "summary": "登录并建立浏览器 Cookie 会话",
+        "operationId": "login",
+        "description": "使用用户名和密码 MD5 登录。登录成功后，后续 `/Action/call` 依赖同一会话 Cookie。浏览器 API 可走 HTTP 或 HTTPS，实际是否允许 HTTP 取决于设备管理访问配置。",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "examples": {
+                "login": {
+                  "summary": "登录请求示例",
+                  "value": {
+                    "username": "admin",
+                    "passwd": "md5(password)",
+                    "pass": "md5(password)",
+                    "remember_password": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LoginResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call": {
+      "post": {
+        "tags": [
+          "reverse_base_002"
+        ],
+        "summary": "通用 /Action/call 调用入口",
+        "operationId": "actionCall",
+        "description": "所有页面内 API 调用都通过该路径提交 `{func_name, action, param}`。下方 `/Action/call/_operations/*` 路径是逐项文档展示路径，实际调用仍固定使用本路径。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionCallRequest"
+              },
+              "examples": {
+                "show": {
+                  "summary": "只读调用示例",
+                  "value": {
+                    "func_name": "wan",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call/_operations/getAppProtocolsHistoryLoad": {
+      "post": {
+        "tags": [
+          "reverse_monitor_066"
+        ],
+        "summary": "获取应用协议历史速率使用详情",
+        "operationId": "call_getAppProtocolsHistoryLoad",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/app-protocols/history-load`\n- 来源文件: `monitor/monitor-proto.json`\n- func_name: `monitor_app_flow`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_app_flow"
+                    ],
+                    "example": "monitor_app_flow"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "proto1_flow_history"
+                    },
+                    "default": {
+                      "TYPE": "proto1_flow_history"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_app_flow/show",
+                  "value": {
+                    "func_name": "monitor_app_flow",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "proto1_flow_history"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_app_flow",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "proto1_flow_history"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-proto.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/app-protocols/history-load",
+          "operationId": "getAppProtocolsHistoryLoad",
+          "summary": "获取应用协议历史速率使用详情"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/listAppProtocolsLoad": {
+      "post": {
+        "tags": [
+          "reverse_monitor_066"
+        ],
+        "summary": "获取当前应用协议速率使用详情",
+        "operationId": "call_listAppProtocolsLoad",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/app-protocols/load`\n- 来源文件: `monitor/monitor-proto.json`\n- func_name: `monitor_app_flow`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_app_flow"
+                    ],
+                    "example": "monitor_app_flow"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "proto3_list",
+                      "limit": ""
+                    },
+                    "default": {
+                      "TYPE": "proto3_list",
+                      "limit": ""
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_app_flow/show",
+                  "value": {
+                    "func_name": "monitor_app_flow",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "proto3_list",
+                      "limit": ""
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_app_flow",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "proto3_list",
+          "limit": ""
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-proto.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/app-protocols/load",
+          "operationId": "listAppProtocolsLoad",
+          "summary": "获取当前应用协议速率使用详情"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getAppProtocolTerminalLoad": {
+      "post": {
+        "tags": [
+          "reverse_monitor_066"
+        ],
+        "summary": "获取访问指定应用协议的终端列表",
+        "operationId": "call_getAppProtocolTerminalLoad",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/app-protocols/terminal-load`\n- 来源文件: `monitor/monitor-proto.json`\n- func_name: `monitor_app_flow`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_app_flow"
+                    ],
+                    "example": "monitor_app_flow"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "proto1_cur_flow"
+                    },
+                    "default": {
+                      "TYPE": "proto1_cur_flow"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_app_flow/show",
+                  "value": {
+                    "func_name": "monitor_app_flow",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "proto1_cur_flow"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_app_flow",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "proto1_cur_flow"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-proto.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/app-protocols/terminal-load",
+          "operationId": "getAppProtocolTerminalLoad",
+          "summary": "获取访问指定应用协议的终端列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getAppTrafficSummary": {
+      "post": {
+        "tags": [
+          "reverse_monitor_066"
+        ],
+        "summary": "获取最近24小时应用协议流量统计",
+        "operationId": "call_getAppTrafficSummary",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/app-traffic-summary`\n- 来源文件: `monitor/monitor-proto.json`\n- func_name: `monitor_app_flow`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_app_flow"
+                    ],
+                    "example": "monitor_app_flow"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "app_history_cleantime"
+                    },
+                    "default": {
+                      "TYPE": "app_history_cleantime"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_app_flow/show",
+                  "value": {
+                    "func_name": "monitor_app_flow",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "app_history_cleantime"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_app_flow",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "app_history_cleantime"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-proto.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/app-traffic-summary",
+          "operationId": "getAppTrafficSummary",
+          "summary": "获取最近24小时应用协议流量统计"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getCameras": {
+      "post": {
+        "tags": [
+          "reverse_monitor_069"
+        ],
+        "summary": "查询摄像头设备列表",
+        "operationId": "call_getCameras",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/cameras`\n- 来源文件: `monitor/monitor-cameras.json`\n- func_name: `camera`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "camera"
+                    ],
+                    "example": "camera"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "camera/show",
+                  "value": {
+                    "func_name": "camera",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "camera",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-cameras.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/cameras",
+          "operationId": "getCameras",
+          "summary": "查询摄像头设备列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getWirelessChannelClients": {
+      "post": {
+        "tags": [
+          "reverse_monitor_070"
+        ],
+        "summary": "获取信道终端统计",
+        "operationId": "call_getWirelessChannelClients",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/channel-clients`\n- 来源文件: `monitor/monitor-wireless.json`\n- func_name: `ac_status`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ac_status"
+                    ],
+                    "example": "ac_status"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    },
+                    "default": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ac_status/show",
+                  "value": {
+                    "func_name": "ac_status",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ac_status",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-wireless.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/channel-clients",
+          "operationId": "getWirelessChannelClients",
+          "summary": "获取信道终端统计"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getIp6OfflineClients": {
+      "post": {
+        "tags": [
+          "reverse_monitor_090"
+        ],
+        "summary": "获取IPv6终端离线统计",
+        "operationId": "call_getIp6OfflineClients",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/clients-ip6-offline`\n- 来源文件: `monitor/monitor-clients.json`\n- func_name: `monitor_lanip`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_lanip"
+                    ],
+                    "example": "monitor_lanip"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_lanip/show",
+                  "value": {
+                    "func_name": "monitor_lanip",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_lanip",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-clients.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/clients-ip6-offline",
+          "operationId": "getIp6OfflineClients",
+          "summary": "获取IPv6终端离线统计"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getIp6OnlineClients": {
+      "post": {
+        "tags": [
+          "reverse_monitor_090"
+        ],
+        "summary": "获取IPv6终端在线统计",
+        "operationId": "call_getIp6OnlineClients",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/clients-ip6-online`\n- 来源文件: `monitor/monitor-clients.json`\n- func_name: `monitor_lanip`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_lanip"
+                    ],
+                    "example": "monitor_lanip"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_lanip/show",
+                  "value": {
+                    "func_name": "monitor_lanip",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_lanip",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-clients.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/clients-ip6-online",
+          "operationId": "getIp6OnlineClients",
+          "summary": "获取IPv6终端在线统计"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getOfflineClients": {
+      "post": {
+        "tags": [
+          "reverse_monitor_090"
+        ],
+        "summary": "获取IPv4终端离线统计",
+        "operationId": "call_getOfflineClients",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/clients-offline`\n- 来源文件: `monitor/monitor-clients.json`\n- func_name: `monitor_lanip`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_lanip"
+                    ],
+                    "example": "monitor_lanip"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_lanip/show",
+                  "value": {
+                    "func_name": "monitor_lanip",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_lanip",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-clients.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/clients-offline",
+          "operationId": "getOfflineClients",
+          "summary": "获取IPv4终端离线统计"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getOnlineClients": {
+      "post": {
+        "tags": [
+          "reverse_monitor_090"
+        ],
+        "summary": "获取IPv4终端在线统计",
+        "operationId": "call_getOnlineClients",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/clients-online`\n- 来源文件: `monitor/monitor-clients.json`\n- func_name: `monitor_lanip`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_lanip"
+                    ],
+                    "example": "monitor_lanip"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_lanip/show",
+                  "value": {
+                    "func_name": "monitor_lanip",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_lanip",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-clients.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/clients-online",
+          "operationId": "getOnlineClients",
+          "summary": "获取IPv4终端在线统计"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getClientTrafficLoad": {
+      "post": {
+        "tags": [
+          "reverse_monitor_090"
+        ],
+        "summary": "获取指定终端的5分钟流量负载",
+        "operationId": "call_getClientTrafficLoad",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/clients-traffic-load`\n- 来源文件: `monitor/monitor-clients.json`\n- func_name: `monitor_lanip`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_lanip"
+                    ],
+                    "example": "monitor_lanip"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_lanip/show",
+                  "value": {
+                    "func_name": "monitor_lanip",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_lanip",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-clients.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/clients-traffic-load",
+          "operationId": "getClientTrafficLoad",
+          "summary": "获取指定终端的5分钟流量负载"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getClientTrafficSummary": {
+      "post": {
+        "tags": [
+          "reverse_monitor_090"
+        ],
+        "summary": "获取终端当日流量统计",
+        "operationId": "call_getClientTrafficSummary",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/clients-traffic-summary`\n- 来源文件: `monitor/monitor-clients.json`\n- func_name: `monitor_lanip`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_lanip"
+                    ],
+                    "example": "monitor_lanip"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_lanip/show",
+                  "value": {
+                    "func_name": "monitor_lanip",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_lanip",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-clients.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/clients-traffic-summary",
+          "operationId": "getClientTrafficSummary",
+          "summary": "获取终端当日流量统计"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getClientAppProtocolsLoad": {
+      "post": {
+        "tags": [
+          "reverse_monitor_090"
+        ],
+        "summary": "获取指定终端当前应用协议速率统计",
+        "operationId": "call_getClientAppProtocolsLoad",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/clients/app-protocols/load`\n- 来源文件: `monitor/monitor-clients.json`\n- func_name: `monitor_lanip`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_lanip"
+                    ],
+                    "example": "monitor_lanip"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_lanip/show",
+                  "value": {
+                    "func_name": "monitor_lanip",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_lanip",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-clients.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/clients/app-protocols/load",
+          "operationId": "getClientAppProtocolsLoad",
+          "summary": "获取指定终端当前应用协议速率统计"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getClientProtocols": {
+      "post": {
+        "tags": [
+          "reverse_monitor_090"
+        ],
+        "summary": "获取指定终端的协议分类流量统计",
+        "operationId": "call_getClientProtocols",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/clients/protocols`\n- 来源文件: `monitor/monitor-clients.json`\n- func_name: `monitor_lanip`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_lanip"
+                    ],
+                    "example": "monitor_lanip"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_lanip/show",
+                  "value": {
+                    "func_name": "monitor_lanip",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_lanip",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-clients.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/clients/protocols",
+          "operationId": "getClientProtocols",
+          "summary": "获取指定终端的协议分类流量统计"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getClientProtocolsHistoryLoad": {
+      "post": {
+        "tags": [
+          "reverse_monitor_090"
+        ],
+        "summary": "获取指定终端的协议分类历史速率",
+        "operationId": "call_getClientProtocolsHistoryLoad",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/clients/protocols/history-load`\n- 来源文件: `monitor/monitor-clients.json`\n- func_name: `monitor_lanip`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_lanip"
+                    ],
+                    "example": "monitor_lanip"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_lanip/show",
+                  "value": {
+                    "func_name": "monitor_lanip",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_lanip",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-clients.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/clients/protocols/history-load",
+          "operationId": "getClientProtocolsHistoryLoad",
+          "summary": "获取指定终端的协议分类历史速率"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getConnNumLoad": {
+      "post": {
+        "tags": [
+          "reverse_monitor_096"
+        ],
+        "summary": "获取连接数监控数据",
+        "operationId": "call_getConnNumLoad",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/connections`\n- 来源文件: `monitor/monitor-load.json`\n- func_name: `monitor_system`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_system"
+                    ],
+                    "example": "monitor_system"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    },
+                    "default": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_system/show",
+                  "value": {
+                    "func_name": "monitor_system",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_system",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+          "datetype": "hour",
+          "start_time": "",
+          "end_time": "",
+          "time_range": "",
+          "math": "avg"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-load.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/connections",
+          "operationId": "getConnNumLoad",
+          "summary": "获取连接数监控数据"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getCpuLoad": {
+      "post": {
+        "tags": [
+          "reverse_monitor_096"
+        ],
+        "summary": "获取CPU负载监控数据",
+        "operationId": "call_getCpuLoad",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/cpu`\n- 来源文件: `monitor/monitor-load.json`\n- func_name: `monitor_system`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_system"
+                    ],
+                    "example": "monitor_system"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    },
+                    "default": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_system/show",
+                  "value": {
+                    "func_name": "monitor_system",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_system",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+          "datetype": "hour",
+          "start_time": "",
+          "end_time": "",
+          "time_range": "",
+          "math": "avg"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-load.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/cpu",
+          "operationId": "getCpuLoad",
+          "summary": "获取CPU负载监控数据"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getCpuTempLoad": {
+      "post": {
+        "tags": [
+          "reverse_monitor_096"
+        ],
+        "summary": "获取系统温度监控数据",
+        "operationId": "call_getCpuTempLoad",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/cputemp`\n- 来源文件: `monitor/monitor-load.json`\n- func_name: `monitor_system`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_system"
+                    ],
+                    "example": "monitor_system"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "cputemp_support"
+                    },
+                    "default": {
+                      "TYPE": "cputemp_support"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_system/show",
+                  "value": {
+                    "func_name": "monitor_system",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "cputemp_support"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_system",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "cputemp_support"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-load.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/cputemp",
+          "operationId": "getCpuTempLoad",
+          "summary": "获取系统温度监控数据"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getDiskSpaceLoad": {
+      "post": {
+        "tags": [
+          "reverse_monitor_096"
+        ],
+        "summary": "获取磁盘空间使用监控数据",
+        "operationId": "call_getDiskSpaceLoad",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/disk`\n- 来源文件: `monitor/monitor-load.json`\n- func_name: `monitor_system`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_system"
+                    ],
+                    "example": "monitor_system"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    },
+                    "default": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_system/show",
+                  "value": {
+                    "func_name": "monitor_system",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_system",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+          "datetype": "hour",
+          "start_time": "",
+          "end_time": "",
+          "time_range": "",
+          "math": "avg"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-load.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/disk",
+          "operationId": "getDiskSpaceLoad",
+          "summary": "获取磁盘空间使用监控数据"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getPeripheralDevices": {
+      "post": {
+        "tags": [
+          "reverse_monitor_057"
+        ],
+        "summary": "查询周边设备列表",
+        "operationId": "call_getPeripheralDevices",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/downstream`\n- 来源文件: `monitor/monitor-peripheral-devices.json`\n- func_name: `netmap`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "netmap"
+                    ],
+                    "example": "netmap"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total,enabled_total,disabled_total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total,enabled_total,disabled_total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "netmap/show",
+                  "value": {
+                    "func_name": "netmap",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total,enabled_total,disabled_total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "netmap",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total,enabled_total,disabled_total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-peripheral-devices.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/downstream",
+          "operationId": "getPeripheralDevices",
+          "summary": "查询周边设备列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getFlowShuntingStats": {
+      "post": {
+        "tags": [
+          "reverse_monitor_052"
+        ],
+        "summary": "查询分流统计数据",
+        "operationId": "call_getFlowShuntingStats",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/flow-shunting`\n- 来源文件: `monitor/monitor-flow-shunting.json`\n- func_name: `cflow`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "cflow"
+                    ],
+                    "example": "cflow"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data"
+                    },
+                    "default": {
+                      "TYPE": "data"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "cflow/show",
+                  "value": {
+                    "func_name": "cflow",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "cflow",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-flow-shunting.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/flow-shunting",
+          "operationId": "getFlowShuntingStats",
+          "summary": "查询分流统计数据"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getInterfacesConfig": {
+      "post": {
+        "tags": [
+          "reverse_monitor_067"
+        ],
+        "summary": "获取内外网接口配置监控",
+        "operationId": "call_getInterfacesConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/interfaces-config`\n- 来源文件: `monitor/monitor-interfaces.json`\n- func_name: `monitor_iface`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_iface"
+                    ],
+                    "example": "monitor_iface"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "ether_info,snapshoot"
+                    },
+                    "default": {
+                      "TYPE": "ether_info,snapshoot"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_iface/show",
+                  "value": {
+                    "func_name": "monitor_iface",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "ether_info,snapshoot"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_iface",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "ether_info,snapshoot"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-interfaces.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/interfaces-config",
+          "operationId": "getInterfacesConfig",
+          "summary": "获取内外网接口配置监控"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/listPhysicalInterfaces": {
+      "post": {
+        "tags": [
+          "reverse_monitor_067"
+        ],
+        "summary": "获取物理网卡列表",
+        "operationId": "call_listPhysicalInterfaces",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/interfaces-physical`\n- 来源文件: `monitor/monitor-interfaces.json`\n- func_name: `monitor_iface`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_iface"
+                    ],
+                    "example": "monitor_iface"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "ether_info,snapshoot"
+                    },
+                    "default": {
+                      "TYPE": "ether_info,snapshoot"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_iface/show",
+                  "value": {
+                    "func_name": "monitor_iface",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "ether_info,snapshoot"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_iface",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "ether_info,snapshoot"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-interfaces.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/interfaces-physical",
+          "operationId": "listPhysicalInterfaces",
+          "summary": "获取物理网卡列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getInterfaceStatus": {
+      "post": {
+        "tags": [
+          "reverse_monitor_067"
+        ],
+        "summary": "获取线路状态监控",
+        "operationId": "call_getInterfaceStatus",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/interfaces-status`\n- 来源文件: `monitor/monitor-interfaces.json`\n- func_name: `monitor_iface`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_iface"
+                    ],
+                    "example": "monitor_iface"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "ether_info,snapshoot"
+                    },
+                    "default": {
+                      "TYPE": "ether_info,snapshoot"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_iface/show",
+                  "value": {
+                    "func_name": "monitor_iface",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "ether_info,snapshoot"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_iface",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "ether_info,snapshoot"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-interfaces.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/interfaces-status",
+          "operationId": "getInterfaceStatus",
+          "summary": "获取线路状态监控"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getInterfacesTraffic": {
+      "post": {
+        "tags": [
+          "reverse_monitor_067"
+        ],
+        "summary": "获取线路最近24小时流量负载监控",
+        "operationId": "call_getInterfacesTraffic",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/interfaces-traffic`\n- 来源文件: `monitor/monitor-interfaces.json`\n- func_name: `monitor_iface`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_iface"
+                    ],
+                    "example": "monitor_iface"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "iface_stream"
+                    },
+                    "default": {
+                      "TYPE": "iface_stream"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_iface/show",
+                  "value": {
+                    "func_name": "monitor_iface",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "iface_stream"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_iface",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "iface_stream"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-interfaces.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/interfaces-traffic",
+          "operationId": "getInterfacesTraffic",
+          "summary": "获取线路最近24小时流量负载监控"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getInterfacesTrafficV6": {
+      "post": {
+        "tags": [
+          "reverse_monitor_067"
+        ],
+        "summary": "获取IPv6线路详情",
+        "operationId": "call_getInterfacesTrafficV6",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/interfaces-traffic-v6`\n- 来源文件: `monitor/monitor-interfaces.json`\n- func_name: `monitor_iface`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_iface"
+                    ],
+                    "example": "monitor_iface"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "iface_stream"
+                    },
+                    "default": {
+                      "TYPE": "iface_stream"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_iface/show",
+                  "value": {
+                    "func_name": "monitor_iface",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "iface_stream"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_iface",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "iface_stream"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-interfaces.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/interfaces-traffic-v6",
+          "operationId": "getInterfacesTrafficV6",
+          "summary": "获取IPv6线路详情"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getMemoryLoad": {
+      "post": {
+        "tags": [
+          "reverse_monitor_096"
+        ],
+        "summary": "获取内存使用监控数据",
+        "operationId": "call_getMemoryLoad",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/memory`\n- 来源文件: `monitor/monitor-load.json`\n- func_name: `monitor_system`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_system"
+                    ],
+                    "example": "monitor_system"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    },
+                    "default": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_system/show",
+                  "value": {
+                    "func_name": "monitor_system",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_system",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+          "datetype": "hour",
+          "start_time": "",
+          "end_time": "",
+          "time_range": "",
+          "math": "avg"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-load.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/memory",
+          "operationId": "getMemoryLoad",
+          "summary": "获取内存使用监控数据"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getNetworkLoad": {
+      "post": {
+        "tags": [
+          "reverse_monitor_096"
+        ],
+        "summary": "获取网络负载监控数据",
+        "operationId": "call_getNetworkLoad",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/network`\n- 来源文件: `monitor/monitor-load.json`\n- func_name: `monitor_system`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_system"
+                    ],
+                    "example": "monitor_system"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "rate_stat",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    },
+                    "default": {
+                      "TYPE": "rate_stat",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_system/show",
+                  "value": {
+                    "func_name": "monitor_system",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "rate_stat",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_system",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "rate_stat",
+          "datetype": "hour",
+          "start_time": "",
+          "end_time": "",
+          "time_range": "",
+          "math": "avg"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-load.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/network",
+          "operationId": "getNetworkLoad",
+          "summary": "获取网络负载监控数据"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/listProtocolsTraffic": {
+      "post": {
+        "tags": [
+          "reverse_monitor_066"
+        ],
+        "summary": "获取最近24小时协议分类流量汇总",
+        "operationId": "call_listProtocolsTraffic",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/protocols`\n- 来源文件: `monitor/monitor-proto.json`\n- func_name: `monitor_app_flow`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_app_flow"
+                    ],
+                    "example": "monitor_app_flow"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "proto1_flow"
+                    },
+                    "default": {
+                      "TYPE": "proto1_flow"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_app_flow/show",
+                  "value": {
+                    "func_name": "monitor_app_flow",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "proto1_flow"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_app_flow",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "proto1_flow"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-proto.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/protocols",
+          "operationId": "listProtocolsTraffic",
+          "summary": "获取最近24小时协议分类流量汇总"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getProtocolsHistoryLoad": {
+      "post": {
+        "tags": [
+          "reverse_monitor_066"
+        ],
+        "summary": "获取协议分类历史速率",
+        "operationId": "call_getProtocolsHistoryLoad",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/protocols/history-load`\n- 来源文件: `monitor/monitor-proto.json`\n- func_name: `monitor_app_flow`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_app_flow"
+                    ],
+                    "example": "monitor_app_flow"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "proto1_flow_history"
+                    },
+                    "default": {
+                      "TYPE": "proto1_flow_history"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_app_flow/show",
+                  "value": {
+                    "func_name": "monitor_app_flow",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "proto1_flow_history"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_app_flow",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "proto1_flow_history"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-proto.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/protocols/history-load",
+          "operationId": "getProtocolsHistoryLoad",
+          "summary": "获取协议分类历史速率"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getWirelessSsidClients": {
+      "post": {
+        "tags": [
+          "reverse_monitor_070"
+        ],
+        "summary": "获取SSID终端统计",
+        "operationId": "call_getWirelessSsidClients",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/ssid-clients`\n- 来源文件: `monitor/monitor-wireless.json`\n- func_name: `ac_status`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ac_status"
+                    ],
+                    "example": "ac_status"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    },
+                    "default": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ac_status/show",
+                  "value": {
+                    "func_name": "ac_status",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ac_status",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-wireless.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/ssid-clients",
+          "operationId": "getWirelessSsidClients",
+          "summary": "获取SSID终端统计"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getSwitchDevices": {
+      "post": {
+        "tags": [
+          "reverse_monitor_050"
+        ],
+        "summary": "查询云管交换机设备列表",
+        "operationId": "call_getSwitchDevices",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/switch`\n- 来源文件: `monitor/monitor-switch.json`\n- func_name: `cloud_switch`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "cloud_switch"
+                    ],
+                    "example": "cloud_switch"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "cloud_switch/show",
+                  "value": {
+                    "func_name": "cloud_switch",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "cloud_switch",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-switch.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/switch",
+          "operationId": "getSwitchDevices",
+          "summary": "查询云管交换机设备列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getSystemInfo": {
+      "post": {
+        "tags": [
+          "reverse_monitor_096"
+        ],
+        "summary": "获取系统实时状态信息",
+        "operationId": "call_getSystemInfo",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/system`\n- 来源文件: `monitor/monitor-load.json`\n- func_name: `monitor_system`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_system"
+                    ],
+                    "example": "monitor_system"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    },
+                    "default": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_system/show",
+                  "value": {
+                    "func_name": "monitor_system",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_system",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+          "datetype": "hour",
+          "start_time": "",
+          "end_time": "",
+          "time_range": "",
+          "math": "avg"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-load.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/system",
+          "operationId": "getSystemInfo",
+          "summary": "获取系统实时状态信息"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getOnTerminalLoad": {
+      "post": {
+        "tags": [
+          "reverse_monitor_096"
+        ],
+        "summary": "获取在线终端数监控数据",
+        "operationId": "call_getOnTerminalLoad",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/terminals`\n- 来源文件: `monitor/monitor-load.json`\n- func_name: `monitor_system`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "monitor_system"
+                    ],
+                    "example": "monitor_system"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    },
+                    "default": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "monitor_system/show",
+                  "value": {
+                    "func_name": "monitor_system",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+                      "datetype": "hour",
+                      "start_time": "",
+                      "end_time": "",
+                      "time_range": "",
+                      "math": "avg"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "monitor_system",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "cpu,memory,disk_space_used,on_terminal,conn_num",
+          "datetype": "hour",
+          "start_time": "",
+          "end_time": "",
+          "time_range": "",
+          "math": "avg"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-load.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/terminals",
+          "operationId": "getOnTerminalLoad",
+          "summary": "获取在线终端数监控数据"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/listAccountTrafficAudit": {
+      "post": {
+        "tags": [
+          "reverse_monitor_075"
+        ],
+        "summary": "查询账号流量审计列表",
+        "operationId": "call_listAccountTrafficAudit",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/traffic-audit/accounts`\n- 来源文件: `monitor/monitor-traffic-audit.json`\n- func_name: `audit`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "audit"
+                    ],
+                    "example": "audit"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "audit/show",
+                  "value": {
+                    "func_name": "audit",
+                    "action": "show",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "audit",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-traffic-audit.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/traffic-audit/accounts",
+          "operationId": "listAccountTrafficAudit",
+          "summary": "查询账号流量审计列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getAccountTrafficAuditApplications": {
+      "post": {
+        "tags": [
+          "reverse_monitor_075"
+        ],
+        "summary": "查询指定账号应用流量详情",
+        "operationId": "call_getAccountTrafficAuditApplications",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/traffic-audit/accounts/applications`\n- 来源文件: `monitor/monitor-traffic-audit.json`\n- func_name: `audit`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "audit"
+                    ],
+                    "example": "audit"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "audit/show",
+                  "value": {
+                    "func_name": "audit",
+                    "action": "show",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "audit",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-traffic-audit.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/traffic-audit/accounts/applications",
+          "operationId": "getAccountTrafficAuditApplications",
+          "summary": "查询指定账号应用流量详情"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getAccountTrafficAuditTrend": {
+      "post": {
+        "tags": [
+          "reverse_monitor_075"
+        ],
+        "summary": "查询指定账号流量趋势详情",
+        "operationId": "call_getAccountTrafficAuditTrend",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/traffic-audit/accounts/trend`\n- 来源文件: `monitor/monitor-traffic-audit.json`\n- func_name: `audit`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "audit"
+                    ],
+                    "example": "audit"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "audit/show",
+                  "value": {
+                    "func_name": "audit",
+                    "action": "show",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "audit",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-traffic-audit.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/traffic-audit/accounts/trend",
+          "operationId": "getAccountTrafficAuditTrend",
+          "summary": "查询指定账号流量趋势详情"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/listMacTrafficAudit": {
+      "post": {
+        "tags": [
+          "reverse_monitor_075"
+        ],
+        "summary": "查询 MAC 流量审计列表",
+        "operationId": "call_listMacTrafficAudit",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/traffic-audit/terminals`\n- 来源文件: `monitor/monitor-traffic-audit.json`\n- func_name: `audit`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "audit"
+                    ],
+                    "example": "audit"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "audit/show",
+                  "value": {
+                    "func_name": "audit",
+                    "action": "show",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "audit",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-traffic-audit.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/traffic-audit/terminals",
+          "operationId": "listMacTrafficAudit",
+          "summary": "查询 MAC 流量审计列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getMacTrafficAuditApplications": {
+      "post": {
+        "tags": [
+          "reverse_monitor_075"
+        ],
+        "summary": "查询指定 MAC 应用流量详情",
+        "operationId": "call_getMacTrafficAuditApplications",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/traffic-audit/terminals/applications`\n- 来源文件: `monitor/monitor-traffic-audit.json`\n- func_name: `audit`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "audit"
+                    ],
+                    "example": "audit"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "audit/show",
+                  "value": {
+                    "func_name": "audit",
+                    "action": "show",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "audit",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-traffic-audit.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/traffic-audit/terminals/applications",
+          "operationId": "getMacTrafficAuditApplications",
+          "summary": "查询指定 MAC 应用流量详情"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getMacTrafficAuditTrend": {
+      "post": {
+        "tags": [
+          "reverse_monitor_075"
+        ],
+        "summary": "查询指定 MAC 流量趋势详情",
+        "operationId": "call_getMacTrafficAuditTrend",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/traffic-audit/terminals/trend`\n- 来源文件: `monitor/monitor-traffic-audit.json`\n- func_name: `audit`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "audit"
+                    ],
+                    "example": "audit"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "audit/show",
+                  "value": {
+                    "func_name": "audit",
+                    "action": "show",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "audit",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-traffic-audit.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/traffic-audit/terminals/trend",
+          "operationId": "getMacTrafficAuditTrend",
+          "summary": "查询指定 MAC 流量趋势详情"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getWirelessScore": {
+      "post": {
+        "tags": [
+          "reverse_monitor_070"
+        ],
+        "summary": "获取无线网络评分",
+        "operationId": "call_getWirelessScore",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/wireless-score`\n- 来源文件: `monitor/monitor-wireless.json`\n- func_name: `ac_status`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ac_status"
+                    ],
+                    "example": "ac_status"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    },
+                    "default": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ac_status/show",
+                  "value": {
+                    "func_name": "ac_status",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ac_status",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-wireless.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/wireless-score",
+          "operationId": "getWirelessScore",
+          "summary": "获取无线网络评分"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getWirelessStatistics": {
+      "post": {
+        "tags": [
+          "reverse_monitor_070"
+        ],
+        "summary": "获取无线监控统计信息",
+        "operationId": "call_getWirelessStatistics",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/wireless-statistics`\n- 来源文件: `monitor/monitor-wireless.json`\n- func_name: `ac_status`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ac_status"
+                    ],
+                    "example": "ac_status"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    },
+                    "default": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ac_status/show",
+                  "value": {
+                    "func_name": "ac_status",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ac_status",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-wireless.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/wireless-statistics",
+          "operationId": "getWirelessStatistics",
+          "summary": "获取无线监控统计信息"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getWirelessTraffic": {
+      "post": {
+        "tags": [
+          "reverse_monitor_070"
+        ],
+        "summary": "获取无线流量统计",
+        "operationId": "call_getWirelessTraffic",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/monitoring/wireless-traffic`\n- 来源文件: `monitor/monitor-wireless.json`\n- func_name: `ac_status`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ac_status"
+                    ],
+                    "example": "ac_status"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    },
+                    "default": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ac_status/show",
+                  "value": {
+                    "func_name": "ac_status",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ac_status",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "ap_status,clt_status,total_count_net_status,total_count_flow,ssid_sta_last,channel_sta_last"
+        },
+        "x-ikuai-source": {
+          "spec_file": "monitor/monitor-wireless.json",
+          "method": "get",
+          "path": "/api/v4.0/monitoring/wireless-traffic",
+          "operationId": "getWirelessTraffic",
+          "summary": "获取无线流量统计"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "IkuaiSessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessid",
+        "description": "通过 `/Action/login` 建立的浏览器会话 Cookie。不同版本 Cookie 名称可能不同，客户端应复用登录会话。"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "passwd",
+          "pass"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "登录用户名"
+          },
+          "passwd": {
+            "type": "string",
+            "description": "密码 MD5 值"
+          },
+          "pass": {
+            "type": "string",
+            "description": "密码 MD5 值，前端登录同时发送该字段"
+          },
+          "remember_password": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallRequest": {
+        "type": "object",
+        "required": [
+          "func_name",
+          "action",
+          "param"
+        ],
+        "properties": {
+          "func_name": {
+            "type": "string",
+            "description": "爱快前端模块函数名"
+          },
+          "action": {
+            "type": "string",
+            "description": "爱快前端动作名"
+          },
+          "param": {
+            "type": "object",
+            "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallResponse": {
+        "type": "object",
+        "description": "爱快 `/Action/call` 返回结构。不同模块可能使用 `results` 或 `Data`，业务码可能在 `code` 或 `Result`。",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "新版业务码，0 通常表示成功"
+          },
+          "message": {
+            "type": "string",
+            "description": "新版业务消息"
+          },
+          "Result": {
+            "type": "integer",
+            "description": "旧版业务码，10000/30000 常见成功值"
+          },
+          "ErrMsg": {
+            "type": "string",
+            "description": "旧版业务消息"
+          },
+          "results": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "Data": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "Result": {
+            "type": "integer"
+          },
+          "ErrMsg": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "responses": {
+      "LoginResponse": {
+        "description": "登录响应。成功后客户端需要保留 Cookie。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "ActionCallResponse": {
+        "description": "Action/call 响应。HTTP 200 不代表业务成功，需要检查 `code`/`Result`。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未登录或会话失效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "访问被拒绝。设备管理访问配置未开放 HTTP 时可能返回 403；部分模块也可能业务返回 Access denied。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-ikuai-generated-at": "2026-06-07T16:52:23.965302+00:00",
+  "x-ikuai-source": {
+    "docs_dir": "ikuai-doc",
+    "coverage_report": "test-results/ikuai-browser-account-api-coverage.zh-CN.json",
+    "documented_operations": 460,
+    "generated_operation_paths": 460
+  },
+  "x-tagGroups": [
+    {
+      "name": "会话与通用调用",
+      "tags": [
+        "reverse_base_001",
+        "reverse_base_002"
+      ]
+    },
+    {
+      "name": "监控",
+      "tags": [
+        "reverse_monitor_050",
+        "reverse_monitor_052",
+        "reverse_monitor_057",
+        "reverse_monitor_066",
+        "reverse_monitor_067",
+        "reverse_monitor_069",
+        "reverse_monitor_070",
+        "reverse_monitor_075",
+        "reverse_monitor_090",
+        "reverse_monitor_096"
+      ]
+    }
+  ]
+}

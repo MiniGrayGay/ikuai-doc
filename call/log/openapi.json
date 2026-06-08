@@ -1,0 +1,2774 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "爱快逆向 API - 日志",
+    "version": "1.0.0",
+    "license": {
+      "name": "内部测试文档",
+      "url": "http://192.168.9.1/"
+    },
+    "description": "浏览器账密模式 `/Action/call` 逆向 API，当前分组：日志。\n\n页面内真实调用仍然走 `/Action/call`；`/Action/call/_operations/*` 只是 OpenAPI 展示用路径。\n\n为避免 Redoc 单页一次性加载全部逆向接口导致浏览器 heap 过高，部署版按分类拆分。"
+  },
+  "servers": [
+    {
+      "url": "http://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTP 地址"
+    },
+    {
+      "url": "https://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTPS 地址"
+    },
+    {
+      "url": "http://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1"
+    },
+    {
+      "url": "http://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "reverse_base_001",
+      "x-displayName": "会话",
+      "description": "登录和会话建立"
+    },
+    {
+      "name": "reverse_base_002",
+      "x-displayName": "通用调用",
+      "description": "/Action/call 通用入口"
+    },
+    {
+      "name": "reverse_log_006",
+      "x-displayName": "ARP日志管理API",
+      "description": "来源分类: log"
+    },
+    {
+      "name": "reverse_log_010",
+      "x-displayName": "DHCP日志管理API",
+      "description": "来源分类: log"
+    },
+    {
+      "name": "reverse_log_045",
+      "x-displayName": "WEB操作日志管理API",
+      "description": "来源分类: log"
+    },
+    {
+      "name": "reverse_log_053",
+      "x-displayName": "动态域名日志管理API",
+      "description": "来源分类: log"
+    },
+    {
+      "name": "reverse_log_056",
+      "x-displayName": "告警信息API",
+      "description": "来源分类: log"
+    },
+    {
+      "name": "reverse_log_061",
+      "x-displayName": "外网拨号日志管理API",
+      "description": "来源分类: log"
+    },
+    {
+      "name": "reverse_log_068",
+      "x-displayName": "推送通知日志管理API",
+      "description": "来源分类: log"
+    },
+    {
+      "name": "reverse_log_072",
+      "x-displayName": "无线终端日志管理API",
+      "description": "来源分类: log"
+    },
+    {
+      "name": "reverse_log_076",
+      "x-displayName": "消息中心API",
+      "description": "来源分类: log"
+    },
+    {
+      "name": "reverse_log_085",
+      "x-displayName": "系统日志管理API",
+      "description": "来源分类: log"
+    },
+    {
+      "name": "reverse_log_088",
+      "x-displayName": "终端上下线日志API",
+      "description": "来源分类: log"
+    },
+    {
+      "name": "reverse_log_091",
+      "x-displayName": "网址浏览记录API",
+      "description": "来源分类: log"
+    },
+    {
+      "name": "reverse_log_094",
+      "x-displayName": "认证日志管理API",
+      "description": "来源分类: log"
+    }
+  ],
+  "paths": {
+    "/Action/login": {
+      "post": {
+        "tags": [
+          "reverse_base_001"
+        ],
+        "summary": "登录并建立浏览器 Cookie 会话",
+        "operationId": "login",
+        "description": "使用用户名和密码 MD5 登录。登录成功后，后续 `/Action/call` 依赖同一会话 Cookie。浏览器 API 可走 HTTP 或 HTTPS，实际是否允许 HTTP 取决于设备管理访问配置。",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "examples": {
+                "login": {
+                  "summary": "登录请求示例",
+                  "value": {
+                    "username": "admin",
+                    "passwd": "md5(password)",
+                    "pass": "md5(password)",
+                    "remember_password": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LoginResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call": {
+      "post": {
+        "tags": [
+          "reverse_base_002"
+        ],
+        "summary": "通用 /Action/call 调用入口",
+        "operationId": "actionCall",
+        "description": "所有页面内 API 调用都通过该路径提交 `{func_name, action, param}`。下方 `/Action/call/_operations/*` 路径是逐项文档展示路径，实际调用仍固定使用本路径。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionCallRequest"
+              },
+              "examples": {
+                "show": {
+                  "summary": "只读调用示例",
+                  "value": {
+                    "func_name": "wan",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call/_operations/clearArpLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_006"
+        ],
+        "summary": "删除ARP日志",
+        "operationId": "call_clearArpLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/log/arp`\n- 来源文件: `log/log-arp.json`\n- func_name: `syslog-arp`\n- action: `clean`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-arp"
+                    ],
+                    "example": "syslog-arp"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "clean"
+                    ],
+                    "example": "clean"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-arp/clean",
+                  "value": {
+                    "func_name": "syslog-arp",
+                    "action": "clean",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-arp",
+        "x-ikuai-action": "clean",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "log/log-arp.json",
+          "method": "delete",
+          "path": "/api/v4.0/log/arp",
+          "operationId": "clearArpLogs",
+          "summary": "删除ARP日志"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listArpLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_006"
+        ],
+        "summary": "获取ARP日志列表",
+        "operationId": "call_listArpLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/log/arp`\n- 来源文件: `log/log-arp.json`\n- func_name: `syslog-arp`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-arp"
+                    ],
+                    "example": "syslog-arp"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-arp/show",
+                  "value": {
+                    "func_name": "syslog-arp",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-arp",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "log/log-arp.json",
+          "method": "get",
+          "path": "/api/v4.0/log/arp",
+          "operationId": "listArpLogs",
+          "summary": "获取ARP日志列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/clearAuthLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_094"
+        ],
+        "summary": "清空认证日志",
+        "operationId": "call_clearAuthLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/log/auth`\n- 来源文件: `log/log-auth.json`\n- func_name: `syslog-pppauth`\n- action: `clean`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-pppauth"
+                    ],
+                    "example": "syslog-pppauth"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "clean"
+                    ],
+                    "example": "clean"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-pppauth/clean",
+                  "value": {
+                    "func_name": "syslog-pppauth",
+                    "action": "clean",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-pppauth",
+        "x-ikuai-action": "clean",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "log/log-auth.json",
+          "method": "delete",
+          "path": "/api/v4.0/log/auth",
+          "operationId": "clearAuthLogs",
+          "summary": "清空认证日志"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listAuthLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_094"
+        ],
+        "summary": "获取认证日志列表",
+        "operationId": "call_listAuthLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/log/auth`\n- 来源文件: `log/log-auth.json`\n- func_name: `syslog-pppauth`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-pppauth"
+                    ],
+                    "example": "syslog-pppauth"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-pppauth/show",
+                  "value": {
+                    "func_name": "syslog-pppauth",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-pppauth",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "log/log-auth.json",
+          "method": "get",
+          "path": "/api/v4.0/log/auth",
+          "operationId": "listAuthLogs",
+          "summary": "获取认证日志列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/clearDdnsLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_053"
+        ],
+        "summary": "清空动态域名日志",
+        "operationId": "call_clearDdnsLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/log/ddns`\n- 来源文件: `log/log-ddns.json`\n- func_name: `syslog-ddns`\n- action: `clean`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-ddns"
+                    ],
+                    "example": "syslog-ddns"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "clean"
+                    ],
+                    "example": "clean"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-ddns/clean",
+                  "value": {
+                    "func_name": "syslog-ddns",
+                    "action": "clean",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-ddns",
+        "x-ikuai-action": "clean",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "log/log-ddns.json",
+          "method": "delete",
+          "path": "/api/v4.0/log/ddns",
+          "operationId": "clearDdnsLogs",
+          "summary": "清空动态域名日志"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listDdnsLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_053"
+        ],
+        "summary": "获取动态域名日志列表",
+        "operationId": "call_listDdnsLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/log/ddns`\n- 来源文件: `log/log-ddns.json`\n- func_name: `syslog-ddns`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-ddns"
+                    ],
+                    "example": "syslog-ddns"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-ddns/show",
+                  "value": {
+                    "func_name": "syslog-ddns",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-ddns",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "log/log-ddns.json",
+          "method": "get",
+          "path": "/api/v4.0/log/ddns",
+          "operationId": "listDdnsLogs",
+          "summary": "获取动态域名日志列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/clearDhcpLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_010"
+        ],
+        "summary": "清空DHCP日志",
+        "operationId": "call_clearDhcpLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/log/dhcp`\n- 来源文件: `log/log-dhcp.json`\n- func_name: `syslog-dhcpd`\n- action: `clean`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-dhcpd"
+                    ],
+                    "example": "syslog-dhcpd"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "clean"
+                    ],
+                    "example": "clean"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-dhcpd/clean",
+                  "value": {
+                    "func_name": "syslog-dhcpd",
+                    "action": "clean",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-dhcpd",
+        "x-ikuai-action": "clean",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "log/log-dhcp.json",
+          "method": "delete",
+          "path": "/api/v4.0/log/dhcp",
+          "operationId": "clearDhcpLogs",
+          "summary": "清空DHCP日志"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listDhcpLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_010"
+        ],
+        "summary": "获取DHCP日志列表",
+        "operationId": "call_listDhcpLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/log/dhcp`\n- 来源文件: `log/log-dhcp.json`\n- func_name: `syslog-dhcpd`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-dhcpd"
+                    ],
+                    "example": "syslog-dhcpd"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-dhcpd/show",
+                  "value": {
+                    "func_name": "syslog-dhcpd",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-dhcpd",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "log/log-dhcp.json",
+          "method": "get",
+          "path": "/api/v4.0/log/dhcp",
+          "operationId": "listDhcpLogs",
+          "summary": "获取DHCP日志列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/listMessageCenterMessages": {
+      "post": {
+        "tags": [
+          "reverse_log_076"
+        ],
+        "summary": "获取消息中心列表",
+        "operationId": "call_listMessageCenterMessages",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/log/message-center`\n- 来源文件: `log/log-message-center.json`\n- func_name: `ikmessages`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ikmessages"
+                    ],
+                    "example": "ikmessages"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ikmessages/show",
+                  "value": {
+                    "func_name": "ikmessages",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ikmessages",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "log/log-message-center.json",
+          "method": "get",
+          "path": "/api/v4.0/log/message-center",
+          "operationId": "listMessageCenterMessages",
+          "summary": "获取消息中心列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/clearNoticeLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_068"
+        ],
+        "summary": "清空推送通知日志",
+        "operationId": "call_clearNoticeLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/log/notice`\n- 来源文件: `log/log-notice.json`\n- func_name: `syslog-notice`\n- action: `clean`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-notice"
+                    ],
+                    "example": "syslog-notice"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "clean"
+                    ],
+                    "example": "clean"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-notice/clean",
+                  "value": {
+                    "func_name": "syslog-notice",
+                    "action": "clean",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-notice",
+        "x-ikuai-action": "clean",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "log/log-notice.json",
+          "method": "delete",
+          "path": "/api/v4.0/log/notice",
+          "operationId": "clearNoticeLogs",
+          "summary": "清空推送通知日志"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listNoticeLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_068"
+        ],
+        "summary": "获取推送通知日志列表",
+        "operationId": "call_listNoticeLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/log/notice`\n- 来源文件: `log/log-notice.json`\n- func_name: `syslog-notice`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-notice"
+                    ],
+                    "example": "syslog-notice"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-notice/show",
+                  "value": {
+                    "func_name": "syslog-notice",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-notice",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "log/log-notice.json",
+          "method": "get",
+          "path": "/api/v4.0/log/notice",
+          "operationId": "listNoticeLogs",
+          "summary": "获取推送通知日志列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/clearPppoeLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_061"
+        ],
+        "summary": "清空外网拨号日志",
+        "operationId": "call_clearPppoeLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/log/pppoe`\n- 来源文件: `log/log-pppoe.json`\n- func_name: `syslog-wanpppoe`\n- action: `clean`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-wanpppoe"
+                    ],
+                    "example": "syslog-wanpppoe"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "clean"
+                    ],
+                    "example": "clean"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-wanpppoe/clean",
+                  "value": {
+                    "func_name": "syslog-wanpppoe",
+                    "action": "clean",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-wanpppoe",
+        "x-ikuai-action": "clean",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "log/log-pppoe.json",
+          "method": "delete",
+          "path": "/api/v4.0/log/pppoe",
+          "operationId": "clearPppoeLogs",
+          "summary": "清空外网拨号日志"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listPppoeLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_061"
+        ],
+        "summary": "获取外网拨号日志列表",
+        "operationId": "call_listPppoeLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/log/pppoe`\n- 来源文件: `log/log-pppoe.json`\n- func_name: `syslog-wanpppoe`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-wanpppoe"
+                    ],
+                    "example": "syslog-wanpppoe"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-wanpppoe/show",
+                  "value": {
+                    "func_name": "syslog-wanpppoe",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-wanpppoe",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "log/log-pppoe.json",
+          "method": "get",
+          "path": "/api/v4.0/log/pppoe",
+          "operationId": "listPppoeLogs",
+          "summary": "获取外网拨号日志列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/clearSystemLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_085"
+        ],
+        "summary": "清空系统日志",
+        "operationId": "call_clearSystemLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/log/system`\n- 来源文件: `log/log-system.json`\n- func_name: `syslog-sysevent`\n- action: `clean`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-sysevent"
+                    ],
+                    "example": "syslog-sysevent"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "clean"
+                    ],
+                    "example": "clean"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-sysevent/clean",
+                  "value": {
+                    "func_name": "syslog-sysevent",
+                    "action": "clean",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-sysevent",
+        "x-ikuai-action": "clean",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "log/log-system.json",
+          "method": "delete",
+          "path": "/api/v4.0/log/system",
+          "operationId": "clearSystemLogs",
+          "summary": "清空系统日志"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listSystemLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_085"
+        ],
+        "summary": "获取系统日志列表",
+        "operationId": "call_listSystemLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/log/system`\n- 来源文件: `log/log-system.json`\n- func_name: `syslog-sysevent`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-sysevent"
+                    ],
+                    "example": "syslog-sysevent"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-sysevent/show",
+                  "value": {
+                    "func_name": "syslog-sysevent",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-sysevent",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "log/log-system.json",
+          "method": "get",
+          "path": "/api/v4.0/log/system",
+          "operationId": "listSystemLogs",
+          "summary": "获取系统日志列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/listTerminalPresenceLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_088"
+        ],
+        "summary": "获取终端上下线日志列表",
+        "operationId": "call_listTerminalPresenceLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/log/terminal-presence`\n- 来源文件: `log/log-terminal-presence.json`\n- func_name: `audit_terminal_log`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "audit_terminal_log"
+                    ],
+                    "example": "audit_terminal_log"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "audit_terminal_log/show",
+                  "value": {
+                    "func_name": "audit_terminal_log",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "audit_terminal_log",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "log/log-terminal-presence.json",
+          "method": "get",
+          "path": "/api/v4.0/log/terminal-presence",
+          "operationId": "listTerminalPresenceLogs",
+          "summary": "获取终端上下线日志列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/clearUrlVisitLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_091"
+        ],
+        "summary": "清空网址浏览记录",
+        "operationId": "call_clearUrlVisitLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/log/url-visits`\n- 来源文件: `log/log-url-visits.json`\n- func_name: `audit_url_log`\n- action: `clean`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "audit_url_log"
+                    ],
+                    "example": "audit_url_log"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "clean"
+                    ],
+                    "example": "clean"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "audit_url_log/clean",
+                  "value": {
+                    "func_name": "audit_url_log",
+                    "action": "clean",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "audit_url_log",
+        "x-ikuai-action": "clean",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "log/log-url-visits.json",
+          "method": "delete",
+          "path": "/api/v4.0/log/url-visits",
+          "operationId": "clearUrlVisitLogs",
+          "summary": "清空网址浏览记录"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listUrlVisitLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_091"
+        ],
+        "summary": "获取网址浏览记录列表",
+        "operationId": "call_listUrlVisitLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/log/url-visits`\n- 来源文件: `log/log-url-visits.json`\n- func_name: `audit_url_log`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "audit_url_log"
+                    ],
+                    "example": "audit_url_log"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "audit_url_log/show",
+                  "value": {
+                    "func_name": "audit_url_log",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "audit_url_log",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "log/log-url-visits.json",
+          "method": "get",
+          "path": "/api/v4.0/log/url-visits",
+          "operationId": "listUrlVisitLogs",
+          "summary": "获取网址浏览记录列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/listWarnings": {
+      "post": {
+        "tags": [
+          "reverse_log_056"
+        ],
+        "summary": "获取告警信息列表",
+        "operationId": "call_listWarnings",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/log/warnings`\n- 来源文件: `log/log-warnings.json`\n- func_name: `warning`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "warning"
+                    ],
+                    "example": "warning"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "warning/show",
+                  "value": {
+                    "func_name": "warning",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "warning",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "log/log-warnings.json",
+          "method": "get",
+          "path": "/api/v4.0/log/warnings",
+          "operationId": "listWarnings",
+          "summary": "获取告警信息列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/clearWebActivityLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_045"
+        ],
+        "summary": "清空WEB操作日志",
+        "operationId": "call_clearWebActivityLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/log/web_activity`\n- 来源文件: `log/log-web-activity.json`\n- func_name: `syslog-webadmin`\n- action: `clean`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-webadmin"
+                    ],
+                    "example": "syslog-webadmin"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "clean"
+                    ],
+                    "example": "clean"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-webadmin/clean",
+                  "value": {
+                    "func_name": "syslog-webadmin",
+                    "action": "clean",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-webadmin",
+        "x-ikuai-action": "clean",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "log/log-web-activity.json",
+          "method": "delete",
+          "path": "/api/v4.0/log/web_activity",
+          "operationId": "clearWebActivityLogs",
+          "summary": "清空WEB操作日志"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listWebActivityLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_045"
+        ],
+        "summary": "获取WEB操作日志列表",
+        "operationId": "call_listWebActivityLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/log/web_activity`\n- 来源文件: `log/log-web-activity.json`\n- func_name: `syslog-webadmin`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-webadmin"
+                    ],
+                    "example": "syslog-webadmin"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "ORDER": "desc",
+                      "ORDER_BY": "timestamp"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "ORDER": "desc",
+                      "ORDER_BY": "timestamp"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-webadmin/show",
+                  "value": {
+                    "func_name": "syslog-webadmin",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "ORDER": "desc",
+                      "ORDER_BY": "timestamp"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-webadmin",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "ORDER": "desc",
+          "ORDER_BY": "timestamp"
+        },
+        "x-ikuai-source": {
+          "spec_file": "log/log-web-activity.json",
+          "method": "get",
+          "path": "/api/v4.0/log/web_activity",
+          "operationId": "listWebActivityLogs",
+          "summary": "获取WEB操作日志列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/clearWirelessLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_072"
+        ],
+        "summary": "清空无线终端日志",
+        "operationId": "call_clearWirelessLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/log/wireless`\n- 来源文件: `log/log-wireless-client.json`\n- func_name: `syslog-apaction`\n- action: `clean`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-apaction"
+                    ],
+                    "example": "syslog-apaction"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "clean"
+                    ],
+                    "example": "clean"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-apaction/clean",
+                  "value": {
+                    "func_name": "syslog-apaction",
+                    "action": "clean",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-apaction",
+        "x-ikuai-action": "clean",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "log/log-wireless-client.json",
+          "method": "delete",
+          "path": "/api/v4.0/log/wireless",
+          "operationId": "clearWirelessLogs",
+          "summary": "清空无线终端日志"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listWirelessLogs": {
+      "post": {
+        "tags": [
+          "reverse_log_072"
+        ],
+        "summary": "获取无线终端日志列表",
+        "operationId": "call_listWirelessLogs",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/log/wireless`\n- 来源文件: `log/log-wireless-client.json`\n- func_name: `syslog-apaction`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "syslog-apaction"
+                    ],
+                    "example": "syslog-apaction"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "ORDER": "desc",
+                      "ORDER_BY": "timestamp"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "ORDER": "desc",
+                      "ORDER_BY": "timestamp"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "syslog-apaction/show",
+                  "value": {
+                    "func_name": "syslog-apaction",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "ORDER": "desc",
+                      "ORDER_BY": "timestamp"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "syslog-apaction",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "ORDER": "desc",
+          "ORDER_BY": "timestamp"
+        },
+        "x-ikuai-source": {
+          "spec_file": "log/log-wireless-client.json",
+          "method": "get",
+          "path": "/api/v4.0/log/wireless",
+          "operationId": "listWirelessLogs",
+          "summary": "获取无线终端日志列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "IkuaiSessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessid",
+        "description": "通过 `/Action/login` 建立的浏览器会话 Cookie。不同版本 Cookie 名称可能不同，客户端应复用登录会话。"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "passwd",
+          "pass"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "登录用户名"
+          },
+          "passwd": {
+            "type": "string",
+            "description": "密码 MD5 值"
+          },
+          "pass": {
+            "type": "string",
+            "description": "密码 MD5 值，前端登录同时发送该字段"
+          },
+          "remember_password": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallRequest": {
+        "type": "object",
+        "required": [
+          "func_name",
+          "action",
+          "param"
+        ],
+        "properties": {
+          "func_name": {
+            "type": "string",
+            "description": "爱快前端模块函数名"
+          },
+          "action": {
+            "type": "string",
+            "description": "爱快前端动作名"
+          },
+          "param": {
+            "type": "object",
+            "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallResponse": {
+        "type": "object",
+        "description": "爱快 `/Action/call` 返回结构。不同模块可能使用 `results` 或 `Data`，业务码可能在 `code` 或 `Result`。",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "新版业务码，0 通常表示成功"
+          },
+          "message": {
+            "type": "string",
+            "description": "新版业务消息"
+          },
+          "Result": {
+            "type": "integer",
+            "description": "旧版业务码，10000/30000 常见成功值"
+          },
+          "ErrMsg": {
+            "type": "string",
+            "description": "旧版业务消息"
+          },
+          "results": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "Data": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "Result": {
+            "type": "integer"
+          },
+          "ErrMsg": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "responses": {
+      "LoginResponse": {
+        "description": "登录响应。成功后客户端需要保留 Cookie。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "ActionCallResponse": {
+        "description": "Action/call 响应。HTTP 200 不代表业务成功，需要检查 `code`/`Result`。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未登录或会话失效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "访问被拒绝。设备管理访问配置未开放 HTTP 时可能返回 403；部分模块也可能业务返回 Access denied。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-ikuai-generated-at": "2026-06-07T16:52:23.965302+00:00",
+  "x-ikuai-source": {
+    "docs_dir": "ikuai-doc",
+    "coverage_report": "test-results/ikuai-browser-account-api-coverage.zh-CN.json",
+    "documented_operations": 460,
+    "generated_operation_paths": 460
+  },
+  "x-tagGroups": [
+    {
+      "name": "会话与通用调用",
+      "tags": [
+        "reverse_base_001",
+        "reverse_base_002"
+      ]
+    },
+    {
+      "name": "日志",
+      "tags": [
+        "reverse_log_006",
+        "reverse_log_010",
+        "reverse_log_045",
+        "reverse_log_053",
+        "reverse_log_056",
+        "reverse_log_061",
+        "reverse_log_068",
+        "reverse_log_072",
+        "reverse_log_076",
+        "reverse_log_085",
+        "reverse_log_088",
+        "reverse_log_091",
+        "reverse_log_094"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2426 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "爱快逆向 API - 认证服务",
+    "version": "1.0.0",
+    "license": {
+      "name": "内部测试文档",
+      "url": "http://192.168.9.1/"
+    },
+    "description": "浏览器账密模式 `/Action/call` 逆向 API，当前分组：认证服务。\n\n页面内真实调用仍然走 `/Action/call`；`/Action/call/_operations/*` 只是 OpenAPI 展示用路径。\n\n为避免 Redoc 单页一次性加载全部逆向接口导致浏览器 heap 过高，部署版按分类拆分。"
+  },
+  "servers": [
+    {
+      "url": "http://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTP 地址"
+    },
+    {
+      "url": "https://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTPS 地址"
+    },
+    {
+      "url": "http://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1"
+    },
+    {
+      "url": "http://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "reverse_base_001",
+      "x-displayName": "会话",
+      "description": "登录和会话建立"
+    },
+    {
+      "name": "reverse_base_002",
+      "x-displayName": "通用调用",
+      "description": "/Action/call 通用入口"
+    },
+    {
+      "name": "reverse_auth_033",
+      "x-displayName": "PPPoE服务器管理API",
+      "description": "来源分类: auth"
+    },
+    {
+      "name": "reverse_auth_047",
+      "x-displayName": "WEB认证服务管理API",
+      "description": "来源分类: auth"
+    },
+    {
+      "name": "reverse_auth_063",
+      "x-displayName": "套餐管理API",
+      "description": "来源分类: auth"
+    },
+    {
+      "name": "reverse_auth_077",
+      "x-displayName": "用户账号管理API",
+      "description": "来源分类: auth"
+    },
+    {
+      "name": "reverse_auth_095",
+      "x-displayName": "认证用户管理API",
+      "description": "来源分类: auth"
+    }
+  ],
+  "paths": {
+    "/Action/login": {
+      "post": {
+        "tags": [
+          "reverse_base_001"
+        ],
+        "summary": "登录并建立浏览器 Cookie 会话",
+        "operationId": "login",
+        "description": "使用用户名和密码 MD5 登录。登录成功后，后续 `/Action/call` 依赖同一会话 Cookie。浏览器 API 可走 HTTP 或 HTTPS，实际是否允许 HTTP 取决于设备管理访问配置。",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "examples": {
+                "login": {
+                  "summary": "登录请求示例",
+                  "value": {
+                    "username": "admin",
+                    "passwd": "md5(password)",
+                    "pass": "md5(password)",
+                    "remember_password": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LoginResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call": {
+      "post": {
+        "tags": [
+          "reverse_base_002"
+        ],
+        "summary": "通用 /Action/call 调用入口",
+        "operationId": "actionCall",
+        "description": "所有页面内 API 调用都通过该路径提交 `{func_name, action, param}`。下方 `/Action/call/_operations/*` 路径是逐项文档展示路径，实际调用仍固定使用本路径。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionCallRequest"
+              },
+              "examples": {
+                "show": {
+                  "summary": "只读调用示例",
+                  "value": {
+                    "func_name": "wan",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call/_operations/listAuthUsers": {
+      "post": {
+        "tags": [
+          "reverse_auth_095"
+        ],
+        "summary": "获取认证用户列表",
+        "operationId": "call_listAuthUsers",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/auth/online-users`\n- 来源文件: `auth/online-users.json`\n- func_name: `ppp_online`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ppp_online"
+                    ],
+                    "example": "ppp_online"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ppp_online/show",
+                  "value": {
+                    "func_name": "ppp_online",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ppp_online",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/online-users.json",
+          "method": "get",
+          "path": "/api/v4.0/auth/online-users",
+          "operationId": "listAuthUsers",
+          "summary": "获取认证用户列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/listPackages": {
+      "post": {
+        "tags": [
+          "reverse_auth_063"
+        ],
+        "summary": "获取套餐列表",
+        "operationId": "call_listPackages",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/auth/packages`\n- 来源文件: `auth/packages.json`\n- func_name: `ppp_package`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ppp_package"
+                    ],
+                    "example": "ppp_package"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ppp_package/show",
+                  "value": {
+                    "func_name": "ppp_package",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ppp_package",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/packages.json",
+          "method": "get",
+          "path": "/api/v4.0/auth/packages",
+          "operationId": "listPackages",
+          "summary": "获取套餐列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createPackage": {
+      "post": {
+        "tags": [
+          "reverse_auth_063"
+        ],
+        "summary": "添加套餐",
+        "operationId": "call_createPackage",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/auth/packages`\n- 来源文件: `auth/packages.json`\n- func_name: `ppp_package`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ppp_package"
+                    ],
+                    "example": "ppp_package"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "packname": "基础套餐",
+                      "packtime": "3m",
+                      "price": 100,
+                      "up_speed": 500,
+                      "down_speed": 1000,
+                      "comment": "codex_test"
+                    },
+                    "default": {
+                      "packname": "基础套餐",
+                      "packtime": "3m",
+                      "price": 100,
+                      "up_speed": 500,
+                      "down_speed": 1000,
+                      "comment": "codex_test"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ppp_package/add",
+                  "value": {
+                    "func_name": "ppp_package",
+                    "action": "add",
+                    "param": {
+                      "packname": "基础套餐",
+                      "packtime": "3m",
+                      "price": 100,
+                      "up_speed": 500,
+                      "down_speed": 1000,
+                      "comment": "codex_test"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ppp_package",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "packname": "基础套餐",
+          "packtime": "3m",
+          "price": 100,
+          "up_speed": 500,
+          "down_speed": 1000,
+          "comment": "codex_test"
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/packages.json",
+          "method": "post",
+          "path": "/api/v4.0/auth/packages",
+          "operationId": "createPackage",
+          "summary": "添加套餐"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listPPPUsers": {
+      "post": {
+        "tags": [
+          "reverse_auth_077"
+        ],
+        "summary": "获取用户账号列表",
+        "operationId": "call_listPPPUsers",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/auth/users`\n- 来源文件: `auth/authusers.json`\n- func_name: `pppuser`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "pppuser"
+                    ],
+                    "example": "pppuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "total,data",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "total,data",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "pppuser/show",
+                  "value": {
+                    "func_name": "pppuser",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "total,data",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "pppuser",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "total,data",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/authusers.json",
+          "method": "get",
+          "path": "/api/v4.0/auth/users",
+          "operationId": "listPPPUsers",
+          "summary": "获取用户账号列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createPPPUser": {
+      "post": {
+        "tags": [
+          "reverse_auth_077"
+        ],
+        "summary": "添加用户账号",
+        "operationId": "call_createPPPUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/auth/users`\n- 来源文件: `auth/authusers.json`\n- func_name: `pppuser`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "pppuser"
+                    ],
+                    "example": "pppuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "enabled": "no",
+                      "ppptype": "any",
+                      "comment": "codex_test",
+                      "expires": 0,
+                      "start_time": 1766483024,
+                      "share": 1,
+                      "auto_mac": 0,
+                      "upload": 0,
+                      "download": 0,
+                      "ip_type": 0,
+                      "src_addr": {
+                        "custom": [
+                          "10.10.1.1"
+                        ]
+                      },
+                      "mac": "02:00:5e:99:99:99",
+                      "address": "",
+                      "name": "codex_test",
+                      "phone": "",
+                      "cardid": "",
+                      "pppoev6_wan": "",
+                      "packages": 0,
+                      "bind_vlanid": "0",
+                      "bind_ifname": "any",
+                      "auto_vlanid": 0
+                    },
+                    "default": {
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "enabled": "no",
+                      "ppptype": "any",
+                      "comment": "codex_test",
+                      "expires": 0,
+                      "start_time": 1766483024,
+                      "share": 1,
+                      "auto_mac": 0,
+                      "upload": 0,
+                      "download": 0,
+                      "ip_type": 0,
+                      "src_addr": {
+                        "custom": [
+                          "10.10.1.1"
+                        ]
+                      },
+                      "mac": "02:00:5e:99:99:99",
+                      "address": "",
+                      "name": "codex_test",
+                      "phone": "",
+                      "cardid": "",
+                      "pppoev6_wan": "",
+                      "packages": 0,
+                      "bind_vlanid": "0",
+                      "bind_ifname": "any",
+                      "auto_vlanid": 0
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "pppuser/add",
+                  "value": {
+                    "func_name": "pppuser",
+                    "action": "add",
+                    "param": {
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "enabled": "no",
+                      "ppptype": "any",
+                      "comment": "codex_test",
+                      "expires": 0,
+                      "start_time": 1766483024,
+                      "share": 1,
+                      "auto_mac": 0,
+                      "upload": 0,
+                      "download": 0,
+                      "ip_type": 0,
+                      "src_addr": {
+                        "custom": [
+                          "10.10.1.1"
+                        ]
+                      },
+                      "mac": "02:00:5e:99:99:99",
+                      "address": "",
+                      "name": "codex_test",
+                      "phone": "",
+                      "cardid": "",
+                      "pppoev6_wan": "",
+                      "packages": 0,
+                      "bind_vlanid": "0",
+                      "bind_ifname": "any",
+                      "auto_vlanid": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "pppuser",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "username": "codex_test_user",
+          "passwd": "codex_Test_123",
+          "enabled": "no",
+          "ppptype": "any",
+          "comment": "codex_test",
+          "expires": 0,
+          "start_time": 1766483024,
+          "share": 1,
+          "auto_mac": 0,
+          "upload": 0,
+          "download": 0,
+          "ip_type": 0,
+          "src_addr": {
+            "custom": [
+              "10.10.1.1"
+            ]
+          },
+          "mac": "02:00:5e:99:99:99",
+          "address": "",
+          "name": "codex_test",
+          "phone": "",
+          "cardid": "",
+          "pppoev6_wan": "",
+          "packages": 0,
+          "bind_vlanid": "0",
+          "bind_ifname": "any",
+          "auto_vlanid": 0
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/authusers.json",
+          "method": "post",
+          "path": "/api/v4.0/auth/users",
+          "operationId": "createPPPUser",
+          "summary": "添加用户账号"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getWebAuthServiceConfig": {
+      "post": {
+        "tags": [
+          "reverse_auth_047"
+        ],
+        "summary": "获取WEB认证服务配置",
+        "operationId": "call_getWebAuthServiceConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/auth/web/services`\n- 来源文件: `auth/auth-web-services.json`\n- func_name: `webauth`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "webauth"
+                    ],
+                    "example": "webauth"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,sync_interface,template"
+                    },
+                    "default": {
+                      "TYPE": "data,sync_interface,template"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "webauth/show",
+                  "value": {
+                    "func_name": "webauth",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,sync_interface,template"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "webauth",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,sync_interface,template"
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/auth-web-services.json",
+          "method": "get",
+          "path": "/api/v4.0/auth/web/services",
+          "operationId": "getWebAuthServiceConfig",
+          "summary": "获取WEB认证服务配置"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getPppoeServerConfig": {
+      "post": {
+        "tags": [
+          "reverse_auth_033"
+        ],
+        "summary": "获取PPPoE服务器配置",
+        "operationId": "call_getPppoeServerConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/network/pppoe/services`\n- 来源文件: `auth/auth-pppoe.json`\n- func_name: `pppoe_server`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "pppoe_server"
+                    ],
+                    "example": "pppoe_server"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data"
+                    },
+                    "default": {
+                      "TYPE": "data"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "pppoe_server/show",
+                  "value": {
+                    "func_name": "pppoe_server",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "pppoe_server",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data"
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/auth-pppoe.json",
+          "method": "get",
+          "path": "/api/v4.0/network/pppoe/services",
+          "operationId": "getPppoeServerConfig",
+          "summary": "获取PPPoE服务器配置"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updatePppoeServerConfig": {
+      "post": {
+        "tags": [
+          "reverse_auth_033"
+        ],
+        "summary": "更新PPPoE服务器配置",
+        "operationId": "call_updatePppoeServerConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/network/pppoe/services`\n- 来源文件: `auth/auth-pppoe.json`\n- func_name: `pppoe_server`\n- action: `save`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "pppoe_server"
+                    ],
+                    "example": "pppoe_server"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "save"
+                    ],
+                    "example": "save"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "server_name": "iKuai",
+                      "force_verify_name": 0,
+                      "server_ip": "10.1.1.1",
+                      "dns1": "192.0.2.254",
+                      "dns2": "192.0.2.254",
+                      "authmode": 0,
+                      "nas_identifier": "iKuai",
+                      "nas_ip_address": "",
+                      "radius_ip": "127.0.0.1",
+                      "secret": "codex_Test_123",
+                      "authport": 1812,
+                      "accountport": 1813,
+                      "addr_pool": "10.1.1.2-10.1.1.254",
+                      "interface": "lan1",
+                      "rate_limit_lan": 1,
+                      "drop_client": 1,
+                      "force_pppoe": 0,
+                      "enhance_check": 1,
+                      "share_deny": 0,
+                      "bind_vlan": 0,
+                      "verify_vlan": 1,
+                      "bind_iface": 0,
+                      "mtu": 1480,
+                      "mru": 1480,
+                      "lcp_echo_interval": 10,
+                      "lcp_echo_failure": 3,
+                      "maxconnect": 0,
+                      "restart_timer": 0,
+                      "restart_week": "",
+                      "restart_time": ""
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "server_name": "iKuai",
+                      "force_verify_name": 0,
+                      "server_ip": "10.1.1.1",
+                      "dns1": "192.0.2.254",
+                      "dns2": "192.0.2.254",
+                      "authmode": 0,
+                      "nas_identifier": "iKuai",
+                      "nas_ip_address": "",
+                      "radius_ip": "127.0.0.1",
+                      "secret": "codex_Test_123",
+                      "authport": 1812,
+                      "accountport": 1813,
+                      "addr_pool": "10.1.1.2-10.1.1.254",
+                      "interface": "lan1",
+                      "rate_limit_lan": 1,
+                      "drop_client": 1,
+                      "force_pppoe": 0,
+                      "enhance_check": 1,
+                      "share_deny": 0,
+                      "bind_vlan": 0,
+                      "verify_vlan": 1,
+                      "bind_iface": 0,
+                      "mtu": 1480,
+                      "mru": 1480,
+                      "lcp_echo_interval": 10,
+                      "lcp_echo_failure": 3,
+                      "maxconnect": 0,
+                      "restart_timer": 0,
+                      "restart_week": "",
+                      "restart_time": ""
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "pppoe_server/save",
+                  "value": {
+                    "func_name": "pppoe_server",
+                    "action": "save",
+                    "param": {
+                      "enabled": "no",
+                      "server_name": "iKuai",
+                      "force_verify_name": 0,
+                      "server_ip": "10.1.1.1",
+                      "dns1": "192.0.2.254",
+                      "dns2": "192.0.2.254",
+                      "authmode": 0,
+                      "nas_identifier": "iKuai",
+                      "nas_ip_address": "",
+                      "radius_ip": "127.0.0.1",
+                      "secret": "codex_Test_123",
+                      "authport": 1812,
+                      "accountport": 1813,
+                      "addr_pool": "10.1.1.2-10.1.1.254",
+                      "interface": "lan1",
+                      "rate_limit_lan": 1,
+                      "drop_client": 1,
+                      "force_pppoe": 0,
+                      "enhance_check": 1,
+                      "share_deny": 0,
+                      "bind_vlan": 0,
+                      "verify_vlan": 1,
+                      "bind_iface": 0,
+                      "mtu": 1480,
+                      "mru": 1480,
+                      "lcp_echo_interval": 10,
+                      "lcp_echo_failure": 3,
+                      "maxconnect": 0,
+                      "restart_timer": 0,
+                      "restart_week": "",
+                      "restart_time": ""
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "pppoe_server",
+        "x-ikuai-action": "save",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "server_name": "iKuai",
+          "force_verify_name": 0,
+          "server_ip": "10.1.1.1",
+          "dns1": "192.0.2.254",
+          "dns2": "192.0.2.254",
+          "authmode": 0,
+          "nas_identifier": "iKuai",
+          "nas_ip_address": "",
+          "radius_ip": "127.0.0.1",
+          "secret": "codex_Test_123",
+          "authport": 1812,
+          "accountport": 1813,
+          "addr_pool": "10.1.1.2-10.1.1.254",
+          "interface": "lan1",
+          "rate_limit_lan": 1,
+          "drop_client": 1,
+          "force_pppoe": 0,
+          "enhance_check": 1,
+          "share_deny": 0,
+          "bind_vlan": 0,
+          "verify_vlan": 1,
+          "bind_iface": 0,
+          "mtu": 1480,
+          "mru": 1480,
+          "lcp_echo_interval": 10,
+          "lcp_echo_failure": 3,
+          "maxconnect": 0,
+          "restart_timer": 0,
+          "restart_week": "",
+          "restart_time": ""
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/auth-pppoe.json",
+          "method": "put",
+          "path": "/api/v4.0/network/pppoe/services",
+          "operationId": "updatePppoeServerConfig",
+          "summary": "更新PPPoE服务器配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteAuthUser": {
+      "post": {
+        "tags": [
+          "reverse_auth_095"
+        ],
+        "summary": "断开认证用户",
+        "operationId": "call_deleteAuthUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/auth/online-users/{id}`\n- 来源文件: `auth/online-users.json`\n- func_name: `ppp_online`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ppp_online"
+                    ],
+                    "example": "ppp_online"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ppp_online/del",
+                  "value": {
+                    "func_name": "ppp_online",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ppp_online",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/online-users.json",
+          "method": "delete",
+          "path": "/api/v4.0/auth/online-users/{id}",
+          "operationId": "deleteAuthUser",
+          "summary": "断开认证用户"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getAuthUser": {
+      "post": {
+        "tags": [
+          "reverse_auth_095"
+        ],
+        "summary": "获取指定认证用户",
+        "operationId": "call_getAuthUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/auth/online-users/{id}`\n- 来源文件: `auth/online-users.json`\n- func_name: `ppp_online`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ppp_online"
+                    ],
+                    "example": "ppp_online"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ppp_online/show",
+                  "value": {
+                    "func_name": "ppp_online",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ppp_online",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/online-users.json",
+          "method": "get",
+          "path": "/api/v4.0/auth/online-users/{id}",
+          "operationId": "getAuthUser",
+          "summary": "获取指定认证用户"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/deletePackage": {
+      "post": {
+        "tags": [
+          "reverse_auth_063"
+        ],
+        "summary": "删除套餐",
+        "operationId": "call_deletePackage",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/auth/packages/{id}`\n- 来源文件: `auth/packages.json`\n- func_name: `ppp_package`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ppp_package"
+                    ],
+                    "example": "ppp_package"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ppp_package/del",
+                  "value": {
+                    "func_name": "ppp_package",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ppp_package",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/packages.json",
+          "method": "delete",
+          "path": "/api/v4.0/auth/packages/{id}",
+          "operationId": "deletePackage",
+          "summary": "删除套餐"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getPackage": {
+      "post": {
+        "tags": [
+          "reverse_auth_063"
+        ],
+        "summary": "获取指定套餐",
+        "operationId": "call_getPackage",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/auth/packages/{id}`\n- 来源文件: `auth/packages.json`\n- func_name: `ppp_package`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ppp_package"
+                    ],
+                    "example": "ppp_package"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ppp_package/show",
+                  "value": {
+                    "func_name": "ppp_package",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ppp_package",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/packages.json",
+          "method": "get",
+          "path": "/api/v4.0/auth/packages/{id}",
+          "operationId": "getPackage",
+          "summary": "获取指定套餐"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updatePackage": {
+      "post": {
+        "tags": [
+          "reverse_auth_063"
+        ],
+        "summary": "修改套餐",
+        "operationId": "call_updatePackage",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/auth/packages/{id}`\n- 来源文件: `auth/packages.json`\n- func_name: `ppp_package`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ppp_package"
+                    ],
+                    "example": "ppp_package"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "packname": "升级套餐",
+                      "packtime": "6m",
+                      "price": 200,
+                      "up_speed": 1000,
+                      "down_speed": 2000,
+                      "comment": "codex_test",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "packname": "升级套餐",
+                      "packtime": "6m",
+                      "price": 200,
+                      "up_speed": 1000,
+                      "down_speed": 2000,
+                      "comment": "codex_test",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ppp_package/edit",
+                  "value": {
+                    "func_name": "ppp_package",
+                    "action": "edit",
+                    "param": {
+                      "packname": "升级套餐",
+                      "packtime": "6m",
+                      "price": 200,
+                      "up_speed": 1000,
+                      "down_speed": 2000,
+                      "comment": "codex_test",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ppp_package",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "packname": "升级套餐",
+          "packtime": "6m",
+          "price": 200,
+          "up_speed": 1000,
+          "down_speed": 2000,
+          "comment": "codex_test",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/packages.json",
+          "method": "put",
+          "path": "/api/v4.0/auth/packages/{id}",
+          "operationId": "updatePackage",
+          "summary": "修改套餐"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deletePPPUser": {
+      "post": {
+        "tags": [
+          "reverse_auth_077"
+        ],
+        "summary": "删除用户账号",
+        "operationId": "call_deletePPPUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/auth/users/{id}`\n- 来源文件: `auth/authusers.json`\n- func_name: `pppuser`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "pppuser"
+                    ],
+                    "example": "pppuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "pppuser/del",
+                  "value": {
+                    "func_name": "pppuser",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "pppuser",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/authusers.json",
+          "method": "delete",
+          "path": "/api/v4.0/auth/users/{id}",
+          "operationId": "deletePPPUser",
+          "summary": "删除用户账号"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getPPPUser": {
+      "post": {
+        "tags": [
+          "reverse_auth_077"
+        ],
+        "summary": "获取指定用户账号",
+        "operationId": "call_getPPPUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/auth/users/{id}`\n- 来源文件: `auth/authusers.json`\n- func_name: `pppuser`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "pppuser"
+                    ],
+                    "example": "pppuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "total,data",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "total,data",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "pppuser/show",
+                  "value": {
+                    "func_name": "pppuser",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "total,data",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "pppuser",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "total,data",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/authusers.json",
+          "method": "get",
+          "path": "/api/v4.0/auth/users/{id}",
+          "operationId": "getPPPUser",
+          "summary": "获取指定用户账号"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updatePPPUser": {
+      "post": {
+        "tags": [
+          "reverse_auth_077"
+        ],
+        "summary": "修改用户账号",
+        "operationId": "call_updatePPPUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/auth/users/{id}`\n- 来源文件: `auth/authusers.json`\n- func_name: `pppuser`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "pppuser"
+                    ],
+                    "example": "pppuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "comment": "codex_test",
+                      "expires": 0,
+                      "start_time": 1766483024,
+                      "share": 2,
+                      "auto_mac": 0,
+                      "upload": 100,
+                      "download": 200,
+                      "ip_type": 1,
+                      "src_addr": {
+                        "object": [
+                          {
+                            "gp_name": "000new11",
+                            "type": 0,
+                            "gid": "IPGP1"
+                          }
+                        ]
+                      },
+                      "mac": "02:00:5e:99:99:99",
+                      "address": "",
+                      "name": "codex_test",
+                      "phone": "",
+                      "cardid": "",
+                      "pppoev6_wan": "",
+                      "packages": 0,
+                      "bind_vlanid": "0",
+                      "bind_ifname": "any",
+                      "auto_vlanid": 0,
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "comment": "codex_test",
+                      "expires": 0,
+                      "start_time": 1766483024,
+                      "share": 2,
+                      "auto_mac": 0,
+                      "upload": 100,
+                      "download": 200,
+                      "ip_type": 1,
+                      "src_addr": {
+                        "object": [
+                          {
+                            "gp_name": "000new11",
+                            "type": 0,
+                            "gid": "IPGP1"
+                          }
+                        ]
+                      },
+                      "mac": "02:00:5e:99:99:99",
+                      "address": "",
+                      "name": "codex_test",
+                      "phone": "",
+                      "cardid": "",
+                      "pppoev6_wan": "",
+                      "packages": 0,
+                      "bind_vlanid": "0",
+                      "bind_ifname": "any",
+                      "auto_vlanid": 0,
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "pppuser/edit",
+                  "value": {
+                    "func_name": "pppuser",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "comment": "codex_test",
+                      "expires": 0,
+                      "start_time": 1766483024,
+                      "share": 2,
+                      "auto_mac": 0,
+                      "upload": 100,
+                      "download": 200,
+                      "ip_type": 1,
+                      "src_addr": {
+                        "object": [
+                          {
+                            "gp_name": "000new11",
+                            "type": 0,
+                            "gid": "IPGP1"
+                          }
+                        ]
+                      },
+                      "mac": "02:00:5e:99:99:99",
+                      "address": "",
+                      "name": "codex_test",
+                      "phone": "",
+                      "cardid": "",
+                      "pppoev6_wan": "",
+                      "packages": 0,
+                      "bind_vlanid": "0",
+                      "bind_ifname": "any",
+                      "auto_vlanid": 0,
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "pppuser",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "comment": "codex_test",
+          "expires": 0,
+          "start_time": 1766483024,
+          "share": 2,
+          "auto_mac": 0,
+          "upload": 100,
+          "download": 200,
+          "ip_type": 1,
+          "src_addr": {
+            "object": [
+              {
+                "gp_name": "000new11",
+                "type": 0,
+                "gid": "IPGP1"
+              }
+            ]
+          },
+          "mac": "02:00:5e:99:99:99",
+          "address": "",
+          "name": "codex_test",
+          "phone": "",
+          "cardid": "",
+          "pppoev6_wan": "",
+          "packages": 0,
+          "bind_vlanid": "0",
+          "bind_ifname": "any",
+          "auto_vlanid": 0,
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "auth/authusers.json",
+          "method": "put",
+          "path": "/api/v4.0/auth/users/{id}",
+          "operationId": "updatePPPUser",
+          "summary": "修改用户账号"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "IkuaiSessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessid",
+        "description": "通过 `/Action/login` 建立的浏览器会话 Cookie。不同版本 Cookie 名称可能不同，客户端应复用登录会话。"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "passwd",
+          "pass"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "登录用户名"
+          },
+          "passwd": {
+            "type": "string",
+            "description": "密码 MD5 值"
+          },
+          "pass": {
+            "type": "string",
+            "description": "密码 MD5 值，前端登录同时发送该字段"
+          },
+          "remember_password": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallRequest": {
+        "type": "object",
+        "required": [
+          "func_name",
+          "action",
+          "param"
+        ],
+        "properties": {
+          "func_name": {
+            "type": "string",
+            "description": "爱快前端模块函数名"
+          },
+          "action": {
+            "type": "string",
+            "description": "爱快前端动作名"
+          },
+          "param": {
+            "type": "object",
+            "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallResponse": {
+        "type": "object",
+        "description": "爱快 `/Action/call` 返回结构。不同模块可能使用 `results` 或 `Data`，业务码可能在 `code` 或 `Result`。",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "新版业务码，0 通常表示成功"
+          },
+          "message": {
+            "type": "string",
+            "description": "新版业务消息"
+          },
+          "Result": {
+            "type": "integer",
+            "description": "旧版业务码，10000/30000 常见成功值"
+          },
+          "ErrMsg": {
+            "type": "string",
+            "description": "旧版业务消息"
+          },
+          "results": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "Data": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "Result": {
+            "type": "integer"
+          },
+          "ErrMsg": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "responses": {
+      "LoginResponse": {
+        "description": "登录响应。成功后客户端需要保留 Cookie。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "ActionCallResponse": {
+        "description": "Action/call 响应。HTTP 200 不代表业务成功，需要检查 `code`/`Result`。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未登录或会话失效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "访问被拒绝。设备管理访问配置未开放 HTTP 时可能返回 403；部分模块也可能业务返回 Access denied。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-ikuai-generated-at": "2026-06-07T16:52:23.965302+00:00",
+  "x-ikuai-source": {
+    "docs_dir": "ikuai-doc",
+    "coverage_report": "test-results/ikuai-browser-account-api-coverage.zh-CN.json",
+    "documented_operations": 460,
+    "generated_operation_paths": 460
+  },
+  "x-tagGroups": [
+    {
+      "name": "会话与通用调用",
+      "tags": [
+        "reverse_base_001",
+        "reverse_base_002"
+      ]
+    },
+    {
+      "name": "认证服务",
+      "tags": [
+        "reverse_auth_033",
+        "reverse_auth_047",
+        "reverse_auth_063",
+        "reverse_auth_077",
+        "reverse_auth_095"
+      ]
+    }
+  ]
+}

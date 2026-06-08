@@ -1,0 +1,2812 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "爱快逆向 API - 高级服务",
+    "version": "1.0.0",
+    "license": {
+      "name": "内部测试文档",
+      "url": "http://192.168.9.1/"
+    },
+    "description": "浏览器账密模式 `/Action/call` 逆向 API，当前分组：高级服务。\n\n页面内真实调用仍然走 `/Action/call`；`/Action/call/_operations/*` 只是 OpenAPI 展示用路径。\n\n为避免 Redoc 单页一次性加载全部逆向接口导致浏览器 heap 过高，部署版按分类拆分。"
+  },
+  "servers": [
+    {
+      "url": "http://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTP 地址"
+    },
+    {
+      "url": "https://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTPS 地址"
+    },
+    {
+      "url": "http://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1"
+    },
+    {
+      "url": "http://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "reverse_base_001",
+      "x-displayName": "会话",
+      "description": "登录和会话建立"
+    },
+    {
+      "name": "reverse_base_002",
+      "x-displayName": "通用调用",
+      "description": "/Action/call 通用入口"
+    },
+    {
+      "name": "reverse_advanced_016",
+      "x-displayName": "FTP服务管理API",
+      "description": "来源分类: advanced"
+    },
+    {
+      "name": "reverse_advanced_017",
+      "x-displayName": "HTTP服务器管理API",
+      "description": "来源分类: advanced"
+    },
+    {
+      "name": "reverse_advanced_036",
+      "x-displayName": "SNMP服务管理API",
+      "description": "来源分类: advanced"
+    },
+    {
+      "name": "reverse_advanced_037",
+      "x-displayName": "Samba服务管理API",
+      "description": "来源分类: advanced"
+    }
+  ],
+  "paths": {
+    "/Action/login": {
+      "post": {
+        "tags": [
+          "reverse_base_001"
+        ],
+        "summary": "登录并建立浏览器 Cookie 会话",
+        "operationId": "login",
+        "description": "使用用户名和密码 MD5 登录。登录成功后，后续 `/Action/call` 依赖同一会话 Cookie。浏览器 API 可走 HTTP 或 HTTPS，实际是否允许 HTTP 取决于设备管理访问配置。",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "examples": {
+                "login": {
+                  "summary": "登录请求示例",
+                  "value": {
+                    "username": "admin",
+                    "passwd": "md5(password)",
+                    "pass": "md5(password)",
+                    "remember_password": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LoginResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call": {
+      "post": {
+        "tags": [
+          "reverse_base_002"
+        ],
+        "summary": "通用 /Action/call 调用入口",
+        "operationId": "actionCall",
+        "description": "所有页面内 API 调用都通过该路径提交 `{func_name, action, param}`。下方 `/Action/call/_operations/*` 路径是逐项文档展示路径，实际调用仍固定使用本路径。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionCallRequest"
+              },
+              "examples": {
+                "show": {
+                  "summary": "只读调用示例",
+                  "value": {
+                    "func_name": "wan",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call/_operations/getFtpConfig": {
+      "post": {
+        "tags": [
+          "reverse_advanced_016"
+        ],
+        "summary": "获取FTP服务配置",
+        "operationId": "call_getFtpConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/advanced-service/ftp-config`\n- 来源文件: `advanced/advanced-ftp-server.json`\n- func_name: `ftp_server`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ftp_server"
+                    ],
+                    "example": "ftp_server"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ftp_server/show",
+                  "value": {
+                    "func_name": "ftp_server",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ftp_server",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-ftp-server.json",
+          "method": "get",
+          "path": "/api/v4.0/advanced-service/ftp-config",
+          "operationId": "getFtpConfig",
+          "summary": "获取FTP服务配置"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateFtpConfig": {
+      "post": {
+        "tags": [
+          "reverse_advanced_016"
+        ],
+        "summary": "更新FTP服务配置",
+        "operationId": "call_updateFtpConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/advanced-service/ftp-config`\n- 来源文件: `advanced/advanced-ftp-server.json`\n- func_name: `ftp_server`\n- action: `save`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ftp_server"
+                    ],
+                    "example": "ftp_server"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "save"
+                    ],
+                    "example": "save"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "open_ftp": 1,
+                      "ftp_port": 21,
+                      "ftp_access": 1
+                    },
+                    "default": {
+                      "open_ftp": 1,
+                      "ftp_port": 21,
+                      "ftp_access": 1
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ftp_server/save",
+                  "value": {
+                    "func_name": "ftp_server",
+                    "action": "save",
+                    "param": {
+                      "open_ftp": 1,
+                      "ftp_port": 21,
+                      "ftp_access": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ftp_server",
+        "x-ikuai-action": "save",
+        "x-ikuai-param-example": {
+          "open_ftp": 1,
+          "ftp_port": 21,
+          "ftp_access": 1
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-ftp-server.json",
+          "method": "put",
+          "path": "/api/v4.0/advanced-service/ftp-config",
+          "operationId": "updateFtpConfig",
+          "summary": "更新FTP服务配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listFtpUsers": {
+      "post": {
+        "tags": [
+          "reverse_advanced_016"
+        ],
+        "summary": "获取FTP用户列表",
+        "operationId": "call_listFtpUsers",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/advanced-service/ftp-users`\n- 来源文件: `advanced/advanced-ftp-server.json`\n- func_name: `ftp_server`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ftp_server"
+                    ],
+                    "example": "ftp_server"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ftp_server/show",
+                  "value": {
+                    "func_name": "ftp_server",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ftp_server",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-ftp-server.json",
+          "method": "get",
+          "path": "/api/v4.0/advanced-service/ftp-users",
+          "operationId": "listFtpUsers",
+          "summary": "获取FTP用户列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createFtpUser": {
+      "post": {
+        "tags": [
+          "reverse_advanced_016"
+        ],
+        "summary": "新增FTP用户",
+        "operationId": "call_createFtpUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/advanced-service/ftp-users`\n- 来源文件: `advanced/advanced-ftp-server.json`\n- func_name: `ftp_server`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ftp_server"
+                    ],
+                    "example": "ftp_server"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "permission": "rw",
+                      "home_dir": "/test-001",
+                      "upload": 0,
+                      "download": 0
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "permission": "rw",
+                      "home_dir": "/test-001",
+                      "upload": 0,
+                      "download": 0
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ftp_server/add",
+                  "value": {
+                    "func_name": "ftp_server",
+                    "action": "add",
+                    "param": {
+                      "enabled": "no",
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "permission": "rw",
+                      "home_dir": "/test-001",
+                      "upload": 0,
+                      "download": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ftp_server",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "username": "codex_test_user",
+          "passwd": "codex_Test_123",
+          "permission": "rw",
+          "home_dir": "/test-001",
+          "upload": 0,
+          "download": 0
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-ftp-server.json",
+          "method": "post",
+          "path": "/api/v4.0/advanced-service/ftp-users",
+          "operationId": "createFtpUser",
+          "summary": "新增FTP用户"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listHttpServerUsers": {
+      "post": {
+        "tags": [
+          "reverse_advanced_017"
+        ],
+        "summary": "获取HTTP服务器列表",
+        "operationId": "call_listHttpServerUsers",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/advanced-service/http-users`\n- 来源文件: `advanced/advanced-http-server.json`\n- func_name: `http_server`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "http_server"
+                    ],
+                    "example": "http_server"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "http_server/show",
+                  "value": {
+                    "func_name": "http_server",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "http_server",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-http-server.json",
+          "method": "get",
+          "path": "/api/v4.0/advanced-service/http-users",
+          "operationId": "listHttpServerUsers",
+          "summary": "获取HTTP服务器列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createHttpServerUser": {
+      "post": {
+        "tags": [
+          "reverse_advanced_017"
+        ],
+        "summary": "创建HTTP服务器",
+        "operationId": "call_createHttpServerUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/advanced-service/http-users`\n- 来源文件: `advanced/advanced-http-server.json`\n- func_name: `http_server`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "http_server"
+                    ],
+                    "example": "http_server"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "http_port": 8888,
+                      "ssl_on": 0,
+                      "autoindex": 0,
+                      "download": 0,
+                      "home_dir": "/test-001",
+                      "access": 1
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "http_port": 8888,
+                      "ssl_on": 0,
+                      "autoindex": 0,
+                      "download": 0,
+                      "home_dir": "/test-001",
+                      "access": 1
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "http_server/add",
+                  "value": {
+                    "func_name": "http_server",
+                    "action": "add",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "http_port": 8888,
+                      "ssl_on": 0,
+                      "autoindex": 0,
+                      "download": 0,
+                      "home_dir": "/test-001",
+                      "access": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "http_server",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "http_port": 8888,
+          "ssl_on": 0,
+          "autoindex": 0,
+          "download": 0,
+          "home_dir": "/test-001",
+          "access": 1
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-http-server.json",
+          "method": "post",
+          "path": "/api/v4.0/advanced-service/http-users",
+          "operationId": "createHttpServerUser",
+          "summary": "创建HTTP服务器"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getSambaConfig": {
+      "post": {
+        "tags": [
+          "reverse_advanced_037"
+        ],
+        "summary": "获取Samba服务基础配置",
+        "operationId": "call_getSambaConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/advanced-service/samba-config`\n- 来源文件: `advanced/advanced-samba.json`\n- func_name: `smbd`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "smbd"
+                    ],
+                    "example": "smbd"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data"
+                    },
+                    "default": {
+                      "TYPE": "data"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "smbd/show",
+                  "value": {
+                    "func_name": "smbd",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "smbd",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data"
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-samba.json",
+          "method": "get",
+          "path": "/api/v4.0/advanced-service/samba-config",
+          "operationId": "getSambaConfig",
+          "summary": "获取Samba服务基础配置"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateSambaConfig": {
+      "post": {
+        "tags": [
+          "reverse_advanced_037"
+        ],
+        "summary": "更新Samba服务基础配置",
+        "operationId": "call_updateSambaConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/advanced-service/samba-config`\n- 来源文件: `advanced/advanced-samba.json`\n- func_name: `smbd`\n- action: `save`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "smbd"
+                    ],
+                    "example": "smbd"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "save"
+                    ],
+                    "example": "save"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "workgroup": "WORKGROUP",
+                      "wsdd2": 1,
+                      "access": 1
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "workgroup": "WORKGROUP",
+                      "wsdd2": 1,
+                      "access": 1
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "smbd/save",
+                  "value": {
+                    "func_name": "smbd",
+                    "action": "save",
+                    "param": {
+                      "enabled": "no",
+                      "workgroup": "WORKGROUP",
+                      "wsdd2": 1,
+                      "access": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "smbd",
+        "x-ikuai-action": "save",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "workgroup": "WORKGROUP",
+          "wsdd2": 1,
+          "access": 1
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-samba.json",
+          "method": "put",
+          "path": "/api/v4.0/advanced-service/samba-config",
+          "operationId": "updateSambaConfig",
+          "summary": "更新Samba服务基础配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listSambaUsers": {
+      "post": {
+        "tags": [
+          "reverse_advanced_037"
+        ],
+        "summary": "获取Samba用户列表",
+        "operationId": "call_listSambaUsers",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/advanced-service/samba-users`\n- 来源文件: `advanced/advanced-samba.json`\n- func_name: `smbd`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "smbd"
+                    ],
+                    "example": "smbd"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "dir_total,dir",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "dir_total,dir",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "smbd/show",
+                  "value": {
+                    "func_name": "smbd",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "dir_total,dir",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "smbd",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "dir_total,dir",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-samba.json",
+          "method": "get",
+          "path": "/api/v4.0/advanced-service/samba-users",
+          "operationId": "listSambaUsers",
+          "summary": "获取Samba用户列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createSambaUser": {
+      "post": {
+        "tags": [
+          "reverse_advanced_037"
+        ],
+        "summary": "创建Samba用户",
+        "operationId": "call_createSambaUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/advanced-service/samba-users`\n- 来源文件: `advanced/advanced-samba.json`\n- func_name: `smbd`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "smbd"
+                    ],
+                    "example": "smbd"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "name": "codex_test",
+                      "perm": "rw",
+                      "home_dir": "/test-001",
+                      "guest": "yes",
+                      "browseable": ""
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "name": "codex_test",
+                      "perm": "rw",
+                      "home_dir": "/test-001",
+                      "guest": "yes",
+                      "browseable": ""
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "smbd/add",
+                  "value": {
+                    "func_name": "smbd",
+                    "action": "add",
+                    "param": {
+                      "enabled": "no",
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "name": "codex_test",
+                      "perm": "rw",
+                      "home_dir": "/test-001",
+                      "guest": "yes",
+                      "browseable": ""
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "smbd",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "username": "codex_test_user",
+          "passwd": "codex_Test_123",
+          "name": "codex_test",
+          "perm": "rw",
+          "home_dir": "/test-001",
+          "guest": "yes",
+          "browseable": ""
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-samba.json",
+          "method": "post",
+          "path": "/api/v4.0/advanced-service/samba-users",
+          "operationId": "createSambaUser",
+          "summary": "创建Samba用户"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getSnmpdConfig": {
+      "post": {
+        "tags": [
+          "reverse_advanced_036"
+        ],
+        "summary": "获取SNMP服务配置",
+        "operationId": "call_getSnmpdConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/advanced-service/snmpd-config`\n- 来源文件: `advanced/advanced-snmpd.json`\n- func_name: `netsnmp`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "netsnmp"
+                    ],
+                    "example": "netsnmp"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data"
+                    },
+                    "default": {
+                      "TYPE": "data"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "netsnmp/show",
+                  "value": {
+                    "func_name": "netsnmp",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "netsnmp",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data"
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-snmpd.json",
+          "method": "get",
+          "path": "/api/v4.0/advanced-service/snmpd-config",
+          "operationId": "getSnmpdConfig",
+          "summary": "获取SNMP服务配置"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateSnmpdConfig": {
+      "post": {
+        "tags": [
+          "reverse_advanced_036"
+        ],
+        "summary": "更新SNMP服务配置",
+        "operationId": "call_updateSnmpdConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/advanced-service/snmpd-config`\n- 来源文件: `advanced/advanced-snmpd.json`\n- func_name: `netsnmp`\n- action: `save`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "netsnmp"
+                    ],
+                    "example": "netsnmp"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "save"
+                    ],
+                    "example": "save"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "listen_port": 161,
+                      "syslocation": "",
+                      "syscontact": "",
+                      "sysname": "",
+                      "version": 2,
+                      "community": "public",
+                      "source": "",
+                      "rw": "ro",
+                      "username": "codex_test_user",
+                      "security": "authNoPriv",
+                      "auth_proto": "",
+                      "auth_pass": "",
+                      "priv_proto": "",
+                      "priv_pass": ""
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "listen_port": 161,
+                      "syslocation": "",
+                      "syscontact": "",
+                      "sysname": "",
+                      "version": 2,
+                      "community": "public",
+                      "source": "",
+                      "rw": "ro",
+                      "username": "codex_test_user",
+                      "security": "authNoPriv",
+                      "auth_proto": "",
+                      "auth_pass": "",
+                      "priv_proto": "",
+                      "priv_pass": ""
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "netsnmp/save",
+                  "value": {
+                    "func_name": "netsnmp",
+                    "action": "save",
+                    "param": {
+                      "enabled": "no",
+                      "listen_port": 161,
+                      "syslocation": "",
+                      "syscontact": "",
+                      "sysname": "",
+                      "version": 2,
+                      "community": "public",
+                      "source": "",
+                      "rw": "ro",
+                      "username": "codex_test_user",
+                      "security": "authNoPriv",
+                      "auth_proto": "",
+                      "auth_pass": "",
+                      "priv_proto": "",
+                      "priv_pass": ""
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "netsnmp",
+        "x-ikuai-action": "save",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "listen_port": 161,
+          "syslocation": "",
+          "syscontact": "",
+          "sysname": "",
+          "version": 2,
+          "community": "public",
+          "source": "",
+          "rw": "ro",
+          "username": "codex_test_user",
+          "security": "authNoPriv",
+          "auth_proto": "",
+          "auth_pass": "",
+          "priv_proto": "",
+          "priv_pass": ""
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-snmpd.json",
+          "method": "put",
+          "path": "/api/v4.0/advanced-service/snmpd-config",
+          "operationId": "updateSnmpdConfig",
+          "summary": "更新SNMP服务配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteFtpUser": {
+      "post": {
+        "tags": [
+          "reverse_advanced_016"
+        ],
+        "summary": "删除FTP用户",
+        "operationId": "call_deleteFtpUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/advanced-service/ftp-users/{id}`\n- 来源文件: `advanced/advanced-ftp-server.json`\n- func_name: `ftp_server`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ftp_server"
+                    ],
+                    "example": "ftp_server"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ftp_server/del",
+                  "value": {
+                    "func_name": "ftp_server",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ftp_server",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-ftp-server.json",
+          "method": "delete",
+          "path": "/api/v4.0/advanced-service/ftp-users/{id}",
+          "operationId": "deleteFtpUser",
+          "summary": "删除FTP用户"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/toggleFtpUser": {
+      "post": {
+        "tags": [
+          "reverse_advanced_016"
+        ],
+        "summary": "启用/停用FTP用户",
+        "operationId": "call_toggleFtpUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PATCH /api/v4.0/advanced-service/ftp-users/{id}`\n- 来源文件: `advanced/advanced-ftp-server.json`\n- func_name: `ftp_server`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ftp_server"
+                    ],
+                    "example": "ftp_server"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ftp_server/edit",
+                  "value": {
+                    "func_name": "ftp_server",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ftp_server",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-ftp-server.json",
+          "method": "patch",
+          "path": "/api/v4.0/advanced-service/ftp-users/{id}",
+          "operationId": "toggleFtpUser",
+          "summary": "启用/停用FTP用户"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/updateFtpUser": {
+      "post": {
+        "tags": [
+          "reverse_advanced_016"
+        ],
+        "summary": "更新FTP用户",
+        "operationId": "call_updateFtpUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/advanced-service/ftp-users/{id}`\n- 来源文件: `advanced/advanced-ftp-server.json`\n- func_name: `ftp_server`\n- action: `save`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ftp_server"
+                    ],
+                    "example": "ftp_server"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "save"
+                    ],
+                    "example": "save"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "permission": "rw",
+                      "home_dir": "/test-001",
+                      "upload": 0,
+                      "download": 0,
+                      "tagname": "codex_test",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "permission": "rw",
+                      "home_dir": "/test-001",
+                      "upload": 0,
+                      "download": 0,
+                      "tagname": "codex_test",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ftp_server/save",
+                  "value": {
+                    "func_name": "ftp_server",
+                    "action": "save",
+                    "param": {
+                      "enabled": "no",
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "permission": "rw",
+                      "home_dir": "/test-001",
+                      "upload": 0,
+                      "download": 0,
+                      "tagname": "codex_test",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ftp_server",
+        "x-ikuai-action": "save",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "username": "codex_test_user",
+          "passwd": "codex_Test_123",
+          "permission": "rw",
+          "home_dir": "/test-001",
+          "upload": 0,
+          "download": 0,
+          "tagname": "codex_test",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-ftp-server.json",
+          "method": "put",
+          "path": "/api/v4.0/advanced-service/ftp-users/{id}",
+          "operationId": "updateFtpUser",
+          "summary": "更新FTP用户"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteHttpServerUser": {
+      "post": {
+        "tags": [
+          "reverse_advanced_017"
+        ],
+        "summary": "删除HTTP服务器",
+        "operationId": "call_deleteHttpServerUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/advanced-service/http-users/{id}`\n- 来源文件: `advanced/advanced-http-server.json`\n- func_name: `http_server`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "http_server"
+                    ],
+                    "example": "http_server"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "http_server/del",
+                  "value": {
+                    "func_name": "http_server",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "http_server",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-http-server.json",
+          "method": "delete",
+          "path": "/api/v4.0/advanced-service/http-users/{id}",
+          "operationId": "deleteHttpServerUser",
+          "summary": "删除HTTP服务器"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/patchHttpServerUser": {
+      "post": {
+        "tags": [
+          "reverse_advanced_017"
+        ],
+        "summary": "启用/停用HTTP服务器",
+        "operationId": "call_patchHttpServerUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PATCH /api/v4.0/advanced-service/http-users/{id}`\n- 来源文件: `advanced/advanced-http-server.json`\n- func_name: `http_server`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "http_server"
+                    ],
+                    "example": "http_server"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "http_server/edit",
+                  "value": {
+                    "func_name": "http_server",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "http_server",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-http-server.json",
+          "method": "patch",
+          "path": "/api/v4.0/advanced-service/http-users/{id}",
+          "operationId": "patchHttpServerUser",
+          "summary": "启用/停用HTTP服务器"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/updateHttpServerUser": {
+      "post": {
+        "tags": [
+          "reverse_advanced_017"
+        ],
+        "summary": "更新HTTP服务器",
+        "operationId": "call_updateHttpServerUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/advanced-service/http-users/{id}`\n- 来源文件: `advanced/advanced-http-server.json`\n- func_name: `http_server`\n- action: `save`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "http_server"
+                    ],
+                    "example": "http_server"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "save"
+                    ],
+                    "example": "save"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "http_port": 8888,
+                      "server_name": "",
+                      "ssl_on": 0,
+                      "autoindex": 0,
+                      "download": 0,
+                      "home_dir": "/test-001",
+                      "access": 1,
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "http_port": 8888,
+                      "server_name": "",
+                      "ssl_on": 0,
+                      "autoindex": 0,
+                      "download": 0,
+                      "home_dir": "/test-001",
+                      "access": 1,
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "http_server/save",
+                  "value": {
+                    "func_name": "http_server",
+                    "action": "save",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "http_port": 8888,
+                      "server_name": "",
+                      "ssl_on": 0,
+                      "autoindex": 0,
+                      "download": 0,
+                      "home_dir": "/test-001",
+                      "access": 1,
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "http_server",
+        "x-ikuai-action": "save",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "http_port": 8888,
+          "server_name": "",
+          "ssl_on": 0,
+          "autoindex": 0,
+          "download": 0,
+          "home_dir": "/test-001",
+          "access": 1,
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-http-server.json",
+          "method": "put",
+          "path": "/api/v4.0/advanced-service/http-users/{id}",
+          "operationId": "updateHttpServerUser",
+          "summary": "更新HTTP服务器"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteSambaUser": {
+      "post": {
+        "tags": [
+          "reverse_advanced_037"
+        ],
+        "summary": "删除Samba用户",
+        "operationId": "call_deleteSambaUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/advanced-service/samba-users/{id}`\n- 来源文件: `advanced/advanced-samba.json`\n- func_name: `smbd`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "smbd"
+                    ],
+                    "example": "smbd"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "smbd/del",
+                  "value": {
+                    "func_name": "smbd",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "smbd",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-samba.json",
+          "method": "delete",
+          "path": "/api/v4.0/advanced-service/samba-users/{id}",
+          "operationId": "deleteSambaUser",
+          "summary": "删除Samba用户"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/patchSambaUser": {
+      "post": {
+        "tags": [
+          "reverse_advanced_037"
+        ],
+        "summary": "启用/停用Samba用户",
+        "operationId": "call_patchSambaUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PATCH /api/v4.0/advanced-service/samba-users/{id}`\n- 来源文件: `advanced/advanced-samba.json`\n- func_name: `smbd`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "smbd"
+                    ],
+                    "example": "smbd"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "smbd/edit",
+                  "value": {
+                    "func_name": "smbd",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "smbd",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-samba.json",
+          "method": "patch",
+          "path": "/api/v4.0/advanced-service/samba-users/{id}",
+          "operationId": "patchSambaUser",
+          "summary": "启用/停用Samba用户"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/updateSambaUser": {
+      "post": {
+        "tags": [
+          "reverse_advanced_037"
+        ],
+        "summary": "更新Samba用户",
+        "operationId": "call_updateSambaUser",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/advanced-service/samba-users/{id}`\n- 来源文件: `advanced/advanced-samba.json`\n- func_name: `smbd`\n- action: `save`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "smbd"
+                    ],
+                    "example": "smbd"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "save"
+                    ],
+                    "example": "save"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "name": "codex_test",
+                      "perm": "rw",
+                      "guest": "yes",
+                      "home_dir": "/test-001",
+                      "browseable": "",
+                      "tagname": "codex_test",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "name": "codex_test",
+                      "perm": "rw",
+                      "guest": "yes",
+                      "home_dir": "/test-001",
+                      "browseable": "",
+                      "tagname": "codex_test",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "smbd/save",
+                  "value": {
+                    "func_name": "smbd",
+                    "action": "save",
+                    "param": {
+                      "enabled": "no",
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "name": "codex_test",
+                      "perm": "rw",
+                      "guest": "yes",
+                      "home_dir": "/test-001",
+                      "browseable": "",
+                      "tagname": "codex_test",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "smbd",
+        "x-ikuai-action": "save",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "username": "codex_test_user",
+          "passwd": "codex_Test_123",
+          "name": "codex_test",
+          "perm": "rw",
+          "guest": "yes",
+          "home_dir": "/test-001",
+          "browseable": "",
+          "tagname": "codex_test",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "advanced/advanced-samba.json",
+          "method": "put",
+          "path": "/api/v4.0/advanced-service/samba-users/{id}",
+          "operationId": "updateSambaUser",
+          "summary": "更新Samba用户"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "IkuaiSessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessid",
+        "description": "通过 `/Action/login` 建立的浏览器会话 Cookie。不同版本 Cookie 名称可能不同，客户端应复用登录会话。"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "passwd",
+          "pass"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "登录用户名"
+          },
+          "passwd": {
+            "type": "string",
+            "description": "密码 MD5 值"
+          },
+          "pass": {
+            "type": "string",
+            "description": "密码 MD5 值，前端登录同时发送该字段"
+          },
+          "remember_password": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallRequest": {
+        "type": "object",
+        "required": [
+          "func_name",
+          "action",
+          "param"
+        ],
+        "properties": {
+          "func_name": {
+            "type": "string",
+            "description": "爱快前端模块函数名"
+          },
+          "action": {
+            "type": "string",
+            "description": "爱快前端动作名"
+          },
+          "param": {
+            "type": "object",
+            "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallResponse": {
+        "type": "object",
+        "description": "爱快 `/Action/call` 返回结构。不同模块可能使用 `results` 或 `Data`，业务码可能在 `code` 或 `Result`。",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "新版业务码，0 通常表示成功"
+          },
+          "message": {
+            "type": "string",
+            "description": "新版业务消息"
+          },
+          "Result": {
+            "type": "integer",
+            "description": "旧版业务码，10000/30000 常见成功值"
+          },
+          "ErrMsg": {
+            "type": "string",
+            "description": "旧版业务消息"
+          },
+          "results": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "Data": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "Result": {
+            "type": "integer"
+          },
+          "ErrMsg": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "responses": {
+      "LoginResponse": {
+        "description": "登录响应。成功后客户端需要保留 Cookie。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "ActionCallResponse": {
+        "description": "Action/call 响应。HTTP 200 不代表业务成功，需要检查 `code`/`Result`。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未登录或会话失效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "访问被拒绝。设备管理访问配置未开放 HTTP 时可能返回 403；部分模块也可能业务返回 Access denied。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-ikuai-generated-at": "2026-06-07T16:52:23.965302+00:00",
+  "x-ikuai-source": {
+    "docs_dir": "ikuai-doc",
+    "coverage_report": "test-results/ikuai-browser-account-api-coverage.zh-CN.json",
+    "documented_operations": 460,
+    "generated_operation_paths": 460
+  },
+  "x-tagGroups": [
+    {
+      "name": "会话与通用调用",
+      "tags": [
+        "reverse_base_001",
+        "reverse_base_002"
+      ]
+    },
+    {
+      "name": "高级服务",
+      "tags": [
+        "reverse_advanced_016",
+        "reverse_advanced_017",
+        "reverse_advanced_036",
+        "reverse_advanced_037"
+      ]
+    }
+  ]
+}

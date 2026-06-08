@@ -1,0 +1,5536 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "爱快逆向 API - 系统",
+    "version": "1.0.0",
+    "license": {
+      "name": "内部测试文档",
+      "url": "http://192.168.9.1/"
+    },
+    "description": "浏览器账密模式 `/Action/call` 逆向 API，当前分组：系统。\n\n页面内真实调用仍然走 `/Action/call`；`/Action/call/_operations/*` 只是 OpenAPI 展示用路径。\n\n为避免 Redoc 单页一次性加载全部逆向接口导致浏览器 heap 过高，部署版按分类拆分。"
+  },
+  "servers": [
+    {
+      "url": "http://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTP 地址"
+    },
+    {
+      "url": "https://192.168.9.1",
+      "description": "爱快默认 LAN 侧 HTTPS 地址"
+    },
+    {
+      "url": "http://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.202",
+      "description": "本次 VMware 测试环境 LAN1"
+    },
+    {
+      "url": "http://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1 HTTP"
+    },
+    {
+      "url": "https://192.168.99.201",
+      "description": "本次 VMware 测试环境 WAN1"
+    }
+  ],
+  "tags": [
+    {
+      "name": "reverse_base_001",
+      "x-displayName": "会话",
+      "description": "登录和会话建立"
+    },
+    {
+      "name": "reverse_base_002",
+      "x-displayName": "通用调用",
+      "description": "/Action/call 通用入口"
+    },
+    {
+      "name": "reverse_system_005",
+      "x-displayName": "ALG应用层网关管理API",
+      "description": "来源分类: system"
+    },
+    {
+      "name": "reverse_system_007",
+      "x-displayName": "CPU频率管理API",
+      "description": "来源分类: system"
+    },
+    {
+      "name": "reverse_system_043",
+      "x-displayName": "VRRP热备管理API",
+      "description": "来源分类: system"
+    },
+    {
+      "name": "reverse_system_046",
+      "x-displayName": "WEB登录账号与用户组管理API",
+      "description": "来源分类: system"
+    },
+    {
+      "name": "reverse_system_051",
+      "x-displayName": "内核参数配置API",
+      "description": "来源分类: system"
+    },
+    {
+      "name": "reverse_system_081",
+      "x-displayName": "系统固件升级API",
+      "description": "来源分类: system"
+    },
+    {
+      "name": "reverse_system_082",
+      "x-displayName": "系统基础设置API",
+      "description": "来源分类: system"
+    },
+    {
+      "name": "reverse_system_083",
+      "x-displayName": "系统备份管理API",
+      "description": "来源分类: system"
+    },
+    {
+      "name": "reverse_system_084",
+      "x-displayName": "系统文件管理API",
+      "description": "来源分类: system"
+    },
+    {
+      "name": "reverse_system_086",
+      "x-displayName": "系统磁盘信息API",
+      "description": "来源分类: system"
+    },
+    {
+      "name": "reverse_system_087",
+      "x-displayName": "系统重启计划管理API",
+      "description": "来源分类: system"
+    },
+    {
+      "name": "reverse_system_097",
+      "x-displayName": "远程访问配置API",
+      "description": "来源分类: system"
+    }
+  ],
+  "paths": {
+    "/Action/login": {
+      "post": {
+        "tags": [
+          "reverse_base_001"
+        ],
+        "summary": "登录并建立浏览器 Cookie 会话",
+        "operationId": "login",
+        "description": "使用用户名和密码 MD5 登录。登录成功后，后续 `/Action/call` 依赖同一会话 Cookie。浏览器 API 可走 HTTP 或 HTTPS，实际是否允许 HTTP 取决于设备管理访问配置。",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "examples": {
+                "login": {
+                  "summary": "登录请求示例",
+                  "value": {
+                    "username": "admin",
+                    "passwd": "md5(password)",
+                    "pass": "md5(password)",
+                    "remember_password": true
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/LoginResponse"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call": {
+      "post": {
+        "tags": [
+          "reverse_base_002"
+        ],
+        "summary": "通用 /Action/call 调用入口",
+        "operationId": "actionCall",
+        "description": "所有页面内 API 调用都通过该路径提交 `{func_name, action, param}`。下方 `/Action/call/_operations/*` 路径是逐项文档展示路径，实际调用仍固定使用本路径。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionCallRequest"
+              },
+              "examples": {
+                "show": {
+                  "summary": "只读调用示例",
+                  "value": {
+                    "func_name": "wan",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        }
+      }
+    },
+    "/Action/call/_operations/getAlgConfig": {
+      "post": {
+        "tags": [
+          "reverse_system_005"
+        ],
+        "summary": "获取ALG配置",
+        "operationId": "call_getAlgConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/alg`\n- 来源文件: `system/system-alg.json`\n- func_name: `alg`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "alg"
+                    ],
+                    "example": "alg"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data"
+                    },
+                    "default": {
+                      "TYPE": "data"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "alg/show",
+                  "value": {
+                    "func_name": "alg",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "alg",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-alg.json",
+          "method": "get",
+          "path": "/api/v4.0/system/alg",
+          "operationId": "getAlgConfig",
+          "summary": "获取ALG配置"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateAlgConfig": {
+      "post": {
+        "tags": [
+          "reverse_system_005"
+        ],
+        "summary": "更新ALG配置",
+        "operationId": "call_updateAlgConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/system/alg`\n- 来源文件: `system/system-alg.json`\n- func_name: `alg`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "alg"
+                    ],
+                    "example": "alg"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "support_ftp": 1,
+                      "support_tftp": 1,
+                      "support_sip": 1,
+                      "support_h323": 1,
+                      "ftp_ports": "2121",
+                      "sip_ports": "",
+                      "tftp_ports": ""
+                    },
+                    "default": {
+                      "support_ftp": 1,
+                      "support_tftp": 1,
+                      "support_sip": 1,
+                      "support_h323": 1,
+                      "ftp_ports": "2121",
+                      "sip_ports": "",
+                      "tftp_ports": ""
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "alg/edit",
+                  "value": {
+                    "func_name": "alg",
+                    "action": "edit",
+                    "param": {
+                      "support_ftp": 1,
+                      "support_tftp": 1,
+                      "support_sip": 1,
+                      "support_h323": 1,
+                      "ftp_ports": "2121",
+                      "sip_ports": "",
+                      "tftp_ports": ""
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "alg",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "support_ftp": 1,
+          "support_tftp": 1,
+          "support_sip": 1,
+          "support_h323": 1,
+          "ftp_ports": "2121",
+          "sip_ports": "",
+          "tftp_ports": ""
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-alg.json",
+          "method": "put",
+          "path": "/api/v4.0/system/alg",
+          "operationId": "updateAlgConfig",
+          "summary": "更新ALG配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteBackupSnapshot": {
+      "post": {
+        "tags": [
+          "reverse_system_083"
+        ],
+        "summary": "删除备份文件",
+        "operationId": "call_deleteBackupSnapshot",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/system/backup`\n- 来源文件: `system/system-backup.json`\n- func_name: `backup`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "backup"
+                    ],
+                    "example": "backup"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "backup/del",
+                  "value": {
+                    "func_name": "backup",
+                    "action": "del",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "backup",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "system/system-backup.json",
+          "method": "delete",
+          "path": "/api/v4.0/system/backup",
+          "operationId": "deleteBackupSnapshot",
+          "summary": "删除备份文件"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getBackupSnapshots": {
+      "post": {
+        "tags": [
+          "reverse_system_083"
+        ],
+        "summary": "获取备份信息",
+        "operationId": "call_getBackupSnapshots",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/backup`\n- 来源文件: `system/system-backup.json`\n- func_name: `backup`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "backup"
+                    ],
+                    "example": "backup"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "backup/show",
+                  "value": {
+                    "func_name": "backup",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "backup",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-backup.json",
+          "method": "get",
+          "path": "/api/v4.0/system/backup",
+          "operationId": "getBackupSnapshots",
+          "summary": "获取备份信息"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createBackupSnapshot": {
+      "post": {
+        "tags": [
+          "reverse_system_083"
+        ],
+        "summary": "手动备份配置",
+        "operationId": "call_createBackupSnapshot",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/system/backup`\n- 来源文件: `system/system-backup.json`\n- func_name: `backup`\n- action: `backup`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "backup"
+                    ],
+                    "example": "backup"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "backup"
+                    ],
+                    "example": "backup"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "backup/backup",
+                  "value": {
+                    "func_name": "backup",
+                    "action": "backup",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "backup",
+        "x-ikuai-action": "backup",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "system/system-backup.json",
+          "method": "post",
+          "path": "/api/v4.0/system/backup",
+          "operationId": "createBackupSnapshot",
+          "summary": "手动备份配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getBackupSettings": {
+      "post": {
+        "tags": [
+          "reverse_system_083"
+        ],
+        "summary": "获取自动备份策略",
+        "operationId": "call_getBackupSettings",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/backup-auto`\n- 来源文件: `system/system-backup.json`\n- func_name: `backup`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "backup"
+                    ],
+                    "example": "backup"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "backup/show",
+                  "value": {
+                    "func_name": "backup",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "backup",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-backup.json",
+          "method": "get",
+          "path": "/api/v4.0/system/backup-auto",
+          "operationId": "getBackupSettings",
+          "summary": "获取自动备份策略"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/saveBackupSettings": {
+      "post": {
+        "tags": [
+          "reverse_system_083"
+        ],
+        "summary": "保存自动备份策略",
+        "operationId": "call_saveBackupSettings",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/system/backup-auto`\n- 来源文件: `system/system-backup.json`\n- func_name: `backup`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "backup"
+                    ],
+                    "example": "backup"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": 1,
+                      "enabled": "no",
+                      "strategy": "week",
+                      "time": "08:00",
+                      "cycle_time": "135",
+                      "valid_days": 30
+                    },
+                    "default": {
+                      "id": 1,
+                      "enabled": "no",
+                      "strategy": "week",
+                      "time": "08:00",
+                      "cycle_time": "135",
+                      "valid_days": 30
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "backup/edit",
+                  "value": {
+                    "func_name": "backup",
+                    "action": "edit",
+                    "param": {
+                      "id": 1,
+                      "enabled": "no",
+                      "strategy": "week",
+                      "time": "08:00",
+                      "cycle_time": "135",
+                      "valid_days": 30
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "backup",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "id": 1,
+          "enabled": "no",
+          "strategy": "week",
+          "time": "08:00",
+          "cycle_time": "135",
+          "valid_days": 30
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-backup.json",
+          "method": "put",
+          "path": "/api/v4.0/system/backup-auto",
+          "operationId": "saveBackupSettings",
+          "summary": "保存自动备份策略"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/restoreBackupSnapshot": {
+      "post": {
+        "tags": [
+          "reverse_system_083"
+        ],
+        "summary": "恢复备份",
+        "operationId": "call_restoreBackupSnapshot",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/system/backup:restore`\n- 来源文件: `system/system-backup.json`\n- func_name: `backup`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "backup"
+                    ],
+                    "example": "backup"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "srcfile": "codex_missing.bak",
+                      "restore_type": 0,
+                      "sync_bind_cloud": 0,
+                      "cloud_comment": "branch-office-router"
+                    },
+                    "default": {
+                      "srcfile": "codex_missing.bak",
+                      "restore_type": 0,
+                      "sync_bind_cloud": 0,
+                      "cloud_comment": "branch-office-router"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "backup/add",
+                  "value": {
+                    "func_name": "backup",
+                    "action": "add",
+                    "param": {
+                      "srcfile": "codex_missing.bak",
+                      "restore_type": 0,
+                      "sync_bind_cloud": 0,
+                      "cloud_comment": "branch-office-router"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "backup",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "srcfile": "codex_missing.bak",
+          "restore_type": 0,
+          "sync_bind_cloud": 0,
+          "cloud_comment": "branch-office-router"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-backup.json",
+          "method": "post",
+          "path": "/api/v4.0/system/backup:restore",
+          "operationId": "restoreBackupSnapshot",
+          "summary": "恢复备份"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getSystemBasicConfig": {
+      "post": {
+        "tags": [
+          "reverse_system_082"
+        ],
+        "summary": "获取系统基础设置",
+        "operationId": "call_getSystemBasicConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/basic/config`\n- 来源文件: `system/system-basic.json`\n- func_name: `basic`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "basic"
+                    ],
+                    "example": "basic"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data"
+                    },
+                    "default": {
+                      "TYPE": "data"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "basic/show",
+                  "value": {
+                    "func_name": "basic",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "basic",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-basic.json",
+          "method": "get",
+          "path": "/api/v4.0/system/basic/config",
+          "operationId": "getSystemBasicConfig",
+          "summary": "获取系统基础设置"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateSystemBasicConfig": {
+      "post": {
+        "tags": [
+          "reverse_system_082"
+        ],
+        "summary": "更新系统基础设置",
+        "operationId": "call_updateSystemBasicConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/system/basic/config`\n- 来源文件: `system/system-basic.json`\n- func_name: `basic`\n- action: `save`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "basic"
+                    ],
+                    "example": "basic"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "save"
+                    ],
+                    "example": "save"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "hostname": "codex_test",
+                      "language": 1,
+                      "time_zone": 8,
+                      "time_zone_full": "0800",
+                      "switch_nat": 1,
+                      "switch_ntp": 1,
+                      "switch_ntpd": 0,
+                      "switch_ntpserver": 0,
+                      "ntpserver_list": "",
+                      "ntp_sync_cycle": 60,
+                      "link_mode": 0,
+                      "lan_nat": 1,
+                      "backport": "wan1",
+                      "listenport": "lan1",
+                      "fast_nat": 0
+                    },
+                    "default": {
+                      "hostname": "codex_test",
+                      "language": 1,
+                      "time_zone": 8,
+                      "time_zone_full": "0800",
+                      "switch_nat": 1,
+                      "switch_ntp": 1,
+                      "switch_ntpd": 0,
+                      "switch_ntpserver": 0,
+                      "ntpserver_list": "",
+                      "ntp_sync_cycle": 60,
+                      "link_mode": 0,
+                      "lan_nat": 1,
+                      "backport": "wan1",
+                      "listenport": "lan1",
+                      "fast_nat": 0
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "basic/save",
+                  "value": {
+                    "func_name": "basic",
+                    "action": "save",
+                    "param": {
+                      "hostname": "codex_test",
+                      "language": 1,
+                      "time_zone": 8,
+                      "time_zone_full": "0800",
+                      "switch_nat": 1,
+                      "switch_ntp": 1,
+                      "switch_ntpd": 0,
+                      "switch_ntpserver": 0,
+                      "ntpserver_list": "",
+                      "ntp_sync_cycle": 60,
+                      "link_mode": 0,
+                      "lan_nat": 1,
+                      "backport": "wan1",
+                      "listenport": "lan1",
+                      "fast_nat": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "basic",
+        "x-ikuai-action": "save",
+        "x-ikuai-param-example": {
+          "hostname": "codex_test",
+          "language": 1,
+          "time_zone": 8,
+          "time_zone_full": "0800",
+          "switch_nat": 1,
+          "switch_ntp": 1,
+          "switch_ntpd": 0,
+          "switch_ntpserver": 0,
+          "ntpserver_list": "",
+          "ntp_sync_cycle": 60,
+          "link_mode": 0,
+          "lan_nat": 1,
+          "backport": "wan1",
+          "listenport": "lan1",
+          "fast_nat": 0
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-basic.json",
+          "method": "put",
+          "path": "/api/v4.0/system/basic/config",
+          "operationId": "updateSystemBasicConfig",
+          "summary": "更新系统基础设置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/syncNtpTime": {
+      "post": {
+        "tags": [
+          "reverse_system_082"
+        ],
+        "summary": "立即进行NTP同步",
+        "operationId": "call_syncNtpTime",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/system/basic/ntp:sync`\n- 来源文件: `system/system-basic.json`\n- func_name: `basic`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "basic"
+                    ],
+                    "example": "basic"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "basic/add",
+                  "value": {
+                    "func_name": "basic",
+                    "action": "add",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "basic",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "system/system-basic.json",
+          "method": "post",
+          "path": "/api/v4.0/system/basic/ntp:sync",
+          "operationId": "syncNtpTime",
+          "summary": "立即进行NTP同步"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getCpuFrequency": {
+      "post": {
+        "tags": [
+          "reverse_system_007"
+        ],
+        "summary": "获取CPU实时频率",
+        "operationId": "call_getCpuFrequency",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/cpufreq`\n- 来源文件: `system/system-cpufreq.json`\n- func_name: `irqbalance`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "irqbalance"
+                    ],
+                    "example": "irqbalance"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "cpulist,freqlist,softirq,hardirq,interrupts"
+                    },
+                    "default": {
+                      "TYPE": "cpulist,freqlist,softirq,hardirq,interrupts"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "irqbalance/show",
+                  "value": {
+                    "func_name": "irqbalance",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "cpulist,freqlist,softirq,hardirq,interrupts"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "irqbalance",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "cpulist,freqlist,softirq,hardirq,interrupts"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-cpufreq.json",
+          "method": "get",
+          "path": "/api/v4.0/system/cpufreq",
+          "operationId": "getCpuFrequency",
+          "summary": "获取CPU实时频率"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getCpuFrequencyMode": {
+      "post": {
+        "tags": [
+          "reverse_system_007"
+        ],
+        "summary": "获取CPU工作模式",
+        "operationId": "call_getCpuFrequencyMode",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/cpufreq/mode`\n- 来源文件: `system/system-cpufreq.json`\n- func_name: `irqbalance`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "irqbalance"
+                    ],
+                    "example": "irqbalance"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "cpulist,freqlist,softirq,hardirq,interrupts"
+                    },
+                    "default": {
+                      "TYPE": "cpulist,freqlist,softirq,hardirq,interrupts"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "irqbalance/show",
+                  "value": {
+                    "func_name": "irqbalance",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "cpulist,freqlist,softirq,hardirq,interrupts"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "irqbalance",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "cpulist,freqlist,softirq,hardirq,interrupts"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-cpufreq.json",
+          "method": "get",
+          "path": "/api/v4.0/system/cpufreq/mode",
+          "operationId": "getCpuFrequencyMode",
+          "summary": "获取CPU工作模式"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateCpuFrequencyMode": {
+      "post": {
+        "tags": [
+          "reverse_system_007"
+        ],
+        "summary": "配置CPU工作模式",
+        "operationId": "call_updateCpuFrequencyMode",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/system/cpufreq/mode`\n- 来源文件: `system/system-cpufreq.json`\n- func_name: `irqbalance`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "irqbalance"
+                    ],
+                    "example": "irqbalance"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "turbo": 1,
+                      "mode": "performance"
+                    },
+                    "default": {
+                      "turbo": 1,
+                      "mode": "performance"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "irqbalance/edit",
+                  "value": {
+                    "func_name": "irqbalance",
+                    "action": "edit",
+                    "param": {
+                      "turbo": 1,
+                      "mode": "performance"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "irqbalance",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "turbo": 1,
+          "mode": "performance"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-cpufreq.json",
+          "method": "put",
+          "path": "/api/v4.0/system/cpufreq/mode",
+          "operationId": "updateCpuFrequencyMode",
+          "summary": "配置CPU工作模式"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getSystemDisks": {
+      "post": {
+        "tags": [
+          "reverse_system_086"
+        ],
+        "summary": "获取系统磁盘信息",
+        "operationId": "call_getSystemDisks",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/disks`\n- 来源文件: `system/system-disks.json`\n- func_name: `disk_mgmt`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "disk_mgmt"
+                    ],
+                    "example": "disk_mgmt"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data"
+                    },
+                    "default": {
+                      "TYPE": "data"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "disk_mgmt/show",
+                  "value": {
+                    "func_name": "disk_mgmt",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "disk_mgmt",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-disks.json",
+          "method": "get",
+          "path": "/api/v4.0/system/disks",
+          "operationId": "getSystemDisks",
+          "summary": "获取系统磁盘信息"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getSystemFiles": {
+      "post": {
+        "tags": [
+          "reverse_system_084"
+        ],
+        "summary": "获取文件列表",
+        "operationId": "call_getSystemFiles",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/files`\n- 来源文件: `system/system-files.json`\n- func_name: `file_mgmt`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "file_mgmt"
+                    ],
+                    "example": "file_mgmt"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "path": "/"
+                    },
+                    "default": {
+                      "path": "/"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "file_mgmt/show",
+                  "value": {
+                    "func_name": "file_mgmt",
+                    "action": "show",
+                    "param": {
+                      "path": "/"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "file_mgmt",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "path": "/"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-files.json",
+          "method": "get",
+          "path": "/api/v4.0/system/files",
+          "operationId": "getSystemFiles",
+          "summary": "获取文件列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getKernelParams": {
+      "post": {
+        "tags": [
+          "reverse_system_051"
+        ],
+        "summary": "获取内核参数配置",
+        "operationId": "call_getKernelParams",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/kernel-params`\n- 来源文件: `system/system-kernel-params.json`\n- func_name: `ik_sysctl`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ik_sysctl"
+                    ],
+                    "example": "ik_sysctl"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data"
+                    },
+                    "default": {
+                      "TYPE": "data"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ik_sysctl/show",
+                  "value": {
+                    "func_name": "ik_sysctl",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ik_sysctl",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-kernel-params.json",
+          "method": "get",
+          "path": "/api/v4.0/system/kernel-params",
+          "operationId": "getKernelParams",
+          "summary": "获取内核参数配置"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateKernelParams": {
+      "post": {
+        "tags": [
+          "reverse_system_051"
+        ],
+        "summary": "更新内核参数配置",
+        "operationId": "call_updateKernelParams",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/system/kernel-params`\n- 来源文件: `system/system-kernel-params.json`\n- func_name: `ik_sysctl`\n- action: `save`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "ik_sysctl"
+                    ],
+                    "example": "ik_sysctl"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "save"
+                    ],
+                    "example": "save"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "bbr": 0,
+                      "syn_recv_timeout": 5,
+                      "syn_send_timeout": 5,
+                      "established_timeout": 1800,
+                      "fin_wait_timeout": 10,
+                      "last_ack_timeout": 10,
+                      "close_wait_timeout": 10,
+                      "time_wait_timeout": 10,
+                      "close_timeout": 5,
+                      "udp_timeout": 10,
+                      "udp_stream_timeout": 60,
+                      "icmp_timeout": 10
+                    },
+                    "default": {
+                      "bbr": 0,
+                      "syn_recv_timeout": 5,
+                      "syn_send_timeout": 5,
+                      "established_timeout": 1800,
+                      "fin_wait_timeout": 10,
+                      "last_ack_timeout": 10,
+                      "close_wait_timeout": 10,
+                      "time_wait_timeout": 10,
+                      "close_timeout": 5,
+                      "udp_timeout": 10,
+                      "udp_stream_timeout": 60,
+                      "icmp_timeout": 10
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "ik_sysctl/save",
+                  "value": {
+                    "func_name": "ik_sysctl",
+                    "action": "save",
+                    "param": {
+                      "bbr": 0,
+                      "syn_recv_timeout": 5,
+                      "syn_send_timeout": 5,
+                      "established_timeout": 1800,
+                      "fin_wait_timeout": 10,
+                      "last_ack_timeout": 10,
+                      "close_wait_timeout": 10,
+                      "time_wait_timeout": 10,
+                      "close_timeout": 5,
+                      "udp_timeout": 10,
+                      "udp_stream_timeout": 60,
+                      "icmp_timeout": 10
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "ik_sysctl",
+        "x-ikuai-action": "save",
+        "x-ikuai-param-example": {
+          "bbr": 0,
+          "syn_recv_timeout": 5,
+          "syn_send_timeout": 5,
+          "established_timeout": 1800,
+          "fin_wait_timeout": 10,
+          "last_ack_timeout": 10,
+          "close_wait_timeout": 10,
+          "time_wait_timeout": 10,
+          "close_timeout": 5,
+          "udp_timeout": 10,
+          "udp_stream_timeout": 60,
+          "icmp_timeout": 10
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-kernel-params.json",
+          "method": "put",
+          "path": "/api/v4.0/system/kernel-params",
+          "operationId": "updateKernelParams",
+          "summary": "更新内核参数配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listRebootSchedules": {
+      "post": {
+        "tags": [
+          "reverse_system_087"
+        ],
+        "summary": "获取重启计划列表",
+        "operationId": "call_listRebootSchedules",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/reboot-schedules`\n- 来源文件: `system/system-reboots.json`\n- func_name: `reboots`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "reboots"
+                    ],
+                    "example": "reboots"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "reboots/show",
+                  "value": {
+                    "func_name": "reboots",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "reboots",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-reboots.json",
+          "method": "get",
+          "path": "/api/v4.0/system/reboot-schedules",
+          "operationId": "listRebootSchedules",
+          "summary": "获取重启计划列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createRebootSchedule": {
+      "post": {
+        "tags": [
+          "reverse_system_087"
+        ],
+        "summary": "添加重启计划",
+        "operationId": "call_createRebootSchedule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/system/reboot-schedules`\n- 来源文件: `system/system-reboots.json`\n- func_name: `reboots`\n- action: `restart`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "reboots"
+                    ],
+                    "example": "reboots"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "restart"
+                    ],
+                    "example": "restart"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "event": "reboot",
+                      "strategy": "week",
+                      "cycle_time": "7",
+                      "time": "00:00",
+                      "comment": "codex_test"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "event": "reboot",
+                      "strategy": "week",
+                      "cycle_time": "7",
+                      "time": "00:00",
+                      "comment": "codex_test"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "reboots/restart",
+                  "value": {
+                    "func_name": "reboots",
+                    "action": "restart",
+                    "param": {
+                      "enabled": "no",
+                      "event": "reboot",
+                      "strategy": "week",
+                      "cycle_time": "7",
+                      "time": "00:00",
+                      "comment": "codex_test"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "reboots",
+        "x-ikuai-action": "restart",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "event": "reboot",
+          "strategy": "week",
+          "cycle_time": "7",
+          "time": "00:00",
+          "comment": "codex_test"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-reboots.json",
+          "method": "post",
+          "path": "/api/v4.0/system/reboot-schedules",
+          "operationId": "createRebootSchedule",
+          "summary": "添加重启计划"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getRemoteAccessConfig": {
+      "post": {
+        "tags": [
+          "reverse_system_097"
+        ],
+        "summary": "获取远程访问配置",
+        "operationId": "call_getRemoteAccessConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/remote-access`\n- 来源文件: `system/system-remote-access.json`\n- func_name: `remote_access`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "remote_access"
+                    ],
+                    "example": "remote_access"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "remote_access/show",
+                  "value": {
+                    "func_name": "remote_access",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "remote_access",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-remote-access.json",
+          "method": "get",
+          "path": "/api/v4.0/system/remote-access",
+          "operationId": "getRemoteAccessConfig",
+          "summary": "获取远程访问配置"
+        },
+        "x-ikuai-test": {
+          "result": "business_error",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 1003,
+          "business_message": "Access denied"
+        }
+      }
+    },
+    "/Action/call/_operations/updateRemoteAccessConfig": {
+      "post": {
+        "tags": [
+          "reverse_system_097"
+        ],
+        "summary": "更新远程访问配置",
+        "operationId": "call_updateRemoteAccessConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/system/remote-access`\n- 来源文件: `system/system-remote-access.json`\n- func_name: `remote_access`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "remote_access"
+                    ],
+                    "example": "remote_access"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "open_telnetd": 0,
+                      "open_wanweb": 1,
+                      "open_sshd": 1,
+                      "sshd_port": 22,
+                      "sshd_passwd": "ikuai8.com",
+                      "http_port": 80,
+                      "https_port": 443,
+                      "force_https": 0
+                    },
+                    "default": {
+                      "open_telnetd": 0,
+                      "open_wanweb": 1,
+                      "open_sshd": 1,
+                      "sshd_port": 22,
+                      "sshd_passwd": "ikuai8.com",
+                      "http_port": 80,
+                      "https_port": 443,
+                      "force_https": 0
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "remote_access/edit",
+                  "value": {
+                    "func_name": "remote_access",
+                    "action": "edit",
+                    "param": {
+                      "open_telnetd": 0,
+                      "open_wanweb": 1,
+                      "open_sshd": 1,
+                      "sshd_port": 22,
+                      "sshd_passwd": "ikuai8.com",
+                      "http_port": 80,
+                      "https_port": 443,
+                      "force_https": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "remote_access",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "open_telnetd": 0,
+          "open_wanweb": 1,
+          "open_sshd": 1,
+          "sshd_port": 22,
+          "sshd_passwd": "ikuai8.com",
+          "http_port": 80,
+          "https_port": 443,
+          "force_https": 0
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-remote-access.json",
+          "method": "put",
+          "path": "/api/v4.0/system/remote-access",
+          "operationId": "updateRemoteAccessConfig",
+          "summary": "更新远程访问配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getUpgradeInfo": {
+      "post": {
+        "tags": [
+          "reverse_system_081"
+        ],
+        "summary": "获取版本信息",
+        "operationId": "call_getUpgradeInfo",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/upgrade`\n- 来源文件: `system/system-upgrade.json`\n- func_name: `upgrade`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "upgrade"
+                    ],
+                    "example": "upgrade"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,fileinfo"
+                    },
+                    "default": {
+                      "TYPE": "data,fileinfo"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "upgrade/show",
+                  "value": {
+                    "func_name": "upgrade",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,fileinfo"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "upgrade",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,fileinfo"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-upgrade.json",
+          "method": "get",
+          "path": "/api/v4.0/system/upgrade",
+          "operationId": "getUpgradeInfo",
+          "summary": "获取版本信息"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/checkUpgradeVersion": {
+      "post": {
+        "tags": [
+          "reverse_system_081"
+        ],
+        "summary": "版本检测",
+        "operationId": "call_checkUpgradeVersion",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/system/upgrade:check`\n- 来源文件: `system/system-upgrade.json`\n- func_name: `upgrade`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "upgrade"
+                    ],
+                    "example": "upgrade"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "upgrade/add",
+                  "value": {
+                    "func_name": "upgrade",
+                    "action": "add",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "upgrade",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "system/system-upgrade.json",
+          "method": "post",
+          "path": "/api/v4.0/system/upgrade:check",
+          "operationId": "checkUpgradeVersion",
+          "summary": "版本检测"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/startUpgrade": {
+      "post": {
+        "tags": [
+          "reverse_system_081"
+        ],
+        "summary": "立即升级",
+        "operationId": "call_startUpgrade",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/system/upgrade:start`\n- 来源文件: `system/system-upgrade.json`\n- func_name: `upgrade`\n- action: `start`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "upgrade"
+                    ],
+                    "example": "upgrade"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "start"
+                    ],
+                    "example": "start"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "type": "system"
+                    },
+                    "default": {
+                      "type": "system"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "upgrade/start",
+                  "value": {
+                    "func_name": "upgrade",
+                    "action": "start",
+                    "param": {
+                      "type": "system"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "upgrade",
+        "x-ikuai-action": "start",
+        "x-ikuai-param-example": {
+          "type": "system"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-upgrade.json",
+          "method": "post",
+          "path": "/api/v4.0/system/upgrade:start",
+          "operationId": "startUpgrade",
+          "summary": "立即升级"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getUpgradeStatus": {
+      "post": {
+        "tags": [
+          "reverse_system_081"
+        ],
+        "summary": "获取升级状态",
+        "operationId": "call_getUpgradeStatus",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/upgrade:status`\n- 来源文件: `system/system-upgrade.json`\n- func_name: `upgrade`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "upgrade"
+                    ],
+                    "example": "upgrade"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,fileinfo"
+                    },
+                    "default": {
+                      "TYPE": "data,fileinfo"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "upgrade/show",
+                  "value": {
+                    "func_name": "upgrade",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,fileinfo"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "upgrade",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,fileinfo"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-upgrade.json",
+          "method": "get",
+          "path": "/api/v4.0/system/upgrade:status",
+          "operationId": "getUpgradeStatus",
+          "summary": "获取升级状态"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/getVrrpConfig": {
+      "post": {
+        "tags": [
+          "reverse_system_043"
+        ],
+        "summary": "获取热备配置",
+        "operationId": "call_getVrrpConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/vrrp/config`\n- 来源文件: `system/system-vrrp.json`\n- func_name: `vrrp_config`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "vrrp_config"
+                    ],
+                    "example": "vrrp_config"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,ht_data,remote_data,remote_ht_data,status,interface,wan_interface"
+                    },
+                    "default": {
+                      "TYPE": "data,ht_data,remote_data,remote_ht_data,status,interface,wan_interface"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "vrrp_config/show",
+                  "value": {
+                    "func_name": "vrrp_config",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,ht_data,remote_data,remote_ht_data,status,interface,wan_interface"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "vrrp_config",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,ht_data,remote_data,remote_ht_data,status,interface,wan_interface"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-vrrp.json",
+          "method": "get",
+          "path": "/api/v4.0/system/vrrp/config",
+          "operationId": "getVrrpConfig",
+          "summary": "获取热备配置"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateVrrpConfig": {
+      "post": {
+        "tags": [
+          "reverse_system_043"
+        ],
+        "summary": "设置热备配置",
+        "operationId": "call_updateVrrpConfig",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/system/vrrp/config`\n- 来源文件: `system/system-vrrp.json`\n- func_name: `vrrp_config`\n- action: `save`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "vrrp_config"
+                    ],
+                    "example": "vrrp_config"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "save"
+                    ],
+                    "example": "save"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "type": 1,
+                      "prio": 150,
+                      "gateway": "192.0.2.254",
+                      "ifnames": "wan1,wan2",
+                      "auto_sync": 0,
+                      "single_line": 0,
+                      "ignore_wanstatus": 1,
+                      "interfaces": "wan1,wan2",
+                      "virtual_ips": "192.168.1.254,10.0.0.254",
+                      "ht_iface": "eth0",
+                      "remote_addr": "192.168.1.100"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "type": 1,
+                      "prio": 150,
+                      "gateway": "192.0.2.254",
+                      "ifnames": "wan1,wan2",
+                      "auto_sync": 0,
+                      "single_line": 0,
+                      "ignore_wanstatus": 1,
+                      "interfaces": "wan1,wan2",
+                      "virtual_ips": "192.168.1.254,10.0.0.254",
+                      "ht_iface": "eth0",
+                      "remote_addr": "192.168.1.100"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "vrrp_config/save",
+                  "value": {
+                    "func_name": "vrrp_config",
+                    "action": "save",
+                    "param": {
+                      "enabled": "no",
+                      "type": 1,
+                      "prio": 150,
+                      "gateway": "192.0.2.254",
+                      "ifnames": "wan1,wan2",
+                      "auto_sync": 0,
+                      "single_line": 0,
+                      "ignore_wanstatus": 1,
+                      "interfaces": "wan1,wan2",
+                      "virtual_ips": "192.168.1.254,10.0.0.254",
+                      "ht_iface": "eth0",
+                      "remote_addr": "192.168.1.100"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "vrrp_config",
+        "x-ikuai-action": "save",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "type": 1,
+          "prio": 150,
+          "gateway": "192.0.2.254",
+          "ifnames": "wan1,wan2",
+          "auto_sync": 0,
+          "single_line": 0,
+          "ignore_wanstatus": 1,
+          "interfaces": "wan1,wan2",
+          "virtual_ips": "192.168.1.254,10.0.0.254",
+          "ht_iface": "eth0",
+          "remote_addr": "192.168.1.100"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-vrrp.json",
+          "method": "put",
+          "path": "/api/v4.0/system/vrrp/config",
+          "operationId": "updateVrrpConfig",
+          "summary": "设置热备配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/startVrrpService": {
+      "post": {
+        "tags": [
+          "reverse_system_043"
+        ],
+        "summary": "开启热备配置",
+        "operationId": "call_startVrrpService",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/system/vrrp:start`\n- 来源文件: `system/system-vrrp.json`\n- func_name: `vrrp_config`\n- action: `start`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "vrrp_config"
+                    ],
+                    "example": "vrrp_config"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "start"
+                    ],
+                    "example": "start"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "vrrp_config/start",
+                  "value": {
+                    "func_name": "vrrp_config",
+                    "action": "start",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "vrrp_config",
+        "x-ikuai-action": "start",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "system/system-vrrp.json",
+          "method": "post",
+          "path": "/api/v4.0/system/vrrp:start",
+          "operationId": "startVrrpService",
+          "summary": "开启热备配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/stopVrrpService": {
+      "post": {
+        "tags": [
+          "reverse_system_043"
+        ],
+        "summary": "关闭热备配置",
+        "operationId": "call_stopVrrpService",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/system/vrrp:stop`\n- 来源文件: `system/system-vrrp.json`\n- func_name: `vrrp_config`\n- action: `stop`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "vrrp_config"
+                    ],
+                    "example": "vrrp_config"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "stop"
+                    ],
+                    "example": "stop"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {},
+                    "default": {}
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "vrrp_config/stop",
+                  "value": {
+                    "func_name": "vrrp_config",
+                    "action": "stop",
+                    "param": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "vrrp_config",
+        "x-ikuai-action": "stop",
+        "x-ikuai-param-example": {},
+        "x-ikuai-source": {
+          "spec_file": "system/system-vrrp.json",
+          "method": "post",
+          "path": "/api/v4.0/system/vrrp:stop",
+          "operationId": "stopVrrpService",
+          "summary": "关闭热备配置"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listWebAdminAccounts": {
+      "post": {
+        "tags": [
+          "reverse_system_046"
+        ],
+        "summary": "获取WEB登录账号列表",
+        "operationId": "call_listWebAdminAccounts",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/web-admin/accounts`\n- 来源文件: `system/system-web-admin-accounts.json`\n- func_name: `webuser`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "webuser"
+                    ],
+                    "example": "webuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "webuser/show",
+                  "value": {
+                    "func_name": "webuser",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "webuser",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-web-admin-accounts.json",
+          "method": "get",
+          "path": "/api/v4.0/system/web-admin/accounts",
+          "operationId": "listWebAdminAccounts",
+          "summary": "获取WEB登录账号列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createWebAdminAccount": {
+      "post": {
+        "tags": [
+          "reverse_system_046"
+        ],
+        "summary": "新增WEB登录账号",
+        "operationId": "call_createWebAdminAccount",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/system/web-admin/accounts`\n- 来源文件: `system/system-web-admin-accounts.json`\n- func_name: `webuser`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "webuser"
+                    ],
+                    "example": "webuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "enabled": "no",
+                      "group_id": 1,
+                      "force": 0,
+                      "interval": 30,
+                      "sesstimeout": 120,
+                      "comment": "codex_test"
+                    },
+                    "default": {
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "enabled": "no",
+                      "group_id": 1,
+                      "force": 0,
+                      "interval": 30,
+                      "sesstimeout": 120,
+                      "comment": "codex_test"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "webuser/add",
+                  "value": {
+                    "func_name": "webuser",
+                    "action": "add",
+                    "param": {
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "enabled": "no",
+                      "group_id": 1,
+                      "force": 0,
+                      "interval": 30,
+                      "sesstimeout": 120,
+                      "comment": "codex_test"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "webuser",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "username": "codex_test_user",
+          "passwd": "codex_Test_123",
+          "enabled": "no",
+          "group_id": 1,
+          "force": 0,
+          "interval": 30,
+          "sesstimeout": 120,
+          "comment": "codex_test"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-web-admin-accounts.json",
+          "method": "post",
+          "path": "/api/v4.0/system/web-admin/accounts",
+          "operationId": "createWebAdminAccount",
+          "summary": "新增WEB登录账号"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/listWebAdminGroups": {
+      "post": {
+        "tags": [
+          "reverse_system_046"
+        ],
+        "summary": "获取WEB登录用户组列表",
+        "operationId": "call_listWebAdminGroups",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/web-admin/groups`\n- 来源文件: `system/system-web-admin-accounts.json`\n- func_name: `webuser`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "webuser"
+                    ],
+                    "example": "webuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "webuser/show",
+                  "value": {
+                    "func_name": "webuser",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "webuser",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-web-admin-accounts.json",
+          "method": "get",
+          "path": "/api/v4.0/system/web-admin/groups",
+          "operationId": "listWebAdminGroups",
+          "summary": "获取WEB登录用户组列表"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/createWebAdminGroup": {
+      "post": {
+        "tags": [
+          "reverse_system_046"
+        ],
+        "summary": "新增WEB登录用户组",
+        "operationId": "call_createWebAdminGroup",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `POST /api/v4.0/system/web-admin/groups`\n- 来源文件: `system/system-web-admin-accounts.json`\n- func_name: `webuser`\n- action: `add`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "webuser"
+                    ],
+                    "example": "webuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "add"
+                    ],
+                    "example": "add"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "ip_addr": "192.0.2.254",
+                      "perm_config": "monitoring_center:r,network_configuration:r"
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "ip_addr": "192.0.2.254",
+                      "perm_config": "monitoring_center:r,network_configuration:r"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "webuser/add",
+                  "value": {
+                    "func_name": "webuser",
+                    "action": "add",
+                    "param": {
+                      "group_name": "codex_test",
+                      "ip_addr": "192.0.2.254",
+                      "perm_config": "monitoring_center:r,network_configuration:r"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "webuser",
+        "x-ikuai-action": "add",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "ip_addr": "192.0.2.254",
+          "perm_config": "monitoring_center:r,network_configuration:r"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-web-admin-accounts.json",
+          "method": "post",
+          "path": "/api/v4.0/system/web-admin/groups",
+          "operationId": "createWebAdminGroup",
+          "summary": "新增WEB登录用户组"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/updateWebAdminPassword": {
+      "post": {
+        "tags": [
+          "reverse_system_046"
+        ],
+        "summary": "修改WEB登录账号密码",
+        "operationId": "call_updateWebAdminPassword",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/system/web-admin/password`\n- 来源文件: `system/system-web-admin-accounts.json`\n- func_name: `webuser`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "webuser"
+                    ],
+                    "example": "webuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "passwd": "codex_Test_123"
+                    },
+                    "default": {
+                      "passwd": "codex_Test_123"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "webuser/edit",
+                  "value": {
+                    "func_name": "webuser",
+                    "action": "edit",
+                    "param": {
+                      "passwd": "codex_Test_123"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "webuser",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "passwd": "codex_Test_123"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-web-admin-accounts.json",
+          "method": "put",
+          "path": "/api/v4.0/system/web-admin/password",
+          "operationId": "updateWebAdminPassword",
+          "summary": "修改WEB登录账号密码"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getWebAdminAccountPasswdStatus": {
+      "post": {
+        "tags": [
+          "reverse_system_046"
+        ],
+        "summary": "查询账号是否需要修改密码",
+        "operationId": "call_getWebAdminAccountPasswdStatus",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/web-admin/password-status`\n- 来源文件: `system/system-web-admin-accounts.json`\n- func_name: `webuser`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "webuser"
+                    ],
+                    "example": "webuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "webuser/show",
+                  "value": {
+                    "func_name": "webuser",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "webuser",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-web-admin-accounts.json",
+          "method": "get",
+          "path": "/api/v4.0/system/web-admin/password-status",
+          "operationId": "getWebAdminAccountPasswdStatus",
+          "summary": "查询账号是否需要修改密码"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/deleteRebootSchedule": {
+      "post": {
+        "tags": [
+          "reverse_system_087"
+        ],
+        "summary": "删除重启计划",
+        "operationId": "call_deleteRebootSchedule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/system/reboot-schedules/{id}`\n- 来源文件: `system/system-reboots.json`\n- func_name: `reboots`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "reboots"
+                    ],
+                    "example": "reboots"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "reboots/del",
+                  "value": {
+                    "func_name": "reboots",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "reboots",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-reboots.json",
+          "method": "delete",
+          "path": "/api/v4.0/system/reboot-schedules/{id}",
+          "operationId": "deleteRebootSchedule",
+          "summary": "删除重启计划"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getRebootSchedule": {
+      "post": {
+        "tags": [
+          "reverse_system_087"
+        ],
+        "summary": "获取指定重启计划",
+        "operationId": "call_getRebootSchedule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/reboot-schedules/{id}`\n- 来源文件: `system/system-reboots.json`\n- func_name: `reboots`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "reboots"
+                    ],
+                    "example": "reboots"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "reboots/show",
+                  "value": {
+                    "func_name": "reboots",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "reboots",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-reboots.json",
+          "method": "get",
+          "path": "/api/v4.0/system/reboot-schedules/{id}",
+          "operationId": "getRebootSchedule",
+          "summary": "获取指定重启计划"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/patchRebootSchedule": {
+      "post": {
+        "tags": [
+          "reverse_system_087"
+        ],
+        "summary": "启用/停用重启计划",
+        "operationId": "call_patchRebootSchedule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PATCH /api/v4.0/system/reboot-schedules/{id}`\n- 来源文件: `system/system-reboots.json`\n- func_name: `reboots`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "reboots"
+                    ],
+                    "example": "reboots"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "reboots/edit",
+                  "value": {
+                    "func_name": "reboots",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "reboots",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-reboots.json",
+          "method": "patch",
+          "path": "/api/v4.0/system/reboot-schedules/{id}",
+          "operationId": "patchRebootSchedule",
+          "summary": "启用/停用重启计划"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/updateRebootSchedule": {
+      "post": {
+        "tags": [
+          "reverse_system_087"
+        ],
+        "summary": "更新重启计划",
+        "operationId": "call_updateRebootSchedule",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/system/reboot-schedules/{id}`\n- 来源文件: `system/system-reboots.json`\n- func_name: `reboots`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "reboots"
+                    ],
+                    "example": "reboots"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "event": "reboot",
+                      "strategy": "week",
+                      "cycle_time": "7",
+                      "time": "00:00",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "event": "reboot",
+                      "strategy": "week",
+                      "cycle_time": "7",
+                      "time": "00:00",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "reboots/edit",
+                  "value": {
+                    "func_name": "reboots",
+                    "action": "edit",
+                    "param": {
+                      "enabled": "no",
+                      "tagname": "codex_test",
+                      "event": "reboot",
+                      "strategy": "week",
+                      "cycle_time": "7",
+                      "time": "00:00",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "reboots",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "enabled": "no",
+          "tagname": "codex_test",
+          "event": "reboot",
+          "strategy": "week",
+          "cycle_time": "7",
+          "time": "00:00",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-reboots.json",
+          "method": "put",
+          "path": "/api/v4.0/system/reboot-schedules/{id}",
+          "operationId": "updateRebootSchedule",
+          "summary": "更新重启计划"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteWebAdminAccount": {
+      "post": {
+        "tags": [
+          "reverse_system_046"
+        ],
+        "summary": "删除WEB登录账号",
+        "operationId": "call_deleteWebAdminAccount",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/system/web-admin/accounts/{id}`\n- 来源文件: `system/system-web-admin-accounts.json`\n- func_name: `webuser`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "webuser"
+                    ],
+                    "example": "webuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "webuser/del",
+                  "value": {
+                    "func_name": "webuser",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "webuser",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-web-admin-accounts.json",
+          "method": "delete",
+          "path": "/api/v4.0/system/web-admin/accounts/{id}",
+          "operationId": "deleteWebAdminAccount",
+          "summary": "删除WEB登录账号"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getWebAdminAccount": {
+      "post": {
+        "tags": [
+          "reverse_system_046"
+        ],
+        "summary": "获取单个WEB登录账号详情",
+        "operationId": "call_getWebAdminAccount",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/web-admin/accounts/{id}`\n- 来源文件: `system/system-web-admin-accounts.json`\n- func_name: `webuser`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "webuser"
+                    ],
+                    "example": "webuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "webuser/show",
+                  "value": {
+                    "func_name": "webuser",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "webuser",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-web-admin-accounts.json",
+          "method": "get",
+          "path": "/api/v4.0/system/web-admin/accounts/{id}",
+          "operationId": "getWebAdminAccount",
+          "summary": "获取单个WEB登录账号详情"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateWebAdminAccount": {
+      "post": {
+        "tags": [
+          "reverse_system_046"
+        ],
+        "summary": "全量修改WEB登录账号",
+        "operationId": "call_updateWebAdminAccount",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/system/web-admin/accounts/{id}`\n- 来源文件: `system/system-web-admin-accounts.json`\n- func_name: `webuser`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "webuser"
+                    ],
+                    "example": "webuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "enabled": "no",
+                      "group_id": 1,
+                      "force": 0,
+                      "interval": 30,
+                      "sesstimeout": 120,
+                      "comment": "codex_test",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "enabled": "no",
+                      "group_id": 1,
+                      "force": 0,
+                      "interval": 30,
+                      "sesstimeout": 120,
+                      "comment": "codex_test",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "webuser/edit",
+                  "value": {
+                    "func_name": "webuser",
+                    "action": "edit",
+                    "param": {
+                      "username": "codex_test_user",
+                      "passwd": "codex_Test_123",
+                      "enabled": "no",
+                      "group_id": 1,
+                      "force": 0,
+                      "interval": 30,
+                      "sesstimeout": 120,
+                      "comment": "codex_test",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "webuser",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "username": "codex_test_user",
+          "passwd": "codex_Test_123",
+          "enabled": "no",
+          "group_id": 1,
+          "force": 0,
+          "interval": 30,
+          "sesstimeout": 120,
+          "comment": "codex_test",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-web-admin-accounts.json",
+          "method": "put",
+          "path": "/api/v4.0/system/web-admin/accounts/{id}",
+          "operationId": "updateWebAdminAccount",
+          "summary": "全量修改WEB登录账号"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/deleteWebAdminGroup": {
+      "post": {
+        "tags": [
+          "reverse_system_046"
+        ],
+        "summary": "删除WEB登录用户组",
+        "operationId": "call_deleteWebAdminGroup",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `DELETE /api/v4.0/system/web-admin/groups/{id}`\n- 来源文件: `system/system-web-admin-accounts.json`\n- func_name: `webuser`\n- action: `del`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "webuser"
+                    ],
+                    "example": "webuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "del"
+                    ],
+                    "example": "del"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "webuser/del",
+                  "value": {
+                    "func_name": "webuser",
+                    "action": "del",
+                    "param": {
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "webuser",
+        "x-ikuai-action": "del",
+        "x-ikuai-param-example": {
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-web-admin-accounts.json",
+          "method": "delete",
+          "path": "/api/v4.0/system/web-admin/groups/{id}",
+          "operationId": "deleteWebAdminGroup",
+          "summary": "删除WEB登录用户组"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    },
+    "/Action/call/_operations/getWebAdminGroup": {
+      "post": {
+        "tags": [
+          "reverse_system_046"
+        ],
+        "summary": "获取单个WEB登录用户组详情",
+        "operationId": "call_getWebAdminGroup",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `GET /api/v4.0/system/web-admin/groups/{id}`\n- 来源文件: `system/system-web-admin-accounts.json`\n- func_name: `webuser`\n- action: `show`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "webuser"
+                    ],
+                    "example": "webuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "show"
+                    ],
+                    "example": "show"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "webuser/show",
+                  "value": {
+                    "func_name": "webuser",
+                    "action": "show",
+                    "param": {
+                      "TYPE": "data,total",
+                      "limit": "0,500",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "webuser",
+        "x-ikuai-action": "show",
+        "x-ikuai-param-example": {
+          "TYPE": "data,total",
+          "limit": "0,500",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-web-admin-accounts.json",
+          "method": "get",
+          "path": "/api/v4.0/system/web-admin/groups/{id}",
+          "operationId": "getWebAdminGroup",
+          "summary": "获取单个WEB登录用户组详情"
+        },
+        "x-ikuai-test": {
+          "result": "success",
+          "executed": true,
+          "mutation": false,
+          "http_status": 200,
+          "business_code": 0,
+          "business_message": "Success"
+        }
+      }
+    },
+    "/Action/call/_operations/updateWebAdminGroup": {
+      "post": {
+        "tags": [
+          "reverse_system_046"
+        ],
+        "summary": "全量修改WEB登录用户组",
+        "operationId": "call_updateWebAdminGroup",
+        "description": "这是浏览器账密模式的 `/Action/call` 映射文档。\n\n- 实际请求路径: `/Action/call`\n- 来源文档路径: `PUT /api/v4.0/system/web-admin/groups/{id}`\n- 来源文件: `system/system-web-admin-accounts.json`\n- func_name: `webuser`\n- action: `edit`\n\n此 OpenAPI path 是为了让每个接口在文档中单独展示；调用设备时仍应 `POST /Action/call`，请求体使用本接口示例中的 JSON。\n\n该接口属于写操作或状态变更操作。批量测试默认不执行写操作。",
+        "security": [
+          {
+            "IkuaiSessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "func_name",
+                  "action",
+                  "param"
+                ],
+                "properties": {
+                  "func_name": {
+                    "type": "string",
+                    "description": "爱快前端模块函数名",
+                    "enum": [
+                      "webuser"
+                    ],
+                    "example": "webuser"
+                  },
+                  "action": {
+                    "type": "string",
+                    "description": "爱快前端动作名",
+                    "enum": [
+                      "edit"
+                    ],
+                    "example": "edit"
+                  },
+                  "param": {
+                    "type": "object",
+                    "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+                    "additionalProperties": true,
+                    "example": {
+                      "group_name": "codex_test",
+                      "ip_addr": "192.0.2.254",
+                      "perm_config": "monitoring_center:r,network_configuration:r",
+                      "id": "99999999"
+                    },
+                    "default": {
+                      "group_name": "codex_test",
+                      "ip_addr": "192.0.2.254",
+                      "perm_config": "monitoring_center:r,network_configuration:r",
+                      "id": "99999999"
+                    }
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "actionCall": {
+                  "summary": "webuser/edit",
+                  "value": {
+                    "func_name": "webuser",
+                    "action": "edit",
+                    "param": {
+                      "group_name": "codex_test",
+                      "ip_addr": "192.0.2.254",
+                      "perm_config": "monitoring_center:r,network_configuration:r",
+                      "id": "99999999"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/ActionCallResponse"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          }
+        },
+        "x-ikuai-actual-path": "/Action/call",
+        "x-ikuai-func-name": "webuser",
+        "x-ikuai-action": "edit",
+        "x-ikuai-param-example": {
+          "group_name": "codex_test",
+          "ip_addr": "192.0.2.254",
+          "perm_config": "monitoring_center:r,network_configuration:r",
+          "id": "99999999"
+        },
+        "x-ikuai-source": {
+          "spec_file": "system/system-web-admin-accounts.json",
+          "method": "put",
+          "path": "/api/v4.0/system/web-admin/groups/{id}",
+          "operationId": "updateWebAdminGroup",
+          "summary": "全量修改WEB登录用户组"
+        },
+        "x-ikuai-test": {
+          "result": "implemented_not_executed",
+          "executed": false,
+          "mutation": true,
+          "http_status": null,
+          "business_code": null,
+          "business_message": null
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "IkuaiSessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "sessid",
+        "description": "通过 `/Action/login` 建立的浏览器会话 Cookie。不同版本 Cookie 名称可能不同，客户端应复用登录会话。"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "username",
+          "passwd",
+          "pass"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "登录用户名"
+          },
+          "passwd": {
+            "type": "string",
+            "description": "密码 MD5 值"
+          },
+          "pass": {
+            "type": "string",
+            "description": "密码 MD5 值，前端登录同时发送该字段"
+          },
+          "remember_password": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallRequest": {
+        "type": "object",
+        "required": [
+          "func_name",
+          "action",
+          "param"
+        ],
+        "properties": {
+          "func_name": {
+            "type": "string",
+            "description": "爱快前端模块函数名"
+          },
+          "action": {
+            "type": "string",
+            "description": "爱快前端动作名"
+          },
+          "param": {
+            "type": "object",
+            "description": "传给该 func/action 的参数对象。不同接口的 TYPE 和字段不同。",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ActionCallResponse": {
+        "type": "object",
+        "description": "爱快 `/Action/call` 返回结构。不同模块可能使用 `results` 或 `Data`，业务码可能在 `code` 或 `Result`。",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "新版业务码，0 通常表示成功"
+          },
+          "message": {
+            "type": "string",
+            "description": "新版业务消息"
+          },
+          "Result": {
+            "type": "integer",
+            "description": "旧版业务码，10000/30000 常见成功值"
+          },
+          "ErrMsg": {
+            "type": "string",
+            "description": "旧版业务消息"
+          },
+          "results": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "Data": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "Result": {
+            "type": "integer"
+          },
+          "ErrMsg": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "responses": {
+      "LoginResponse": {
+        "description": "登录响应。成功后客户端需要保留 Cookie。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "ActionCallResponse": {
+        "description": "Action/call 响应。HTTP 200 不代表业务成功，需要检查 `code`/`Result`。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ActionCallResponse"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未登录或会话失效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "访问被拒绝。设备管理访问配置未开放 HTTP 时可能返回 403；部分模块也可能业务返回 Access denied。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-ikuai-generated-at": "2026-06-07T16:52:23.965302+00:00",
+  "x-ikuai-source": {
+    "docs_dir": "ikuai-doc",
+    "coverage_report": "test-results/ikuai-browser-account-api-coverage.zh-CN.json",
+    "documented_operations": 460,
+    "generated_operation_paths": 460
+  },
+  "x-tagGroups": [
+    {
+      "name": "会话与通用调用",
+      "tags": [
+        "reverse_base_001",
+        "reverse_base_002"
+      ]
+    },
+    {
+      "name": "系统",
+      "tags": [
+        "reverse_system_005",
+        "reverse_system_007",
+        "reverse_system_043",
+        "reverse_system_046",
+        "reverse_system_051",
+        "reverse_system_081",
+        "reverse_system_082",
+        "reverse_system_083",
+        "reverse_system_084",
+        "reverse_system_086",
+        "reverse_system_087",
+        "reverse_system_097"
+      ]
+    }
+  ]
+}
