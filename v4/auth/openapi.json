@@ -263,7 +263,7 @@
     "/api/v4.0/auth/web/services": {
       "get": {
         "summary": "获取WEB认证服务配置",
-        "description": "获取当前WEB认证服务的配置信息。\n包括认证方式、超时设置、QoS限速、Radius/LDAP配置、白名单等。\n认证的配置需要确保云平台开启过认证。\n",
+        "description": "获取当前WEB认证服务的配置信息。\n包括认证方式、超时设置、QoS限速、Radius/LDAP配置、白名单等。\n认证的配置需要确保云平台开启过认证。\n返回中的 `template` 表示本地WEB认证模板是否存在：`1` 表示存在，`0` 表示不存在。\n配置WEB认证前应先查询该接口，只有 `template=1` 时才允许继续配置。\n",
         "operationId": "getWebAuthServiceConfig",
         "tags": [
           "official_auth_auth_web_services"
@@ -425,13 +425,6 @@
                         "ldap_share_count": 0
                       }
                     ],
-                    "interface": [
-                      "lan1",
-                      "lan2",
-                      "lan3",
-                      "wan1",
-                      "vwan11"
-                    ],
                     "template": 1
                   }
                 }
@@ -446,6 +439,216 @@
           },
           "403": {
             "$ref": "#/components/responses/auth_auth_web_services_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/auth_auth_web_services_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "put": {
+        "summary": "更新WEB认证服务配置",
+        "description": "更新WEB认证服务的配置信息，包括认证方式、超时设置、QoS限速、Radius/LDAP配置、白名单等。\n\n> **注意：** 本接口为全量修改，请求时需传入所有字段。无需修改的字段请保持原值，未传入的字段可能被重置。\n\n配置前必须先调用 `GET /api/v4.0/auth/web/services` 检查 `results.template`：\n- `template = 1`：本地WEB认证模板存在，可以配置WEB认证。\n- `template = 0`：本地WEB认证模板不存在，不允许配置WEB认证。\n",
+        "operationId": "updateWebAuthServiceConfig",
+        "tags": [
+          "official_auth_auth_web_services"
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "WEB认证服务配置数据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/auth_auth_web_services_WebAuthServiceConfigInput"
+              },
+              "example": {
+                "enabled": "no",
+                "max_time": 0,
+                "idle_time": 60,
+                "enc_ssid_noauth": 1,
+                "timer_restart": 0,
+                "timer_event": "",
+                "timer_restart_week": "1234567",
+                "timer_restart_time": "07:00",
+                "user_auth": 1,
+                "coupon_auth": 1,
+                "qq_auth": 0,
+                "weibo_auth": 0,
+                "phone_auth": 0,
+                "static_pwd": 1,
+                "nopasswd": 0,
+                "weixin": 0,
+                "weixin2": 0,
+                "weixin_mini": 0,
+                "facebook_auth": 0,
+                "twitter_auth": 0,
+                "google_auth": 0,
+                "redpacket_auth": 0,
+                "hotel_auth": 0,
+                "openapi_auth": 0,
+                "custom_auth": 0,
+                "custom_appkey": "",
+                "authip_mode": 0,
+                "allow_tryout": 0,
+                "tryout_time": 30,
+                "auto_auth": 0,
+                "ldap_auth": 0,
+                "popups": 1,
+                "popups_ios": 1,
+                "popups_android": 1,
+                "auto_auth_timeout": 1,
+                "api_switch": 0,
+                "api_url": "",
+                "passwd": "",
+                "ipgroup": "",
+                "noauth_mac": "",
+                "whitelist": "",
+                "whitelist_https": "",
+                "whiteip": "",
+                "api_radius": 0,
+                "imperceptible": 0,
+                "macbind_server": "",
+                "nasname": "iKuai",
+                "radius_ip": "127.0.0.1",
+                "radius_key": "123",
+                "radius_authport": 1812,
+                "radius_accountport": 1813,
+                "radius_interval": 60,
+                "radius_basip": "",
+                "api_ipchange_url": "",
+                "coupon_up": 0,
+                "coupon_down": 0,
+                "weixin_up": 0,
+                "weixin_down": 0,
+                "phone_up": 0,
+                "phone_down": 0,
+                "nopasswd_up": 0,
+                "nopasswd_down": 0,
+                "static_pwd_up": 0,
+                "static_pwd_down": 0,
+                "weibo_up": 0,
+                "weibo_down": 0,
+                "tryout_up": 0,
+                "tryout_down": 0,
+                "qq_up": 0,
+                "qq_down": 0,
+                "facebook_up": 0,
+                "facebook_down": 0,
+                "google_up": 0,
+                "google_down": 0,
+                "twitter_up": 0,
+                "twitter_down": 0,
+                "redpacket_up": 0,
+                "redpacket_down": 0,
+                "hotel_up": 0,
+                "hotel_down": 0,
+                "weixin_absorb": 0,
+                "https_redirect": 0,
+                "user_timeout": 0,
+                "coupon_timeout": 0,
+                "qq_timeout": 0,
+                "weibo_timeout": 0,
+                "phone_timeout": 0,
+                "static_timeout": 0,
+                "nopasswd_timeout": 0,
+                "weixin_timeout": 0,
+                "redpacket_timeout": 0,
+                "facebook_timeout": 0,
+                "google_timeout": 0,
+                "twitter_timeout": 0,
+                "tryout_timeout": 0,
+                "hotel_timeout": 0,
+                "user_max_time": 0,
+                "user_idle_time": 0,
+                "coupon_max_time": 0,
+                "coupon_idle_time": 0,
+                "qq_max_time": 0,
+                "qq_idle_time": 0,
+                "weibo_max_time": 0,
+                "weibo_idle_time": 0,
+                "phone_max_time": 0,
+                "phone_idle_time": 0,
+                "static_max_time": 0,
+                "static_idle_time": 0,
+                "nopasswd_max_time": 0,
+                "nopasswd_idle_time": 0,
+                "weixin_max_time": 0,
+                "weixin_idle_time": 0,
+                "facebook_max_time": 0,
+                "facebook_idle_time": 0,
+                "google_max_time": 0,
+                "google_idle_time": 0,
+                "twitter_max_time": 0,
+                "twitter_idle_time": 0,
+                "redpacket_max_time": 0,
+                "redpacket_idle_time": 0,
+                "tryout_max_time": 0,
+                "tryout_idle_time": 0,
+                "hotel_max_time": 0,
+                "hotel_idle_time": 0,
+                "uri_add_apinfo": 0,
+                "sync_switch": 0,
+                "interface": "lan1",
+                "group_key": "testing123",
+                "group_id": 0,
+                "ldap_usergroup": "",
+                "ldap_url": "",
+                "ldap_port": 389,
+                "ldap_mode": 0,
+                "ldap_base": "",
+                "ldap_cname": "cn",
+                "ldap_admin_dn": "",
+                "ldap_admin_passwd": "",
+                "ldap_share_count": 0,
+                "proxy_service": 0,
+                "proxy_ipaddr": ""
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新WEB认证服务配置的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：更新成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/auth_auth_web_services_UpdateOperationResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "业务成功",
+                    "value": {
+                      "code": 0,
+                      "message": "Success"
+                    }
+                  },
+                  "bizError": {
+                    "summary": "业务失败",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/auth_auth_web_services_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/auth_auth_web_services_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/auth_auth_web_services_Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/auth_auth_web_services_Conflict"
           },
           "500": {
             "$ref": "#/components/responses/auth_auth_web_services_InternalServerError"
@@ -1679,6 +1882,19 @@
           }
         }
       },
+      "auth_auth_web_services_Conflict": {
+        "description": "本地WEB认证模板不存在或资源状态冲突",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/auth_auth_web_services_ErrorResponse"
+            },
+            "example": {
+              "message": "本地WEB认证模板不存在，不能配置WEB认证"
+            }
+          }
+        }
+      },
       "auth_auth_web_services_InternalServerError": {
         "description": "服务器内部错误",
         "content": {
@@ -2635,6 +2851,91 @@
         ],
         "additionalProperties": false
       },
+      "auth_auth_web_services_UpdateOperationResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/auth_auth_web_services_UpdateSuccessResponse"
+          },
+          {
+            "$ref": "#/components/schemas/auth_auth_web_services_UpdateBusinessErrorResponse"
+          }
+        ],
+        "description": "更新WEB认证服务配置的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：更新成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n"
+      },
+      "auth_auth_web_services_UpdateSuccessResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0表示更新成功",
+            "const": 0,
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "操作结果消息",
+            "example": "Success"
+          }
+        },
+        "additionalProperties": false
+      },
+      "auth_auth_web_services_UpdateBusinessErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，非0表示内部业务处理失败",
+            "example": 30001,
+            "not": {
+              "const": 0
+            }
+          },
+          "message": {
+            "type": "string",
+            "description": "错误信息",
+            "example": "请求参数不合法"
+          },
+          "details": {
+            "type": "array",
+            "description": "字段级错误明细",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "出错字段名",
+                  "example": "enabled"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "错误类型",
+                  "example": "invalid"
+                },
+                "msg": {
+                  "type": "string",
+                  "description": "错误说明",
+                  "example": "服务开启状态只能为yes或no"
+                }
+              },
+              "required": [
+                "field",
+                "type",
+                "msg"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "auth_auth_web_services_WebAuthServiceConfig": {
         "type": "object",
         "required": [
@@ -2990,7 +3291,7 @@
           "passwd": {
             "type": "string",
             "description": "固定密码（MD5哈希值）",
-            "pattern": "^[a-fA-F0-9]{32}$",
+            "pattern": "^$|^[a-fA-F0-9]{32}$",
             "example": ""
           },
           "ipgroup": {
@@ -3740,8 +4041,7 @@
           },
           "proxy_ipaddr": {
             "type": "string",
-            "description": "HTTPS代理IP地址",
-            "format": "ipv4",
+            "description": "HTTPS代理IP地址，未配置时为空",
             "example": ""
           }
         },
@@ -3752,7 +4052,144 @@
         "required": [
           "enabled",
           "max_time",
-          "idle_time"
+          "idle_time",
+          "enc_ssid_noauth",
+          "timer_restart",
+          "timer_event",
+          "timer_restart_week",
+          "timer_restart_time",
+          "user_auth",
+          "coupon_auth",
+          "qq_auth",
+          "weibo_auth",
+          "phone_auth",
+          "redpacket_auth",
+          "static_pwd",
+          "nopasswd",
+          "weixin",
+          "weixin2",
+          "weixin_mini",
+          "facebook_auth",
+          "twitter_auth",
+          "google_auth",
+          "openapi_auth",
+          "custom_auth",
+          "hotel_auth",
+          "custom_appkey",
+          "authip_mode",
+          "allow_tryout",
+          "tryout_time",
+          "auto_auth",
+          "ldap_auth",
+          "popups",
+          "popups_ios",
+          "popups_android",
+          "auto_auth_timeout",
+          "api_switch",
+          "api_url",
+          "passwd",
+          "ipgroup",
+          "noauth_mac",
+          "whitelist",
+          "whitelist_https",
+          "whiteip",
+          "api_radius",
+          "imperceptible",
+          "macbind_server",
+          "nasname",
+          "radius_ip",
+          "radius_key",
+          "radius_authport",
+          "radius_accountport",
+          "radius_interval",
+          "radius_basip",
+          "api_ipchange_url",
+          "coupon_up",
+          "coupon_down",
+          "weixin_up",
+          "weixin_down",
+          "phone_up",
+          "phone_down",
+          "nopasswd_up",
+          "nopasswd_down",
+          "static_pwd_up",
+          "static_pwd_down",
+          "weibo_up",
+          "weibo_down",
+          "tryout_up",
+          "tryout_down",
+          "qq_up",
+          "qq_down",
+          "facebook_up",
+          "facebook_down",
+          "google_up",
+          "google_down",
+          "twitter_up",
+          "twitter_down",
+          "redpacket_up",
+          "redpacket_down",
+          "hotel_up",
+          "hotel_down",
+          "weixin_absorb",
+          "https_redirect",
+          "user_timeout",
+          "coupon_timeout",
+          "qq_timeout",
+          "weibo_timeout",
+          "phone_timeout",
+          "static_timeout",
+          "nopasswd_timeout",
+          "weixin_timeout",
+          "redpacket_timeout",
+          "facebook_timeout",
+          "google_timeout",
+          "twitter_timeout",
+          "tryout_timeout",
+          "hotel_timeout",
+          "user_max_time",
+          "user_idle_time",
+          "coupon_max_time",
+          "coupon_idle_time",
+          "qq_max_time",
+          "qq_idle_time",
+          "weibo_max_time",
+          "weibo_idle_time",
+          "phone_max_time",
+          "phone_idle_time",
+          "static_max_time",
+          "static_idle_time",
+          "nopasswd_max_time",
+          "nopasswd_idle_time",
+          "weixin_max_time",
+          "weixin_idle_time",
+          "facebook_max_time",
+          "facebook_idle_time",
+          "google_max_time",
+          "google_idle_time",
+          "twitter_max_time",
+          "twitter_idle_time",
+          "redpacket_max_time",
+          "redpacket_idle_time",
+          "tryout_max_time",
+          "tryout_idle_time",
+          "hotel_max_time",
+          "hotel_idle_time",
+          "uri_add_apinfo",
+          "sync_switch",
+          "interface",
+          "group_key",
+          "group_id",
+          "ldap_usergroup",
+          "ldap_url",
+          "ldap_port",
+          "ldap_mode",
+          "ldap_base",
+          "ldap_cname",
+          "ldap_admin_dn",
+          "ldap_admin_passwd",
+          "ldap_share_count",
+          "proxy_service",
+          "proxy_ipaddr"
         ],
         "properties": {
           "enabled": {
@@ -4093,7 +4530,7 @@
           "passwd": {
             "type": "string",
             "description": "固定密码（MD5哈希值）",
-            "pattern": "^[a-fA-F0-9]{32}$",
+            "pattern": "^$|^[a-fA-F0-9]{32}$",
             "example": "96e79218965eb72c92a549dd5a330112"
           },
           "ipgroup": {
@@ -4840,8 +5277,7 @@
           },
           "proxy_ipaddr": {
             "type": "string",
-            "description": "HTTPS代理IP地址",
-            "format": "ipv4",
+            "description": "HTTPS代理IP地址，未配置时为空",
             "example": ""
           }
         },
@@ -4868,18 +5304,6 @@
                   "$ref": "#/components/schemas/auth_auth_web_services_WebAuthServiceConfig"
                 }
               },
-              "interface": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                },
-                "description": "可用的网卡接口列表（wan和lan）",
-                "example": [
-                  "lan1",
-                  "lan2",
-                  "wan1"
-                ]
-              },
               "template": {
                 "type": "integer",
                 "description": "是否有自定义模板（0无，1有）",
@@ -4888,7 +5312,6 @@
             },
             "required": [
               "data",
-              "interface",
               "template"
             ]
           }
@@ -6138,27 +6561,27 @@
           },
           "packname": {
             "type": "string",
-            "description": "套餐名称（必填，最多15个字符）",
+            "description": "套餐名称（必填，最多24个字符）",
             "minLength": 1,
-            "maxLength": 15,
+            "maxLength": 24,
             "example": "test001"
           },
           "tagname": {
             "type": "string",
-            "description": "名称，支持中文、英文、数字、下划线和连字符，1-15个字符，不能以下划线或连字符开头",
-            "maxLength": 15,
+            "description": "套餐标签名，通常与套餐名称一致",
+            "maxLength": 24,
             "example": "test001"
           },
           "packtime": {
             "type": "string",
-            "description": "套餐时间（格式：数字+时间单位）\n- 时间单位：m=月，d=天，h=小时\n- 数字范围：1-999，不能为前导零\n- 示例：3m=3个月，3d=3天，3h=3小时\n",
-            "pattern": "^([1-9][0-9]{0,2})[mdh]$",
+            "description": "套餐时间（格式：数字+时间单位）\n- 时间单位：m=月，d=天，h=小时\n- 数字部分为1-3位数字，沿用后端脚本校验\n- 示例：3m=3个月，3d=3天，3h=3小时\n",
+            "pattern": "^[0-9]{1,3}[mdh]$",
             "example": "12m"
           },
           "price": {
             "type": "integer",
             "description": "套餐价格",
-            "minimum": 1,
+            "minimum": 0,
             "maximum": 99999,
             "example": 100
           },
@@ -6197,21 +6620,21 @@
         "properties": {
           "packname": {
             "type": "string",
-            "description": "套餐名称（必填，最多15个字符）",
+            "description": "套餐名称（必填，最多24个字符）",
             "minLength": 1,
-            "maxLength": 15,
+            "maxLength": 24,
             "example": "基础套餐"
           },
           "packtime": {
             "type": "string",
-            "description": "套餐时间（格式：数字+时间单位）\n- 时间单位：m=月，d=天，h=小时\n- 数字范围：1-999，不能为前导零\n- 示例：3m=3个月，3d=3天，3h=3小时\n",
-            "pattern": "^([1-9][0-9]{0,2})[mdh]$",
+            "description": "套餐时间（格式：数字+时间单位）\n- 时间单位：m=月，d=天，h=小时\n- 数字部分为1-3位数字，沿用后端脚本校验\n- 示例：3m=3个月，3d=3天，3h=3小时\n",
+            "pattern": "^[0-9]{1,3}[mdh]$",
             "example": "3m"
           },
           "price": {
             "type": "integer",
             "description": "套餐价格",
-            "minimum": 1,
+            "minimum": 0,
             "maximum": 99999,
             "example": 100
           },

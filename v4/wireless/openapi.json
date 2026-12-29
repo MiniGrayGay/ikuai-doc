@@ -225,6 +225,139 @@
         "x-ikuai-doc-kind": "official-openapi"
       }
     },
+    "/api/v4.0/network/ac/ssid-quick": {
+      "put": {
+        "tags": [
+          "official_wireless_ac_status"
+        ],
+        "summary": "设置AP指定SSID配置",
+        "description": "设置单台AP指定射频下的一条Wi-Fi配置。可选择2.4G或5G，并选择该射频下第1-4条SSID。\n\n支持修改SSID名称、加密方式、密码、隐藏、隔离、VLAN、信道、频宽和功率。未传入的可选参数保持当前配置。\n\nAP已开启双频合一时，本接口不处理单独射频的SSID配置，请使用“设置AP双频合一Wi-Fi配置”接口统一设置。\n",
+        "operationId": "updateAPSSIDQuick",
+        "requestBody": {
+          "required": true,
+          "description": "AP指定SSID配置",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/wireless_ac_status_APSSIDQuickUpdate"
+              },
+              "example": {
+                "id": 1,
+                "radio": "2g",
+                "ssid_index": 1,
+                "ssid": "4.0测试设备AP",
+                "enc": "wpa+wpa2",
+                "key": "12345678",
+                "hide": 0,
+                "isolate": 0,
+                "vlan": "off",
+                "vlan_id": 0,
+                "channel": 0,
+                "channel_width": 20,
+                "txpower": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新操作的业务响应，请以返回体中的 `code` 判断本次操作是否成功。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wireless_ac_status_UpdateOperationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/wireless_ac_status_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/wireless_ac_status_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/wireless_ac_status_Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/wireless_ac_status_NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/wireless_ac_status_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/network/ac/ssid-union": {
+      "put": {
+        "tags": [
+          "official_wireless_ac_status"
+        ],
+        "summary": "设置AP双频合一Wi-Fi配置",
+        "description": "设置单台AP开启双频合一后的Wi-Fi配置。\n\n调用本接口后，2.4G和5G使用同一套SSID名称、加密方式、密码、隐藏、隔离和VLAN配置。\n\n本接口只保留双频合一使用的一套Wi-Fi配置，其他SSID配置会被清空。\n",
+        "operationId": "updateAPSSIDUnion",
+        "requestBody": {
+          "required": true,
+          "description": "AP双频合一Wi-Fi配置",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/wireless_ac_status_APSSIDUnionUpdate"
+              },
+              "example": {
+                "id": 1,
+                "ssid": "4.0测试设备AP",
+                "enc": "wpa+wpa2",
+                "key": "12345678",
+                "hide": 0,
+                "isolate": 0,
+                "vlan": "off",
+                "vlan_id": 0
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新操作的业务响应，请以返回体中的 `code` 判断本次操作是否成功。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wireless_ac_status_UpdateOperationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/wireless_ac_status_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/wireless_ac_status_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/wireless_ac_status_Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/wireless_ac_status_NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/wireless_ac_status_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
     "/api/v4.0/network/ac/ap-config/{id}": {
       "get": {
         "tags": [
@@ -283,8 +416,8 @@
         "tags": [
           "official_wireless_ac_status"
         ],
-        "summary": "更新AP配置",
-        "description": "更新指定AP设备的配置参数\n> **注意：** 本接口为全量修改，请求时需传入所有字段。无需修改的字段请保持原值或传空值，未传入的字段可能被重置。\n",
+        "summary": "更新AP完整配置",
+        "description": "完整更新指定AP设备的配置，适用于需要提交AP全量配置的场景。\n\n> **注意：** 本接口为全量修改，请求时需传入完整字段。无需修改的字段请保持原值，未传入的字段可能被重置。建议先获取当前AP配置，再基于当前配置修改后提交。\n",
         "operationId": "updateAPConfig",
         "parameters": [
           {
@@ -300,7 +433,7 @@
         ],
         "requestBody": {
           "required": true,
-          "description": "AP配置数据",
+          "description": "AP完整配置数据",
           "content": {
             "application/json": {
               "schema": {
@@ -345,6 +478,66 @@
                         }
                       ]
                     }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/wireless_ac_status_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/wireless_ac_status_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/wireless_ac_status_Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/wireless_ac_status_NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/wireless_ac_status_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/monitoring/aps-channel-noise": {
+      "get": {
+        "tags": [
+          "official_wireless_ac_status"
+        ],
+        "summary": "获取AP信道和底噪信息",
+        "description": "获取AP最近24小时信道利用率和底噪历史数据。\n对应 `ac_status.sh` 中的 `TYPE=ap_chanload`。\n",
+        "operationId": "getWirelessApChannelNoise",
+        "responses": {
+          "200": {
+            "description": "成功获取AP信道和底噪信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wireless_ac_status_WirelessApChannelNoiseResponse"
+                },
+                "example": {
+                  "message": "Success",
+                  "results": {
+                    "ap_chanload": [
+                      {
+                        "channf_2g": -106,
+                        "chutil_5g": 127,
+                        "channf_5g": -103,
+                        "chutil_d5g": 0,
+                        "channf_d5g": 0,
+                        "id": 185,
+                        "timestamp": 1778730000,
+                        "chutil_2g": 132
+                      }
+                    ]
                   }
                 }
               }
@@ -1569,6 +1762,102 @@
         },
         "additionalProperties": false
       },
+      "wireless_ac_status_WirelessApChannelNoiseResponse": {
+        "type": "object",
+        "description": "AP信道利用率和底噪响应",
+        "required": [
+          "message",
+          "results"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          },
+          "results": {
+            "$ref": "#/components/schemas/wireless_ac_status_WirelessApChannelNoiseResults"
+          }
+        },
+        "additionalProperties": false
+      },
+      "wireless_ac_status_WirelessApChannelNoiseResults": {
+        "type": "object",
+        "description": "AP信道利用率和底噪结果",
+        "required": [
+          "ap_chanload"
+        ],
+        "properties": {
+          "ap_chanload": {
+            "type": "array",
+            "description": "最近24小时信道利用率和底噪历史",
+            "items": {
+              "$ref": "#/components/schemas/wireless_ac_status_ApChannelLoadPoint"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "wireless_ac_status_ApChannelLoadPoint": {
+        "type": "object",
+        "description": "AP历史信道利用率和底噪采样点",
+        "required": [
+          "id",
+          "timestamp",
+          "chutil_2g",
+          "channf_2g",
+          "chutil_5g",
+          "channf_5g",
+          "chutil_d5g",
+          "channf_d5g"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "采样记录ID",
+            "minimum": 1,
+            "example": 101
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "采样时间戳",
+            "example": 1778760000
+          },
+          "chutil_2g": {
+            "type": "integer",
+            "description": "2.4G信道利用率原始值，范围通常为0-255，-255表示未知",
+            "example": 132
+          },
+          "channf_2g": {
+            "type": "integer",
+            "description": "2.4G底噪，单位dBm，-255表示未知",
+            "example": -106
+          },
+          "chutil_5g": {
+            "type": "integer",
+            "description": "5G Radio1信道利用率原始值，范围通常为0-255，-255表示未知",
+            "example": 127
+          },
+          "channf_5g": {
+            "type": "integer",
+            "description": "5G Radio1底噪，单位dBm，-255表示未知",
+            "example": -103
+          },
+          "chutil_d5g": {
+            "type": "integer",
+            "description": "5G Radio2信道利用率原始值，范围通常为0-255，-255表示未知",
+            "example": 0
+          },
+          "channf_d5g": {
+            "type": "integer",
+            "description": "5G Radio2底噪，单位dBm，-255表示未知",
+            "example": 0
+          }
+        },
+        "additionalProperties": false
+      },
       "wireless_ac_status_APConfigListResponse": {
         "type": "object",
         "description": "AP配置列表响应",
@@ -1643,9 +1932,208 @@
         },
         "additionalProperties": false
       },
+      "wireless_ac_status_APSSIDQuickUpdate": {
+        "type": "object",
+        "description": "AP指定SSID配置参数",
+        "required": [
+          "id",
+          "radio",
+          "ssid_index",
+          "ssid"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "AP配置ID",
+            "minimum": 1,
+            "example": 1
+          },
+          "radio": {
+            "type": "string",
+            "description": "射频选择；2g表示2.4G，5g表示5G",
+            "enum": [
+              "2g",
+              "5g"
+            ],
+            "example": "2g"
+          },
+          "ssid_index": {
+            "type": "integer",
+            "description": "SSID序号，取值1-4",
+            "minimum": 1,
+            "maximum": 4,
+            "example": 1
+          },
+          "ssid": {
+            "type": "string",
+            "description": "Wi-Fi名称",
+            "maxLength": 128,
+            "example": "4.0测试设备AP"
+          },
+          "enc": {
+            "type": "string",
+            "description": "加密方式",
+            "enum": [
+              "off",
+              "wep",
+              "wpa",
+              "wpa2",
+              "wpa3",
+              "wpa+wpa2",
+              "wpa2+wpa3"
+            ],
+            "example": "wpa+wpa2"
+          },
+          "key": {
+            "type": "string",
+            "description": "Wi-Fi密码；未传时保持当前密码，enc传off时清空密码",
+            "maxLength": 63,
+            "example": "12345678"
+          },
+          "hide": {
+            "type": "integer",
+            "description": "隐藏Wi-Fi开关，1表示隐藏，0表示不隐藏",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "isolate": {
+            "type": "integer",
+            "description": "访客模式开关，1表示开启，0表示关闭",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "vlan": {
+            "type": "string",
+            "description": "VLAN开关",
+            "enum": [
+              "off",
+              "on"
+            ],
+            "example": "off"
+          },
+          "vlan_id": {
+            "type": "integer",
+            "description": "VLAN ID；vlan为on时取值1-4090",
+            "minimum": 0,
+            "maximum": 4090,
+            "example": 0
+          },
+          "channel": {
+            "type": "integer",
+            "description": "所选射频的信道，0表示自动；radio为5g时非0值通常为36-165",
+            "minimum": 0,
+            "maximum": 165,
+            "example": 0
+          },
+          "channel_width": {
+            "type": "integer",
+            "description": "所选射频的频宽，2.4G支持0/20/40，5G支持20/40/80/160",
+            "enum": [
+              0,
+              20,
+              40,
+              80,
+              160
+            ],
+            "example": 20
+          },
+          "txpower": {
+            "type": "integer",
+            "description": "所选射频的信号功率档位，取值0-5",
+            "minimum": 0,
+            "maximum": 5,
+            "example": 3
+          }
+        },
+        "additionalProperties": false
+      },
+      "wireless_ac_status_APSSIDUnionUpdate": {
+        "type": "object",
+        "description": "AP双频合一Wi-Fi配置参数",
+        "required": [
+          "id",
+          "ssid"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "AP配置ID",
+            "minimum": 1,
+            "example": 1
+          },
+          "ssid": {
+            "type": "string",
+            "description": "合并后的唯一Wi-Fi名称",
+            "minLength": 1,
+            "maxLength": 128,
+            "example": "4.0测试设备AP"
+          },
+          "enc": {
+            "type": "string",
+            "description": "合并后的加密方式",
+            "enum": [
+              "off",
+              "wep",
+              "wpa",
+              "wpa2",
+              "wpa3",
+              "wpa+wpa2",
+              "wpa2+wpa3"
+            ],
+            "example": "wpa+wpa2"
+          },
+          "key": {
+            "type": "string",
+            "description": "合并后的Wi-Fi密码；未传时保持当前密码，enc传off时清空密码",
+            "maxLength": 63,
+            "example": "12345678"
+          },
+          "hide": {
+            "type": "integer",
+            "description": "合并后的隐藏Wi-Fi开关，1表示隐藏，0表示不隐藏",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "isolate": {
+            "type": "integer",
+            "description": "合并后的访客模式开关，1表示开启，0表示关闭",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "vlan": {
+            "type": "string",
+            "description": "合并后的VLAN开关",
+            "enum": [
+              "off",
+              "on"
+            ],
+            "example": "off"
+          },
+          "vlan_id": {
+            "type": "integer",
+            "description": "合并后的VLAN ID；vlan为on时取值1-4090",
+            "minimum": 0,
+            "maximum": 4090,
+            "example": 0
+          }
+        },
+        "additionalProperties": false
+      },
       "wireless_ac_status_APConfig": {
         "type": "object",
-        "description": "AP配置和状态信息",
+        "description": "AP配置、所属分组配置和状态信息。\n\n字段名前没有特殊前缀的是AP自身配置或运行状态，例如 `ssid1`、`channel`、`cpu_used`。\n`u_` 前缀表示“本AP是否单独覆盖分组配置”的标记，字段名去掉 `u_` 后就是对应配置项；通常 `0` 表示跟随分组，`1` 表示使用本AP自己的配置。\n`g_` 前缀表示“所属分组里的配置值”，字段名去掉 `g_` 后就是对应配置项；例如 `g_ssid1` 是分组的SSID1，`g_channel` 是分组的2.4G信道。\n",
         "required": [
           "id",
           "tagname"
@@ -1664,6 +2152,11 @@
           "comment": {
             "type": "string",
             "description": "备注信息，最多64个字符，不支持特殊字符",
+            "example": ""
+          },
+          "mesh_first_mac": {
+            "type": "string",
+            "description": "Mesh首节点MAC地址，空字符串表示未关联Mesh首节点",
             "example": ""
           },
           "gid": {
@@ -1729,6 +2222,15 @@
           "isolate2": {
             "type": "integer",
             "description": "2.4G SSID2的访客模式开关",
+            "example": 0
+          },
+          "isolation": {
+            "type": "integer",
+            "description": "隔离开关",
+            "enum": [
+              0,
+              1
+            ],
             "example": 0
           },
           "qos_atf": {
@@ -2375,6 +2877,99 @@
           "ssid_union": {
             "type": "integer",
             "description": "多频合一 (合并后只保存2.4G的参数配置即可)",
+            "example": 0
+          },
+          "dtalk_support": {
+            "type": "integer",
+            "description": "2.4G钉钉认证支持开关",
+            "example": 1
+          },
+          "dtalk_support_5g": {
+            "type": "integer",
+            "description": "5G Radio1钉钉认证支持开关",
+            "example": 1
+          },
+          "dtalk_support_d5g": {
+            "type": "integer",
+            "description": "5G Radio2钉钉认证支持开关",
+            "example": 1
+          },
+          "wecom_support": {
+            "type": "integer",
+            "description": "2.4G企业微信认证支持开关",
+            "example": 1
+          },
+          "wecom_support_5g": {
+            "type": "integer",
+            "description": "5G Radio1企业微信认证支持开关",
+            "example": 1
+          },
+          "wecom_support_d5g": {
+            "type": "integer",
+            "description": "5G Radio2企业微信认证支持开关",
+            "example": 1
+          },
+          "front_ports": {
+            "type": "integer",
+            "description": "AP前置网口数量",
+            "minimum": 0,
+            "example": 0
+          },
+          "router_ap": {
+            "type": "integer",
+            "description": "是否为路由AP",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "oemname": {
+            "type": "string",
+            "description": "OEM名称",
+            "example": ""
+          },
+          "on_upgrade": {
+            "type": "integer",
+            "description": "是否正在升级",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "antipiracy": {
+            "type": "integer",
+            "description": "防盗版标记",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "auto_reboot": {
+            "type": "integer",
+            "description": "自动重启开关",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "reboot_time": {
+            "type": "string",
+            "description": "自动重启时间",
+            "example": "03:00"
+          },
+          "time": {
+            "type": "string",
+            "description": "AP生效时间段",
+            "example": "00:00-23:59"
+          },
+          "max_pc_d5g": {
+            "type": "integer",
+            "description": "5G Radio2最大带机量",
+            "minimum": 0,
             "example": 0
           },
           "ssid5": {
@@ -3447,6 +4042,16 @@
             "description": "2.4G BSSID2",
             "example": "0e:9b:4b:1a:42:7d"
           },
+          "bssid3": {
+            "type": "string",
+            "description": "2.4G BSSID3",
+            "example": "12:9b:4b:1a:42:7d"
+          },
+          "bssid4": {
+            "type": "string",
+            "description": "2.4G BSSID4",
+            "example": "16:9b:4b:1a:42:7d"
+          },
           "uptime": {
             "type": "integer",
             "description": "运行时间",
@@ -3472,6 +4077,77 @@
             "description": "5G Radio1 BSSID2",
             "example": "0e:9b:4b:1a:42:7e"
           },
+          "bssid3_5g": {
+            "type": "string",
+            "description": "5G Radio1 BSSID3",
+            "example": "12:9b:4b:1a:42:7e"
+          },
+          "bssid4_5g": {
+            "type": "string",
+            "description": "5G Radio1 BSSID4",
+            "example": "16:9b:4b:1a:42:7e"
+          },
+          "chutil_2g": {
+            "type": "string",
+            "description": "2.4G当前信道利用率原始值",
+            "example": "51"
+          },
+          "channf_2g": {
+            "type": "string",
+            "description": "2.4G当前底噪",
+            "example": "-102"
+          },
+          "chutil_5g": {
+            "type": "string",
+            "description": "5G Radio1当前信道利用率原始值",
+            "example": "36"
+          },
+          "channf_5g": {
+            "type": "string",
+            "description": "5G Radio1当前底噪",
+            "example": "-106"
+          },
+          "online_d5g": {
+            "type": "integer",
+            "description": "在线终端数量 (5G Radio2)",
+            "minimum": 0,
+            "example": 0
+          },
+          "on_channel_d5g": {
+            "type": "string",
+            "description": "5G Radio2当前信道",
+            "example": "149"
+          },
+          "chutil_d5g": {
+            "type": "string",
+            "description": "5G Radio2当前信道利用率原始值",
+            "example": "0"
+          },
+          "channf_d5g": {
+            "type": "string",
+            "description": "5G Radio2当前底噪",
+            "example": "-255"
+          },
+          "bssid1_d5g": {
+            "type": "string",
+            "description": "5G Radio2 BSSID1",
+            "example": "08:9b:4b:1a:42:7f"
+          },
+          "bssid2_d5g": {
+            "type": "string",
+            "description": "5G Radio2 BSSID2",
+            "example": "0e:9b:4b:1a:42:7f"
+          },
+          "bssid3_d5g": {
+            "type": "string",
+            "description": "5G Radio2 BSSID3",
+            "example": "12:9b:4b:1a:42:7f"
+          },
+          "bssid4_d5g": {
+            "type": "string",
+            "description": "5G Radio2 BSSID4",
+            "example": "16:9b:4b:1a:42:7f"
+          },
           "link_speed": {
             "type": "integer",
             "description": "连接速率 (0:未知, 10/100/1000/10000 Mbps)",
@@ -3483,6 +4159,34 @@
               10000
             ],
             "example": 0
+          },
+          "pirated": {
+            "type": "integer",
+            "description": "AP防盗版检测结果",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "cpu_used": {
+            "type": "string",
+            "description": "AP CPU使用率",
+            "example": "12"
+          },
+          "mem_used": {
+            "type": "string",
+            "description": "AP内存使用率",
+            "example": "35"
+          },
+          "support_lights": {
+            "type": "integer",
+            "description": "是否支持状态灯控制",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 1
           },
           "mac": {
             "type": "string",
@@ -3508,6 +4212,1041 @@
             "type": "string",
             "description": "AP型号",
             "example": "IK-H13"
+          },
+          "gname": {
+            "type": "string",
+            "description": "AP所属分组名称；`gid` 为0时通常表示默认分组或未分组",
+            "example": "默认分组"
+          },
+          "g_time": {
+            "type": "string",
+            "description": "AP所属分组配置的生效时间段",
+            "example": "00:00-23:59"
+          },
+          "u_lights": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 lights，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_time": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 time，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_auto_reboot": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 auto_reboot，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_task_switch1": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 task_switch1，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_task_switch2": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 task_switch2，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_task_switch3": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 task_switch3，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid1": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid1，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid2": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid2，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_hide_ssid1": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 hide_ssid1，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_hide_ssid2": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 hide_ssid2，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_isolate1": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 isolate1，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_isolate2": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 isolate2，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_max_pc": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 max_pc，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_channel": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 channel，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_min_signal": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 min_signal，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_enc1": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 enc1，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_enc2": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 enc2，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid1_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid1_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid2_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid2_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid1_ratelimit": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid1_ratelimit，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid2_ratelimit": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid2_ratelimit，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_signal_str": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 signal_str，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_studio_ssid": {
+            "type": "string",
+            "description": "AP本机工作室SSID覆盖内容，空字符串表示未单独覆盖",
+            "example": ""
+          },
+          "u_qos_atf": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 qos_atf，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_channel_width_2g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 channel_width_2g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid3": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid3，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid4": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid4，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_hide_ssid3": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 hide_ssid3，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_hide_ssid4": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 hide_ssid4，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_isolate3": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 isolate3，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_isolate4": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 isolate4，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_max_pc_5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 max_pc_5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_channel_5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 channel_5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_min_signal_5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 min_signal_5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_enc3": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 enc3，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_enc4": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 enc4，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid3_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid3_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid4_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid4_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid3_ratelimit": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid3_ratelimit，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid4_ratelimit": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid4_ratelimit，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_signal_str_5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 signal_str_5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_studio_ssid_5g": {
+            "type": "string",
+            "description": "AP本机5G工作室SSID覆盖内容，空字符串表示未单独覆盖",
+            "example": ""
+          },
+          "u_qos_atf_5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 qos_atf_5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_channel_width_5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 channel_width_5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_port1_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 port1_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_port2_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 port2_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_port3_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 port3_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_port4_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 port4_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ap_roaming": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ap_roaming，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_perfer_5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 perfer_5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_studio_mode": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 studio_mode，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_gateway_check": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 gateway_check，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid5": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid5，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid6": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid6，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_hide_ssid5": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 hide_ssid5，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_hide_ssid6": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 hide_ssid6，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_isolate5": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 isolate5，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_isolate6": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 isolate6，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_enc5": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 enc5，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_enc6": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 enc6，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid5_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid5_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid6_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid6_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid5_ratelimit": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid5_ratelimit，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid6_ratelimit": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid6_ratelimit，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid7": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid7，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid8": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid8，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_hide_ssid7": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 hide_ssid7，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_hide_ssid8": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 hide_ssid8，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_isolate7": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 isolate7，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_isolate8": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 isolate8，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_enc7": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 enc7，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_enc8": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 enc8，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid7_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid7_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid8_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid8_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid7_ratelimit": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid7_ratelimit，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid8_ratelimit": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid8_ratelimit，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid9": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid9，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid10": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid10，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid11": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid11，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid12": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid12，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_hide_ssid9": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 hide_ssid9，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_hide_ssid10": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 hide_ssid10，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_hide_ssid11": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 hide_ssid11，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_hide_ssid12": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 hide_ssid12，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_isolate9": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 isolate9，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_isolate10": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 isolate10，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_isolate11": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 isolate11，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_isolate12": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 isolate12，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_enc9": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 enc9，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_enc10": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 enc10，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_enc11": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 enc11，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_enc12": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 enc12，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid9_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid9_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid10_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid10_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid11_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid11_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid12_vlan": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid12_vlan，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid9_ratelimit": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid9_ratelimit，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid10_ratelimit": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid10_ratelimit，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid11_ratelimit": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid11_ratelimit，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_ssid12_ratelimit": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 ssid12_ratelimit，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_max_pc_d5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 max_pc_d5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_channel_d5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 channel_d5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_min_signal_d5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 min_signal_d5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_signal_str_d5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 signal_str_d5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_studio_ssid_d5g": {
+            "type": "string",
+            "description": "AP本机5G Radio2工作室SSID覆盖内容，空字符串表示未单独覆盖",
+            "example": ""
+          },
+          "u_channel_width_d5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 channel_width_d5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_qos_atf_d5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 qos_atf_d5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_advanced": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 advanced，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_advanced_5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 advanced_5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_advanced_d5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 advanced_d5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_load_strategy": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 load_strategy，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_load_strategy_5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 load_strategy_5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "u_load_strategy_d5g": {
+            "type": "integer",
+            "description": "AP本机配置覆盖标记，对应 load_strategy_d5g，0通常表示跟随分组，1表示本机覆盖",
+            "example": 0
+          },
+          "g_dtalk_support": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 dtalk_support",
+            "example": 0
+          },
+          "g_dtalk_support_5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 dtalk_support_5g",
+            "example": 0
+          },
+          "g_dtalk_support_d5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 dtalk_support_d5g",
+            "example": 0
+          },
+          "g_wecom_support": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 wecom_support",
+            "example": 0
+          },
+          "g_wecom_support_5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 wecom_support_5g",
+            "example": 0
+          },
+          "g_wecom_support_d5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 wecom_support_d5g",
+            "example": 0
+          },
+          "g_force_group_conf": {
+            "type": "integer",
+            "description": "AP所属分组是否强制下发配置；开启后分组配置优先于AP本机覆盖配置",
+            "example": 0
+          },
+          "g_load_strategy": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 load_strategy",
+            "example": 0
+          },
+          "g_load_strategy_5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 load_strategy_5g",
+            "example": 0
+          },
+          "g_load_strategy_d5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 load_strategy_d5g",
+            "example": 0
+          },
+          "g_max_pc": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 max_pc",
+            "example": 0
+          },
+          "g_max_pc_5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 max_pc_5g",
+            "example": 0
+          },
+          "g_max_pc_d5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 max_pc_d5g",
+            "example": 0
+          },
+          "g_ssid1": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid1",
+            "example": ""
+          },
+          "g_ssid2": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid2",
+            "example": ""
+          },
+          "g_ssid3": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid3",
+            "example": ""
+          },
+          "g_ssid4": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid4",
+            "example": ""
+          },
+          "g_ssid5": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid5",
+            "example": ""
+          },
+          "g_ssid6": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid6",
+            "example": ""
+          },
+          "g_ssid7": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid7",
+            "example": ""
+          },
+          "g_ssid8": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid8",
+            "example": ""
+          },
+          "g_ssid9": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid9",
+            "example": ""
+          },
+          "g_ssid10": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid10",
+            "example": ""
+          },
+          "g_ssid11": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid11",
+            "example": ""
+          },
+          "g_ssid12": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid12",
+            "example": ""
+          },
+          "g_hide_ssid1": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 hide_ssid1",
+            "example": 0
+          },
+          "g_hide_ssid2": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 hide_ssid2",
+            "example": 0
+          },
+          "g_hide_ssid3": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 hide_ssid3",
+            "example": 0
+          },
+          "g_hide_ssid4": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 hide_ssid4",
+            "example": 0
+          },
+          "g_hide_ssid5": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 hide_ssid5",
+            "example": 0
+          },
+          "g_hide_ssid6": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 hide_ssid6",
+            "example": 0
+          },
+          "g_hide_ssid7": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 hide_ssid7",
+            "example": 0
+          },
+          "g_hide_ssid8": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 hide_ssid8",
+            "example": 0
+          },
+          "g_hide_ssid9": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 hide_ssid9",
+            "example": 0
+          },
+          "g_hide_ssid10": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 hide_ssid10",
+            "example": 0
+          },
+          "g_hide_ssid11": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 hide_ssid11",
+            "example": 0
+          },
+          "g_hide_ssid12": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 hide_ssid12",
+            "example": 0
+          },
+          "g_enc1": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 enc1",
+            "example": "off"
+          },
+          "g_enc2": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 enc2",
+            "example": "off"
+          },
+          "g_enc3": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 enc3",
+            "example": "off"
+          },
+          "g_enc4": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 enc4",
+            "example": "off"
+          },
+          "g_enc5": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 enc5",
+            "example": "off"
+          },
+          "g_enc6": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 enc6",
+            "example": "off"
+          },
+          "g_enc7": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 enc7",
+            "example": "off"
+          },
+          "g_enc8": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 enc8",
+            "example": "off"
+          },
+          "g_enc9": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 enc9",
+            "example": "off"
+          },
+          "g_enc10": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 enc10",
+            "example": "off"
+          },
+          "g_enc11": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 enc11",
+            "example": "off"
+          },
+          "g_enc12": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 enc12",
+            "example": "off"
+          },
+          "g_ssid1_vlan": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid1_vlan",
+            "example": "off"
+          },
+          "g_ssid2_vlan": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid2_vlan",
+            "example": "off"
+          },
+          "g_ssid3_vlan": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid3_vlan",
+            "example": "off"
+          },
+          "g_ssid4_vlan": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid4_vlan",
+            "example": "off"
+          },
+          "g_ssid5_vlan": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid5_vlan",
+            "example": "off"
+          },
+          "g_ssid6_vlan": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid6_vlan",
+            "example": "off"
+          },
+          "g_ssid7_vlan": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid7_vlan",
+            "example": "off"
+          },
+          "g_ssid8_vlan": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid8_vlan",
+            "example": "off"
+          },
+          "g_ssid9_vlan": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid9_vlan",
+            "example": "off"
+          },
+          "g_ssid10_vlan": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid10_vlan",
+            "example": "off"
+          },
+          "g_ssid11_vlan": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid11_vlan",
+            "example": "off"
+          },
+          "g_ssid12_vlan": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 ssid12_vlan",
+            "example": "off"
+          },
+          "g_ssid1_vlan_id": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 ssid1_vlan_id",
+            "example": 0
+          },
+          "g_ssid2_vlan_id": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 ssid2_vlan_id",
+            "example": 0
+          },
+          "g_ssid3_vlan_id": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 ssid3_vlan_id",
+            "example": 0
+          },
+          "g_ssid4_vlan_id": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 ssid4_vlan_id",
+            "example": 0
+          },
+          "g_ssid5_vlan_id": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 ssid5_vlan_id",
+            "example": 0
+          },
+          "g_ssid6_vlan_id": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 ssid6_vlan_id",
+            "example": 0
+          },
+          "g_ssid7_vlan_id": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 ssid7_vlan_id",
+            "example": 0
+          },
+          "g_ssid8_vlan_id": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 ssid8_vlan_id",
+            "example": 0
+          },
+          "g_ssid9_vlan_id": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 ssid9_vlan_id",
+            "example": 1
+          },
+          "g_ssid10_vlan_id": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 ssid10_vlan_id",
+            "example": 1
+          },
+          "g_ssid11_vlan_id": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 ssid11_vlan_id",
+            "example": 1
+          },
+          "g_ssid12_vlan_id": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 ssid12_vlan_id",
+            "example": 1
+          },
+          "g_min_signal": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 min_signal",
+            "example": 0
+          },
+          "g_min_signal_5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 min_signal_5g",
+            "example": 0
+          },
+          "g_min_signal_d5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 min_signal_d5g",
+            "example": 0
+          },
+          "g_channel": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 channel",
+            "example": 0
+          },
+          "g_channel_5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 channel_5g",
+            "example": 0
+          },
+          "g_channel_d5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 channel_d5g",
+            "example": 0
+          },
+          "g_studio_mode": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 studio_mode",
+            "example": 0
+          },
+          "g_studio_ssid": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 studio_ssid",
+            "example": "ssid_01,ssid_02"
+          },
+          "g_studio_ssid_5g": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 studio_ssid_5g",
+            "example": ""
+          },
+          "g_studio_ssid_d5g": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 studio_ssid_d5g",
+            "example": ""
+          },
+          "g_channel_width_2g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 channel_width_2g",
+            "example": 20
+          },
+          "g_channel_width_5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 channel_width_5g",
+            "example": 40
+          },
+          "g_channel_width_d5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 channel_width_d5g",
+            "example": 40
+          },
+          "g_advanced": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 advanced",
+            "example": 0
+          },
+          "g_advanced_5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 advanced_5g",
+            "example": 0
+          },
+          "g_advanced_d5g": {
+            "type": "integer",
+            "description": "AP所属分组继承配置，对应 advanced_d5g",
+            "example": 0
+          },
+          "g_hwmode": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 hwmode",
+            "example": "11b/g/n"
+          },
+          "g_hwmode_5g": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 hwmode_5g",
+            "example": "11a/n/ac"
+          },
+          "g_hwmode_d5g": {
+            "type": "string",
+            "description": "AP所属分组继承配置，对应 hwmode_d5g",
+            "example": "11a/n/ac"
           }
         }
       },
@@ -6260,7 +7999,8 @@
           "tagname",
           "vlanid",
           "lmac",
-          "lssid"
+          "lssid",
+          "comment"
         ],
         "properties": {
           "enabled": {
@@ -6299,7 +8039,7 @@
           },
           "comment": {
             "type": "string",
-            "description": "备注信息，最多64个字符，不支持特殊字符",
+            "description": "备注信息，字段必传；如无备注可传空字符串，最多64个字符，不支持特殊字符",
             "maxLength": 64,
             "example": ""
           }

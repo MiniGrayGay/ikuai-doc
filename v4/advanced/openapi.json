@@ -47,6 +47,11 @@
       "description": "来源文件: `advanced/advanced-http-server.json`"
     },
     {
+      "name": "official_advanced_advanced_router_health",
+      "x-displayName": "路由体检API",
+      "description": "来源文件: `advanced/advanced-router-health.json`"
+    },
+    {
       "name": "official_advanced_advanced_samba",
       "x-displayName": "Samba服务管理API",
       "description": "来源文件: `advanced/advanced-samba.json`"
@@ -55,6 +60,11 @@
       "name": "official_advanced_advanced_snmpd",
       "x-displayName": "SNMP服务管理API",
       "description": "来源文件: `advanced/advanced-snmpd.json`"
+    },
+    {
+      "name": "official_advanced_advanced_speed_test",
+      "x-displayName": "一键测速API",
+      "description": "来源文件: `advanced/advanced-speed-test.json`"
     }
   ],
   "paths": {
@@ -1055,6 +1065,151 @@
         "x-ikuai-doc-kind": "official-openapi"
       }
     },
+    "/api/v4.0/monitoring/router-health": {
+      "get": {
+        "summary": "查询路由体检结果",
+        "description": "查询当前路由体检状态、各检测项结果和最近一次完成的体检缓存。\n",
+        "operationId": "getRouterHealth",
+        "tags": [
+          "official_advanced_advanced_router_health"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取路由体检结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success",
+                  "results": {
+                    "disk_res": [],
+                    "disk_status": "1",
+                    "memory_res": [],
+                    "memory_status": "1",
+                    "internet_res": [],
+                    "internet_status": "1",
+                    "dhcp_discover_res": [],
+                    "dhcp_discover_status": "1",
+                    "pppoe_discover_res": [],
+                    "pppoe_discover_status": "1",
+                    "arp_res": [],
+                    "arp_status": "1",
+                    "cloud_link_res": [],
+                    "cloud_link_status": "1",
+                    "recent_data": []
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/advanced_advanced_router_health_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/advanced_advanced_router_health_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/advanced_advanced_router_health_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/advanced_advanced_router_health_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "post": {
+        "summary": "启动路由体检",
+        "description": "启动路由体检。请求体可省略；本入口不要求请求体。\n",
+        "operationId": "startRouterHealth",
+        "tags": [
+          "official_advanced_advanced_router_health"
+        ],
+        "responses": {
+          "200": {
+            "description": "启动路由体检响应。\n本接口只返回通用成功包；体检进度和结果通过 GET 本接口查询。\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/advanced_advanced_router_health_SuccessResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/advanced_advanced_router_health_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/advanced_advanced_router_health_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/advanced_advanced_router_health_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/advanced_advanced_router_health_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "delete": {
+        "summary": "停止路由体检",
+        "description": "停止当前路由体检任务，并将各检测项状态置为停止状态。",
+        "operationId": "stopRouterHealth",
+        "tags": [
+          "official_advanced_advanced_router_health"
+        ],
+        "responses": {
+          "200": {
+            "description": "停止路由体检成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/advanced_advanced_router_health_SuccessResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/advanced_advanced_router_health_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/advanced_advanced_router_health_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/advanced_advanced_router_health_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/advanced_advanced_router_health_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
     "/api/v4.0/advanced-service/samba-config": {
       "get": {
         "summary": "获取Samba服务基础配置",
@@ -1737,6 +1892,178 @@
           },
           "500": {
             "$ref": "#/components/responses/advanced_advanced_snmpd_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/advanced-service/speed-test": {
+      "get": {
+        "summary": "查询测速状态、结果和可测速线路",
+        "description": "查询当前测速状态、测速结果、最近一次测速结果和可测速线路列表。\n",
+        "operationId": "getSpeedTest",
+        "tags": [
+          "official_advanced_advanced_speed_test"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取测速信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/advanced_advanced_speed_test_SpeedTestResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success",
+                  "results": {
+                    "global_status": 0,
+                    "global_status_msg": "停止测速",
+                    "task": "",
+                    "data": {
+                      "wan1": {
+                        "interface": "wan1",
+                        "status": "0",
+                        "status_msg": "测速完成",
+                        "download": "120000",
+                        "upload": "30000",
+                        "down_avg": "120000",
+                        "up_avg": "30000",
+                        "down_min": "100000",
+                        "up_min": "26000",
+                        "down_max": "135000",
+                        "up_max": "34000",
+                        "ip": "192.0.2.10"
+                      }
+                    },
+                    "recent_data": {},
+                    "interface": [
+                      {
+                        "interface": "wan1",
+                        "comment": "WAN1",
+                        "isp": "",
+                        "ip": "192.0.2.10"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/advanced_advanced_speed_test_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/advanced_advanced_speed_test_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/advanced_advanced_speed_test_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/advanced_advanced_speed_test_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "post": {
+        "summary": "启动一键测速",
+        "description": "启动一键测速。请求体可省略；不传 `interface` 时测速全部或默认外网线路。\n",
+        "operationId": "startSpeedTest",
+        "tags": [
+          "official_advanced_advanced_speed_test"
+        ],
+        "requestBody": {
+          "required": false,
+          "description": "可选测速参数",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/advanced_advanced_speed_test_SpeedTestStartRequest"
+              },
+              "example": {
+                "interface": "all"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "启动测速响应。\n本接口只返回通用成功包；测速进度和结果通过 GET 本接口查询。\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/advanced_advanced_speed_test_SuccessResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/advanced_advanced_speed_test_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/advanced_advanced_speed_test_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/advanced_advanced_speed_test_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/advanced_advanced_speed_test_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "delete": {
+        "summary": "停止一键测速",
+        "description": "停止当前测速任务并清空当前测速任务标记。",
+        "operationId": "stopSpeedTest",
+        "tags": [
+          "official_advanced_advanced_speed_test"
+        ],
+        "responses": {
+          "200": {
+            "description": "停止测速成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/advanced_advanced_speed_test_SuccessResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/advanced_advanced_speed_test_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/advanced_advanced_speed_test_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/advanced_advanced_speed_test_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/advanced_advanced_speed_test_InternalServerError"
           }
         },
         "security": [
@@ -2789,6 +3116,143 @@
         },
         "additionalProperties": false
       },
+      "advanced_advanced_router_health_ErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "错误码",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "description": "错误信息",
+            "example": "请求语法错误或参数不合法"
+          }
+        },
+        "additionalProperties": false
+      },
+      "advanced_advanced_router_health_SuccessResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0 表示成功",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          }
+        },
+        "additionalProperties": false
+      },
+      "advanced_advanced_router_health_RouterHealthResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "results"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0 表示成功",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          },
+          "results": {
+            "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthResults"
+          }
+        },
+        "additionalProperties": false
+      },
+      "advanced_advanced_router_health_RouterHealthResults": {
+        "type": "object",
+        "properties": {
+          "disk_res": {
+            "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthMessages"
+          },
+          "disk_status": {
+            "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthStatus"
+          },
+          "memory_res": {
+            "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthMessages"
+          },
+          "memory_status": {
+            "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthStatus"
+          },
+          "internet_res": {
+            "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthMessages"
+          },
+          "internet_status": {
+            "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthStatus"
+          },
+          "dhcp_discover_res": {
+            "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthMessages"
+          },
+          "dhcp_discover_status": {
+            "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthStatus"
+          },
+          "pppoe_discover_res": {
+            "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthMessages"
+          },
+          "pppoe_discover_status": {
+            "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthStatus"
+          },
+          "arp_res": {
+            "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthMessages"
+          },
+          "arp_status": {
+            "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthStatus"
+          },
+          "cloud_link_res": {
+            "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthMessages"
+          },
+          "cloud_link_status": {
+            "$ref": "#/components/schemas/advanced_advanced_router_health_RouterHealthStatus"
+          },
+          "recent_data": {
+            "type": "array",
+            "description": "最近一次完成的各检测项结果缓存",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "advanced_advanced_router_health_RouterHealthMessages": {
+        "type": "array",
+        "description": "检测项输出信息列表",
+        "items": {
+          "type": "string"
+        }
+      },
+      "advanced_advanced_router_health_RouterHealthStatus": {
+        "type": "string",
+        "description": "检测项状态，-1 表示未检测或已停止，0 表示检测中，1 表示检测完成",
+        "enum": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "example": "1"
+      },
       "advanced_advanced_samba_SuccessResponse": {
         "type": "object",
         "properties": {
@@ -3798,6 +4262,217 @@
           }
         },
         "additionalProperties": false
+      },
+      "advanced_advanced_speed_test_ErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "错误码",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "description": "错误信息",
+            "example": "请求语法错误或参数不合法"
+          }
+        },
+        "additionalProperties": false
+      },
+      "advanced_advanced_speed_test_SuccessResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0 表示成功",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          }
+        },
+        "additionalProperties": false
+      },
+      "advanced_advanced_speed_test_SpeedTestStartRequest": {
+        "type": "object",
+        "properties": {
+          "interface": {
+            "type": "string",
+            "description": "测速线路名称，`all` 或空值表示由后端选择全部或默认外网线路；多个线路使用逗号分隔",
+            "example": "all"
+          }
+        },
+        "additionalProperties": false
+      },
+      "advanced_advanced_speed_test_SpeedTestResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "results"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0 表示成功",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          },
+          "results": {
+            "$ref": "#/components/schemas/advanced_advanced_speed_test_SpeedTestResults"
+          }
+        },
+        "additionalProperties": false
+      },
+      "advanced_advanced_speed_test_SpeedTestResults": {
+        "type": "object",
+        "properties": {
+          "global_status": {
+            "type": "integer",
+            "description": "全局测速状态，1 表示测速中，0 表示停止",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "global_status_msg": {
+            "type": "string",
+            "description": "全局测速状态文案",
+            "example": "停止测速"
+          },
+          "task": {
+            "type": "string",
+            "description": "当前正在测速的线路名称；没有测速任务时为空字符串",
+            "example": ""
+          },
+          "data": {
+            "type": "object",
+            "description": "各线路测速状态和结果，键为线路名称",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/advanced_advanced_speed_test_SpeedTestInterfaceResult"
+            }
+          },
+          "recent_data": {
+            "type": "object",
+            "description": "最近一次成功测速缓存结果；无缓存时为空对象",
+            "additionalProperties": true
+          },
+          "interface": {
+            "type": "array",
+            "description": "可测速线路列表",
+            "items": {
+              "$ref": "#/components/schemas/advanced_advanced_speed_test_SpeedTestInterface"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "advanced_advanced_speed_test_SpeedTestInterfaceResult": {
+        "type": "object",
+        "properties": {
+          "interface": {
+            "type": "string",
+            "description": "线路名称",
+            "example": "wan1"
+          },
+          "status": {
+            "type": "string",
+            "description": "线路测速状态码，沿用后端脚本返回",
+            "example": "0"
+          },
+          "status_msg": {
+            "type": "string",
+            "description": "线路测速状态文案",
+            "example": "测速完成"
+          },
+          "download": {
+            "type": "string",
+            "description": "当前下载速率，沿用后端脚本单位和格式",
+            "example": "120000"
+          },
+          "upload": {
+            "type": "string",
+            "description": "当前上传速率，沿用后端脚本单位和格式",
+            "example": "30000"
+          },
+          "down_avg": {
+            "type": "string",
+            "description": "平均下载速率",
+            "example": "120000"
+          },
+          "up_avg": {
+            "type": "string",
+            "description": "平均上传速率",
+            "example": "30000"
+          },
+          "down_min": {
+            "type": "string",
+            "description": "最小下载速率",
+            "example": "100000"
+          },
+          "up_min": {
+            "type": "string",
+            "description": "最小上传速率",
+            "example": "26000"
+          },
+          "down_max": {
+            "type": "string",
+            "description": "最大下载速率",
+            "example": "135000"
+          },
+          "up_max": {
+            "type": "string",
+            "description": "最大上传速率",
+            "example": "34000"
+          },
+          "ip": {
+            "type": "string",
+            "description": "线路 IP 地址",
+            "example": "192.0.2.10"
+          }
+        },
+        "additionalProperties": false
+      },
+      "advanced_advanced_speed_test_SpeedTestInterface": {
+        "type": "object",
+        "properties": {
+          "interface": {
+            "type": "string",
+            "description": "线路名称",
+            "example": "wan1"
+          },
+          "comment": {
+            "type": "string",
+            "description": "线路备注",
+            "example": "WAN1"
+          },
+          "isp": {
+            "type": "string",
+            "description": "运营商",
+            "example": ""
+          },
+          "ip": {
+            "type": "string",
+            "description": "线路 IP 地址",
+            "example": "192.0.2.10"
+          }
+        },
+        "additionalProperties": false
       }
     },
     "responses": {
@@ -3959,6 +4634,62 @@
           }
         }
       },
+      "advanced_advanced_router_health_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/advanced_advanced_router_health_ErrorResponse"
+            },
+            "example": {
+              "code": 400,
+              "message": "请求语法错误或参数不合法"
+            }
+          }
+        }
+      },
+      "advanced_advanced_router_health_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/advanced_advanced_router_health_ErrorResponse"
+            },
+            "example": {
+              "code": 401,
+              "message": "未认证或凭证无效"
+            }
+          }
+        }
+      },
+      "advanced_advanced_router_health_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/advanced_advanced_router_health_ErrorResponse"
+            },
+            "example": {
+              "code": 403,
+              "message": "无权限访问"
+            }
+          }
+        }
+      },
+      "advanced_advanced_router_health_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/advanced_advanced_router_health_ErrorResponse"
+            },
+            "example": {
+              "code": 500,
+              "message": "服务器内部错误"
+            }
+          }
+        }
+      },
       "advanced_advanced_samba_BadRequest": {
         "description": "请求语法错误或参数不合法",
         "content": {
@@ -4058,6 +4789,62 @@
             }
           }
         }
+      },
+      "advanced_advanced_speed_test_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/advanced_advanced_speed_test_ErrorResponse"
+            },
+            "example": {
+              "code": 400,
+              "message": "请求语法错误或参数不合法"
+            }
+          }
+        }
+      },
+      "advanced_advanced_speed_test_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/advanced_advanced_speed_test_ErrorResponse"
+            },
+            "example": {
+              "code": 401,
+              "message": "未认证或凭证无效"
+            }
+          }
+        }
+      },
+      "advanced_advanced_speed_test_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/advanced_advanced_speed_test_ErrorResponse"
+            },
+            "example": {
+              "code": 403,
+              "message": "无权限访问"
+            }
+          }
+        }
+      },
+      "advanced_advanced_speed_test_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/advanced_advanced_speed_test_ErrorResponse"
+            },
+            "example": {
+              "code": 500,
+              "message": "服务器内部错误"
+            }
+          }
+        }
       }
     }
   },
@@ -4072,8 +4859,10 @@
       "tags": [
         "official_advanced_advanced_ftp_server",
         "official_advanced_advanced_http_server",
+        "official_advanced_advanced_router_health",
         "official_advanced_advanced_samba",
-        "official_advanced_advanced_snmpd"
+        "official_advanced_advanced_snmpd",
+        "official_advanced_advanced_speed_test"
       ]
     }
   ]

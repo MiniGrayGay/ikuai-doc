@@ -72,8 +72,13 @@
       "description": "来源文件: `system/system-kernel-params.json`"
     },
     {
+      "name": "official_system_system_key_manager",
+      "x-displayName": "自定义SSL证书API",
+      "description": "来源文件: `system/system-key-manager.json`"
+    },
+    {
       "name": "official_system_system_reboots",
-      "x-displayName": "系统重启计划管理API",
+      "x-displayName": "系统重启管理API",
       "description": "来源文件: `system/system-reboots.json`"
     },
     {
@@ -1470,6 +1475,171 @@
         "x-ikuai-doc-kind": "official-openapi"
       }
     },
+    "/api/v4.0/system/key-manager": {
+      "get": {
+        "summary": "获取自定义SSL证书配置",
+        "description": "获取当前保存的自定义 SSL 证书配置，包括启用状态、备注、证书内容和私钥内容。\n返回的 `ca`、`key` 是数据库中保存的转义单行 PEM 字符串，未启用时也返回最近一次保存的内容。\n客户端如需得到标准 PEM，需要反向转换：`@` 还原为换行、`#` 还原为空格。\n",
+        "operationId": "getKeyManagerConfig",
+        "tags": [
+          "official_system_system_key_manager"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取自定义SSL证书配置",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/system_system_key_manager_KeyManagerConfigResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success",
+                  "results": {
+                    "data": [
+                      {
+                        "id": 1,
+                        "enabled": "yes",
+                        "comment": "自定义SSL证书",
+                        "ca": "-----BEGIN#CERTIFICATE-----@MIIDazCCAlOgAwIBAgIUJDemoCaCertData111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@3333333333333333333333333333333333333333333333333333333333333333@-----END#CERTIFICATE-----@",
+                        "key": "-----BEGIN#RSA#PRIVATE#KEY-----@MIIEowIBAAKCAQEADemoPrivateKeyData111111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@AoIBAQCDemoPrivateKeyPayload44444444444444444444444444444444@5555555555555555555555555555555555555555555555555555555555555555@-----END#RSA#PRIVATE#KEY-----@"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/system_system_key_manager_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/system_system_key_manager_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/system_system_key_manager_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/system_system_key_manager_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      },
+      "put": {
+        "summary": "保存自定义SSL证书配置（含启用/停用）",
+        "description": "全量保存自定义 SSL 证书配置。`enabled`、`ca`、`key` 为必填，`comment` 为可选备注。\n\n- `enabled = yes`：保存传入的证书和私钥，并重载 openresty 使其立即生效。\n- `enabled = no`：不启用自定义证书，openresty 恢复为默认证书。\n\n证书或私钥无效时重载失败，本次保存不会生效并回滚为原证书，\n返回业务失败响应（业务码 `2018`，`message` 为“证书错误”）。\n因此即使只想停用自定义证书，也需要携带当前有效的证书和私钥内容。\n\n**证书与私钥的转义（必读）**\n\n接口层不允许参数值出现空格、制表符、换行、`'`、`\"`、反引号、`$`、`&`、`;`、`|`、`\\\\`，\n因此 `ca`、`key` 必须按以下规则转成单行字符串后再提交：\n\n- 原始换行符 → `@`（每行末尾都要有一个 `@`，末尾同一行也要以 `@` 结尾）\n- 原始空格、制表符 → `#`\n\n例如 `-----BEGIN CERTIFICATE-----` 转义后是 `-----BEGIN#CERTIFICATE-----@`。\n未转义直接提交原始 PEM（含换行或空格）会返回 `code = 2005`、HTTP 500，\n`message` 形如 `Invalid characters: <参数值>`。\n\n其它文本字段同样受该限制，例如 `comment` 不能包含空格，只能写成\n`local-ca-192.168.3.133` 这类不含空格的字符串。\n\n> **注意：** 本接口为全量修改，请求时需传入所有字段。无需修改的字段请保持原值，未传入的字段可能被重置。\n",
+        "operationId": "updateKeyManagerConfig",
+        "tags": [
+          "official_system_system_key_manager"
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "自定义SSL证书配置数据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/system_system_key_manager_KeyManagerConfigInput"
+              },
+              "examples": {
+                "enable": {
+                  "summary": "保存并启用自定义证书",
+                  "value": {
+                    "enabled": "yes",
+                    "comment": "自定义SSL证书",
+                    "ca": "-----BEGIN#CERTIFICATE-----@MIIDazCCAlOgAwIBAgIUJDemoCaCertData111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@3333333333333333333333333333333333333333333333333333333333333333@-----END#CERTIFICATE-----@",
+                    "key": "-----BEGIN#RSA#PRIVATE#KEY-----@MIIEowIBAAKCAQEADemoPrivateKeyData111111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@AoIBAQCDemoPrivateKeyPayload44444444444444444444444444444444@5555555555555555555555555555555555555555555555555555555555555555@-----END#RSA#PRIVATE#KEY-----@"
+                  }
+                },
+                "disable": {
+                  "summary": "保存证书但不启用（恢复默认证书）",
+                  "value": {
+                    "enabled": "no",
+                    "comment": "保留自定义证书备用",
+                    "ca": "-----BEGIN#CERTIFICATE-----@MIIDazCCAlOgAwIBAgIUJDemoCaCertData111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@3333333333333333333333333333333333333333333333333333333333333333@-----END#CERTIFICATE-----@",
+                    "key": "-----BEGIN#RSA#PRIVATE#KEY-----@MIIEowIBAAKCAQEADemoPrivateKeyData111111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@AoIBAQCDemoPrivateKeyPayload44444444444444444444444444444444@5555555555555555555555555555555555555555555555555555555555555555@-----END#RSA#PRIVATE#KEY-----@"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新/状态变更操作的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：更新成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/system_system_key_manager_UpdateOperationResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "业务成功",
+                    "value": {
+                      "code": 0,
+                      "message": "Success"
+                    }
+                  },
+                  "bizErrorCertificate": {
+                    "summary": "证书或私钥无效",
+                    "value": {
+                      "code": 2018,
+                      "message": "证书错误"
+                    }
+                  },
+                  "bizErrorWithDetails": {
+                    "summary": "业务失败，含字段明细",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法",
+                      "details": [
+                        {
+                          "field": "ca",
+                          "type": "invalid",
+                          "msg": "详细的错误输出"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/system_system_key_manager_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/system_system_key_manager_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/system_system_key_manager_Forbidden"
+          },
+          "500": {
+            "description": "服务器内部错误，或请求参数包含非法字符。\n参数值出现空格、换行、单双引号、反引号、`$`、`&`、`;`、`|`、反斜杠时，\n返回业务码 `2005`，`message` 形如 `Invalid characters: <参数值>`。\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/system_system_key_manager_UpdateBusinessErrorResponse"
+                },
+                "example": {
+                  "code": 2005,
+                  "message": "Invalid characters: 本地CA 192.168.3.133"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
     "/api/v4.0/system/reboot-schedules": {
       "get": {
         "summary": "获取重启计划列表",
@@ -1894,6 +2064,50 @@
           },
           "404": {
             "$ref": "#/components/responses/system_system_reboots_NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/system_system_reboots_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/system/reboot-tasks": {
+      "post": {
+        "summary": "立即重启",
+        "description": "立即发起系统重启。本操作不会创建或修改重启计划，请求成功仅表示重启命令已发起。\n设备重启过程中管理连接会短时间断开，需等待设备恢复后重新连接。\n本接口不返回任务 ID，也不提供单次重启任务状态查询。\n",
+        "operationId": "rebootNow",
+        "tags": [
+          "official_system_system_reboots"
+        ],
+        "responses": {
+          "200": {
+            "description": "立即重启响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：重启命令已发起\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/system_system_reboots_SuccessResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/system_system_reboots_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/system_system_reboots_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/system_system_reboots_Forbidden"
           },
           "500": {
             "$ref": "#/components/responses/system_system_reboots_InternalServerError"
@@ -2403,7 +2617,11 @@
                 "enabled": "yes",
                 "type": 1,
                 "prio": 150,
+                "method": 2,
+                "domain": "www.baidu.com",
+                "dns": "114.114.114.114",
                 "gateway": "8.8.8.8",
+                "interval": 3,
                 "ifnames": "wan1,wan2",
                 "auto_sync": 0,
                 "single_line": 0,
@@ -3894,6 +4112,58 @@
           "application/json": {
             "schema": {
               "$ref": "#/components/schemas/system_system_kernel_params_ErrorResponse"
+            }
+          }
+        }
+      },
+      "system_system_key_manager_BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/system_system_key_manager_ErrorResponse"
+            },
+            "example": {
+              "message": "请求语法错误或参数不合法"
+            }
+          }
+        }
+      },
+      "system_system_key_manager_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/system_system_key_manager_ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效"
+            }
+          }
+        }
+      },
+      "system_system_key_manager_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/system_system_key_manager_ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问"
+            }
+          }
+        }
+      },
+      "system_system_key_manager_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/system_system_key_manager_ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误"
             }
           }
         }
@@ -6463,6 +6733,230 @@
         },
         "additionalProperties": false
       },
+      "system_system_key_manager_ErrorResponse": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息",
+            "example": "请求参数不合法"
+          }
+        },
+        "additionalProperties": false
+      },
+      "system_system_key_manager_KeyManagerConfigResponse": {
+        "type": "object",
+        "required": [
+          "message",
+          "results"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0 表示成功",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "type": "array",
+                "description": "自定义SSL证书配置数据，固定返回 id=1 的单条配置",
+                "items": {
+                  "$ref": "#/components/schemas/system_system_key_manager_KeyManagerConfig"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "system_system_key_manager_KeyManagerConfig": {
+        "type": "object",
+        "required": [
+          "id",
+          "enabled",
+          "comment",
+          "ca",
+          "key"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "配置ID，固定为1",
+            "minimum": 1,
+            "example": 1
+          },
+          "enabled": {
+            "type": "string",
+            "description": "是否启用自定义SSL证书，yes为启用，no为停用（停用时使用默认证书）",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "example": "yes"
+          },
+          "comment": {
+            "type": "string",
+            "description": "备注，可为空字符串",
+            "default": "",
+            "example": "自定义SSL证书"
+          },
+          "ca": {
+            "type": "string",
+            "description": "证书内容，使用转义后的单行 PEM 字符串传递：\n- 原始换行符替换为 `@`\n- 原始空格、制表符替换为 `#`\n按上述规则还原后，应得到可被 OpenSSL 以 X.509 证书方式正常解析的 PEM 内容。\n",
+            "minLength": 1,
+            "example": "-----BEGIN#CERTIFICATE-----@MIIDazCCAlOgAwIBAgIUJDemoCaCertData111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@3333333333333333333333333333333333333333333333333333333333333333@-----END#CERTIFICATE-----@"
+          },
+          "key": {
+            "type": "string",
+            "description": "证书私钥内容，使用转义后的单行 PEM 字符串传递：\n- 原始换行符替换为 `@`\n- 原始空格、制表符替换为 `#`\n按上述规则还原后，应得到可被 OpenSSL 正常识别的 PEM 私钥内容。\n",
+            "minLength": 1,
+            "example": "-----BEGIN#RSA#PRIVATE#KEY-----@MIIEowIBAAKCAQEADemoPrivateKeyData111111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@AoIBAQCDemoPrivateKeyPayload44444444444444444444444444444444@5555555555555555555555555555555555555555555555555555555555555555@-----END#RSA#PRIVATE#KEY-----@"
+          }
+        },
+        "additionalProperties": false
+      },
+      "system_system_key_manager_KeyManagerConfigInput": {
+        "type": "object",
+        "description": "自定义SSL证书配置全量保存。`enabled`、`ca`、`key` 必填，`comment` 可选；\n即使只修改备注或启用状态，也需要携带完整的证书和私钥内容。\n",
+        "required": [
+          "enabled",
+          "ca",
+          "key"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "string",
+            "description": "是否启用自定义SSL证书，yes为启用，no为停用（停用时使用默认证书）",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "example": "yes"
+          },
+          "comment": {
+            "type": "string",
+            "description": "备注，可为空字符串",
+            "default": "",
+            "example": "自定义SSL证书"
+          },
+          "ca": {
+            "type": "string",
+            "description": "证书内容，使用转义后的单行 PEM 字符串传递：\n- 原始换行符替换为 `@`\n- 原始空格、制表符替换为 `#`\n按上述规则还原后，应得到可被 OpenSSL 以 X.509 证书方式正常解析的 PEM 内容。\n",
+            "minLength": 1,
+            "example": "-----BEGIN#CERTIFICATE-----@MIIDazCCAlOgAwIBAgIUJDemoCaCertData111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@3333333333333333333333333333333333333333333333333333333333333333@-----END#CERTIFICATE-----@"
+          },
+          "key": {
+            "type": "string",
+            "description": "证书私钥内容，使用转义后的单行 PEM 字符串传递：\n- 原始换行符替换为 `@`\n- 原始空格、制表符替换为 `#`\n按上述规则还原后，应得到可被 OpenSSL 正常识别的 PEM 私钥内容。\n",
+            "minLength": 1,
+            "example": "-----BEGIN#RSA#PRIVATE#KEY-----@MIIEowIBAAKCAQEADemoPrivateKeyData111111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@AoIBAQCDemoPrivateKeyPayload44444444444444444444444444444444@5555555555555555555555555555555555555555555555555555555555555555@-----END#RSA#PRIVATE#KEY-----@"
+          }
+        },
+        "additionalProperties": false
+      },
+      "system_system_key_manager_UpdateOperationResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/system_system_key_manager_UpdateSuccessResponse"
+          },
+          {
+            "$ref": "#/components/schemas/system_system_key_manager_UpdateBusinessErrorResponse"
+          }
+        ],
+        "description": "更新/状态变更操作的业务响应"
+      },
+      "system_system_key_manager_UpdateSuccessResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0表示更新成功",
+            "const": 0,
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "操作结果消息",
+            "example": "Success"
+          }
+        },
+        "additionalProperties": false
+      },
+      "system_system_key_manager_UpdateBusinessErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，非0表示内部业务处理失败。\n证书或私钥无效时为 `2018`。\n",
+            "example": 2018,
+            "not": {
+              "const": 0
+            }
+          },
+          "message": {
+            "type": "string",
+            "description": "业务错误消息，证书或私钥无效时为“证书错误”",
+            "example": "证书错误"
+          },
+          "details": {
+            "type": "array",
+            "description": "业务校验错误明细，部分错误场景返回",
+            "items": {
+              "$ref": "#/components/schemas/system_system_key_manager_ValidationErrorDetail"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "system_system_key_manager_ValidationErrorDetail": {
+        "type": "object",
+        "required": [
+          "field",
+          "type",
+          "msg"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "出错字段名",
+            "example": "ca"
+          },
+          "type": {
+            "type": "string",
+            "description": "校验类型，由业务返回",
+            "example": "invalid"
+          },
+          "msg": {
+            "type": "string",
+            "description": "具体错误说明，由业务返回",
+            "example": "详细的错误输出"
+          }
+        },
+        "additionalProperties": false
+      },
       "system_system_reboots_SuccessResponse": {
         "type": "object",
         "properties": {
@@ -7652,7 +8146,11 @@
           "enabled",
           "type",
           "prio",
+          "method",
+          "domain",
+          "dns",
           "gateway",
+          "interval",
           "ifnames",
           "auto_sync",
           "single_line",
@@ -7688,11 +8186,38 @@
             "maximum": 255,
             "example": 150
           },
+          "method": {
+            "type": "integer",
+            "description": "探测方式，0=DNS+PING，1=DNS，2=PING",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "example": 2
+          },
+          "domain": {
+            "type": "string",
+            "description": "DNS探测域名",
+            "example": "www.baidu.com"
+          },
+          "dns": {
+            "type": "string",
+            "description": "DNS服务地址",
+            "example": "114.114.114.114"
+          },
           "gateway": {
             "type": "string",
             "description": "PING 探测的目标 IP 地址",
             "format": "ipv4",
             "example": "8.8.8.8"
+          },
+          "interval": {
+            "type": "integer",
+            "description": "心跳间隔（秒）",
+            "minimum": 1,
+            "maximum": 255,
+            "example": 3
           },
           "ifnames": {
             "type": "string",
@@ -7733,7 +8258,7 @@
           },
           "virtual_ips": {
             "type": "string",
-            "description": "传输链路对应接口的虚拟IP",
+            "description": "传输链路对应接口的虚拟 IP，多个用逗号隔开",
             "example": ""
           },
           "ht_iface": {
@@ -7757,7 +8282,11 @@
           "enabled",
           "type",
           "prio",
+          "method",
+          "domain",
+          "dns",
           "gateway",
+          "interval",
           "ifnames",
           "auto_sync",
           "single_line",
@@ -7869,7 +8398,7 @@
           },
           "virtual_ips": {
             "type": "string",
-            "description": "传输链路对应接口的虚拟IP",
+            "description": "传输链路对应接口的虚拟 IP，多个用逗号隔开",
             "example": "192.168.1.254,10.0.0.254"
           },
           "ht_iface": {
@@ -8672,6 +9201,7 @@
         "official_system_system_disks",
         "official_system_system_files",
         "official_system_system_kernel_params",
+        "official_system_system_key_manager",
         "official_system_system_reboots",
         "official_system_system_remote_access",
         "official_system_system_upgrade",

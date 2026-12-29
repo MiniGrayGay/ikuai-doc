@@ -67,6 +67,11 @@
       "description": "来源文件: `monitor/monitor-peripheral-devices.json`"
     },
     {
+      "name": "official_monitor_monitor_policy_monitor",
+      "x-displayName": "策略监控API",
+      "description": "来源文件: `monitor/monitor-policy-monitor.json`"
+    },
+    {
       "name": "official_monitor_monitor_proto",
       "x-displayName": "应用协议监控管理API",
       "description": "来源文件: `monitor/monitor-proto.json`"
@@ -199,7 +204,7 @@
     "/api/v4.0/monitoring/clients-online": {
       "get": {
         "summary": "获取IPv4终端在线统计",
-        "description": "获取当前IPv4在线终端的统计信息，包括MAC地址、SSID、IP地址、\n上下行速率、连接数、厂商型号等详细信息。支持分页、过滤和模糊匹配。\n",
+        "description": "获取当前IPv4在线终端的统计信息，返回 online_user 表中的基础在线字段。\n支持分页、过滤和模糊匹配。\n",
         "operationId": "getOnlineClients",
         "tags": [
           "official_monitor_monitor_clients"
@@ -220,7 +225,7 @@
           {
             "name": "key",
             "in": "query",
-            "description": "模糊匹配字段列表，支持 ssid, mac, ip_addr, termname, client_vendor, client_model",
+            "description": "模糊匹配字段列表，支持 ssid, mac, ip_addr, hostname, client_device, client_model, username, comment",
             "schema": {
               "type": "string"
             },
@@ -238,7 +243,7 @@
           {
             "name": "filter",
             "in": "query",
-            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n- \"：（包含）\"\n- \"!：（不包含）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 单条件：filter=mac==08:9b:4b:01:7e:7c\n- AND条件：filter=interface==lan1&filter=connect_num>1\n- OR条件：filter=mac==08:9b:4b:01:7e:7c,mac==08:9b:4b:13:35:6f\n- 包含过滤：filter=client_vendor:Apple\n- 时间范围：filter=timestamp>1763804000&filter=timestamp<1763805000\n",
+            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n- \"：（包含）\"\n- \"!：（不包含）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 单条件：filter=mac==08:9b:4b:01:7e:7c\n- AND条件：filter=auth_type==0&filter=connect_num>1\n- OR条件：filter=mac==08:9b:4b:01:7e:7c,mac==08:9b:4b:13:35:6f\n- 包含过滤：filter=client_device:Apple\n- 时间范围：filter=timestamp>1763804000&filter=timestamp<1763805000\n",
             "schema": {
               "type": "string"
             },
@@ -260,49 +265,38 @@
                     "data": [
                       {
                         "id": 1,
-                        "mac": "08:9b:4b:01:7e:7c",
                         "ip_addr": "192.168.9.199",
                         "ip_addr_int": 3232238023,
-                        "ssid": "",
-                        "uplink_dev": "iKuai-lpx",
-                        "uplink_addr": "08:9b:4b:13:35:6f",
-                        "webid": 0,
+                        "link_addr": "",
+                        "mac": "08:9b:4b:01:7e:7c",
                         "connect_num": 3,
-                        "total_up": 3929392,
-                        "total_down": 77762748,
                         "upload": 0,
                         "download": 0,
-                        "today_total": 57775943,
-                        "apname": "",
-                        "ac_gid": 0,
-                        "device_icon": "1_107",
-                        "vendor_icon": "2_998",
-                        "timestamp": 1763804867,
-                        "termname": "未知123",
-                        "ipv4_gnames": "",
-                        "ipv6_gnames": "",
-                        "mac_gnames": "11",
-                        "dtalk_name": "",
-                        "link_addr": "",
-                        "client_vendor": "路由器",
-                        "client_model": "test",
-                        "client_type": "iKuaiOS",
-                        "client_typeid": 107998000,
-                        "reject": 0,
-                        "comment": "123",
-                        "bssid": "",
-                        "uprate": "",
-                        "downrate": "",
-                        "enc": "",
-                        "static_status": 0,
-                        "interface": "lan1",
-                        "signal": "",
+                        "total_up": 3929392,
+                        "total_down": 77762748,
                         "auth_type": 0,
-                        "vlan_id": 0,
                         "uptime": "2025-11-22 17:47:47",
+                        "client_type": "iKuaiOS",
+                        "client_device": "路由器",
+                        "client_model": "test",
+                        "client_typeid": 107998000,
+                        "timestamp": 1763804867,
+                        "comment": "123",
+                        "dtalk_name": "",
+                        "hostname": "DESKTOP-001",
                         "username": "",
                         "ppptype": "",
-                        "apmac": ""
+                        "webid": 0,
+                        "reject": 0,
+                        "apmac": "",
+                        "apname": "",
+                        "ssid": "",
+                        "bssid": "",
+                        "frequencies": "",
+                        "ac_gid": 0,
+                        "signal": "",
+                        "uprate": "--",
+                        "downrate": "--"
                       }
                     ]
                   }
@@ -1801,7 +1795,7 @@
     "/api/v4.0/monitoring/cpu": {
       "get": {
         "summary": "获取CPU负载监控数据",
-        "description": "获取指定时间范围内的CPU负载监控数据。\n支持按小时、天、周、月进行数据聚合，可选择平均值或最大值。\n",
+        "description": "获取CPU负载监控数据，可选择平均值或最大值。\n\n时间范围说明：\n- `datetype=hour`：固定返回最近 1 小时的分钟粒度数据，`start_time` 和 `end_time` 不参与过滤。\n- `datetype=hour-5min`、`day`、`day-5min`、`week`、`month`：同时传入 `start_time` 和 `end_time` 时按该时间范围过滤；未传时按对应默认时间窗口返回。\n- 如需按指定时间范围查询最近小时级数据，请使用 `hour-5min`。\n",
         "operationId": "getCpuLoad",
         "tags": [
           "official_monitor_monitor_load"
@@ -1810,13 +1804,15 @@
           {
             "name": "datetype",
             "in": "query",
-            "description": "数据聚合类型",
+            "description": "数据聚合类型。`hour` 固定返回最近 1 小时；`hour-5min`、`day`、`day-5min`、`week`、`month` 支持按 `start_time`/`end_time` 过滤。",
             "required": true,
             "schema": {
               "type": "string",
               "enum": [
                 "hour",
+                "hour-5min",
                 "day",
+                "day-5min",
                 "week",
                 "month"
               ],
@@ -1826,8 +1822,8 @@
           {
             "name": "start_time",
             "in": "query",
-            "description": "开始时间戳",
-            "required": true,
+            "description": "开始时间戳。`datetype=hour` 时忽略；其他聚合类型下与 `end_time` 同时传入时作为过滤起始时间。",
+            "required": false,
             "schema": {
               "type": "integer",
               "format": "int64",
@@ -1837,8 +1833,8 @@
           {
             "name": "end_time",
             "in": "query",
-            "description": "结束时间戳",
-            "required": true,
+            "description": "结束时间戳。`datetype=hour` 时忽略；其他聚合类型下与 `start_time` 同时传入时作为过滤结束时间。",
+            "required": false,
             "schema": {
               "type": "integer",
               "format": "int64",
@@ -2657,6 +2653,108 @@
         "x-ikuai-doc-kind": "official-openapi"
       }
     },
+    "/api/v4.0/monitoring/policy-traffic": {
+      "get": {
+        "summary": "获取策略监控数据",
+        "description": "获取策略监控数据，返回各接口下当前生效策略的实时速率和累计流量。\n",
+        "operationId": "getPolicyTraffic",
+        "tags": [
+          "official_monitor_monitor_policy_monitor"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取策略监控数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/monitor_monitor_policy_monitor_PolicyMonitorResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success",
+                  "results": {
+                    "data": [
+                      {
+                        "wan1": [
+                          {
+                            "name": "小包数据",
+                            "prio": "0",
+                            "ipgroup": {
+                              "custom": [
+                                "所有内网地址"
+                              ],
+                              "object": {}
+                            },
+                            "upload": "0",
+                            "download": "0",
+                            "total_up": "0",
+                            "total_down": "0"
+                          },
+                          {
+                            "name": "独立限速",
+                            "prio": "0",
+                            "ipgroup": {
+                              "custom": {},
+                              "object": [
+                                {
+                                  "gid": "MACGP238",
+                                  "type": 2,
+                                  "gp_name": "测试一下"
+                                },
+                                {
+                                  "gid": "MACGP242",
+                                  "type": 2,
+                                  "gp_name": "测试mac"
+                                }
+                              ]
+                            },
+                            "upload": "0",
+                            "download": "0",
+                            "total_up": "0",
+                            "total_down": "0"
+                          },
+                          {
+                            "name": "ALL",
+                            "ipgroup": {
+                              "custom": [
+                                "ALL"
+                              ],
+                              "object": {}
+                            },
+                            "upload": 0,
+                            "download": 0,
+                            "total_up": "262512267",
+                            "total_down": "2659773811"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/monitor_monitor_policy_monitor_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/monitor_monitor_policy_monitor_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/monitor_monitor_policy_monitor_Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/monitor_monitor_policy_monitor_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
     "/api/v4.0/monitoring/app-traffic-summary": {
       "get": {
         "summary": "获取最近24小时应用协议流量统计",
@@ -3312,6 +3410,9 @@
         "operationId": "listMacTrafficAudit",
         "parameters": [
           {
+            "$ref": "#/components/parameters/monitor_monitor_traffic_audit_pageParam"
+          },
+          {
             "$ref": "#/components/parameters/monitor_monitor_traffic_audit_limitParam"
           },
           {
@@ -3573,6 +3674,9 @@
         "description": "查询认证账号维度的流量审计统计列表。\n数据按账号聚合，返回累计上行、累计下行等信息，可按时间范围查询。\n",
         "operationId": "listAccountTrafficAudit",
         "parameters": [
+          {
+            "$ref": "#/components/parameters/monitor_monitor_traffic_audit_pageParam"
+          },
           {
             "$ref": "#/components/parameters/monitor_monitor_traffic_audit_limitParam"
           },
@@ -4257,15 +4361,26 @@
           "example": "id"
         }
       },
+      "monitor_monitor_traffic_audit_pageParam": {
+        "name": "page",
+        "in": "query",
+        "description": "页码（从1开始）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "example": 1
+        }
+      },
       "monitor_monitor_traffic_audit_limitParam": {
         "name": "limit",
         "in": "query",
-        "description": "分页参数，格式为 offset,count",
+        "description": "每页记录数",
         "schema": {
-          "type": "string",
-          "pattern": "^\\\\d+,\\\\d+$",
-          "default": "0,50",
-          "example": "0,50"
+          "type": "integer",
+          "minimum": 1,
+          "default": 20,
+          "example": 20
         }
       },
       "monitor_monitor_traffic_audit_starttimeParam": {
@@ -4552,47 +4667,38 @@
         "type": "object",
         "required": [
           "id",
-          "mac",
           "ip_addr",
-          "timestamp",
-          "total_up",
-          "total_down",
+          "ip_addr_int",
+          "link_addr",
+          "mac",
           "connect_num",
           "upload",
           "download",
-          "uplink_dev",
-          "uplink_addr",
-          "apname",
-          "bssid",
-          "termname",
-          "comment",
-          "static_status",
-          "client_type",
-          "client_typeid",
-          "interface",
+          "total_up",
+          "total_down",
           "auth_type",
-          "vlan_id",
           "uptime",
+          "client_type",
+          "client_device",
+          "client_model",
+          "client_typeid",
+          "timestamp",
+          "comment",
+          "dtalk_name",
+          "hostname",
           "username",
           "ppptype",
-          "apmac",
-          "today_total",
-          "client_vendor",
-          "client_model",
-          "reject",
-          "frequencies",
-          "uprate",
-          "downrate",
-          "enc",
-          "ipv4_gnames",
-          "ipv6_gnames",
-          "mac_gnames",
-          "dtalk_name",
-          "link_addr",
           "webid",
-          "device_icon",
-          "vendor_icon",
-          "ac_gid"
+          "reject",
+          "apmac",
+          "apname",
+          "ssid",
+          "bssid",
+          "frequencies",
+          "ac_gid",
+          "signal",
+          "uprate",
+          "downrate"
         ],
         "properties": {
           "id": {
@@ -4602,17 +4708,11 @@
             "minimum": 1,
             "example": 1
           },
-          "mac": {
+          "ip_addr": {
             "type": "string",
-            "description": "终端MAC地址",
-            "pattern": "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
-            "example": "08:9b:4b:01:7e:7c"
-          },
-          "ssid": {
-            "type": "string",
-            "description": "SSID名称（无线连接时有效）",
-            "maxLength": 100,
-            "example": ""
+            "description": "终端IP地址",
+            "format": "ipv4",
+            "example": "192.168.9.199"
           },
           "ip_addr_int": {
             "type": "integer",
@@ -4621,17 +4721,37 @@
             "minimum": 0,
             "example": 3232238023
           },
-          "ip_addr": {
+          "link_addr": {
             "type": "string",
-            "description": "终端IP地址",
-            "format": "ipv4",
-            "example": "192.168.9.199"
+            "description": "链路地址",
+            "maxLength": 100,
+            "example": ""
           },
-          "timestamp": {
+          "mac": {
+            "type": "string",
+            "description": "终端MAC地址",
+            "pattern": "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
+            "example": "08:9b:4b:01:7e:7c"
+          },
+          "connect_num": {
+            "type": "integer",
+            "description": "连接数",
+            "minimum": 0,
+            "example": 3
+          },
+          "upload": {
             "type": "integer",
             "format": "int64",
-            "description": "时间戳（Unix时间戳）",
-            "example": 1763804867
+            "description": "实时上传速率",
+            "minimum": 0,
+            "example": 0
+          },
+          "download": {
+            "type": "integer",
+            "format": "int64",
+            "description": "实时下载速率",
+            "minimum": 0,
+            "example": 0
           },
           "total_up": {
             "type": "integer",
@@ -4647,103 +4767,9 @@
             "minimum": 0,
             "example": 77762748
           },
-          "connect_num": {
-            "type": "integer",
-            "description": "连接数",
-            "minimum": 0,
-            "example": 3
-          },
-          "upload": {
-            "type": "integer",
-            "description": "实时上传速率（B/s）",
-            "minimum": 0,
-            "example": 0
-          },
-          "download": {
-            "type": "integer",
-            "description": "实时下载速率（B/s）",
-            "minimum": 0,
-            "example": 0
-          },
-          "uplink_dev": {
-            "type": "string",
-            "description": "上行设备名称",
-            "maxLength": 100,
-            "example": "iKuai-lpx"
-          },
-          "uplink_addr": {
-            "type": "string",
-            "description": "上行设备MAC地址",
-            "maxLength": 100,
-            "example": "08:9b:4b:13:35:6f"
-          },
-          "apname": {
-            "type": "string",
-            "description": "AP名称（无线连接时有效）",
-            "maxLength": 100,
-            "example": ""
-          },
-          "bssid": {
-            "type": "string",
-            "description": "AP的BSSID（无线连接时有效）",
-            "maxLength": 100,
-            "example": ""
-          },
-          "termname": {
-            "type": "string",
-            "description": "终端名称",
-            "maxLength": 200,
-            "example": "未知123"
-          },
-          "comment": {
-            "type": "string",
-            "description": "备注信息，最多64个字符，不支持特殊字符",
-            "maxLength": 64,
-            "example": "123"
-          },
-          "static_status": {
-            "type": "integer",
-            "description": "静态状态 (0=动态, 1=静态)",
-            "enum": [
-              0,
-              1
-            ],
-            "example": 0
-          },
-          "client_type": {
-            "type": "string",
-            "description": "终端类型",
-            "maxLength": 50,
-            "example": "iKuaiOS"
-          },
-          "client_typeid": {
-            "type": "integer",
-            "format": "int64",
-            "description": "终端类型ID",
-            "minimum": 0,
-            "example": 107998000
-          },
-          "interface": {
-            "type": "string",
-            "description": "接口名称",
-            "maxLength": 50,
-            "example": "lan1"
-          },
-          "signal": {
-            "type": "string",
-            "description": "信号强度（无线连接时有效）",
-            "maxLength": 50,
-            "example": ""
-          },
           "auth_type": {
             "type": "integer",
             "description": "认证类型",
-            "minimum": 0,
-            "example": 0
-          },
-          "vlan_id": {
-            "type": "integer",
-            "description": "VLAN ID",
             "minimum": 0,
             "example": 0
           },
@@ -4752,6 +4778,55 @@
             "description": "上线时间",
             "maxLength": 50,
             "example": "2025-11-22 17:47:47"
+          },
+          "client_type": {
+            "type": "string",
+            "description": "终端类型",
+            "maxLength": 50,
+            "example": "iKuaiOS"
+          },
+          "client_device": {
+            "type": "string",
+            "description": "终端设备",
+            "maxLength": 100,
+            "example": "路由器"
+          },
+          "client_model": {
+            "type": "string",
+            "description": "客户端型号",
+            "maxLength": 100,
+            "example": "test"
+          },
+          "client_typeid": {
+            "type": "integer",
+            "format": "int64",
+            "description": "终端类型ID",
+            "minimum": 0,
+            "example": 107998000
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "时间戳（Unix时间戳）",
+            "example": 1763804867
+          },
+          "comment": {
+            "type": "string",
+            "description": "备注信息，最多64个字符，不支持特殊字符",
+            "maxLength": 64,
+            "example": "123"
+          },
+          "dtalk_name": {
+            "type": "string",
+            "description": "D-Talk名称",
+            "maxLength": 100,
+            "example": ""
+          },
+          "hostname": {
+            "type": "string",
+            "description": "主机名",
+            "maxLength": 100,
+            "example": "DESKTOP-001"
           },
           "username": {
             "type": "string",
@@ -4765,30 +4840,11 @@
             "maxLength": 50,
             "example": ""
           },
-          "apmac": {
-            "type": "string",
-            "description": "AP的MAC地址（无线连接时有效）",
-            "maxLength": 100,
-            "example": ""
-          },
-          "today_total": {
+          "webid": {
             "type": "integer",
-            "format": "int64",
-            "description": "今日总流量（字节）",
+            "description": "Web认证ID",
             "minimum": 0,
-            "example": 57775943
-          },
-          "client_vendor": {
-            "type": "string",
-            "description": "客户端厂商",
-            "maxLength": 100,
-            "example": "路由器"
-          },
-          "client_model": {
-            "type": "string",
-            "description": "客户端型号",
-            "maxLength": 100,
-            "example": "test"
+            "example": 0
           },
           "reject": {
             "type": "integer",
@@ -4799,83 +4855,59 @@
             ],
             "example": 0
           },
+          "apmac": {
+            "type": "string",
+            "description": "AP的MAC地址（无线连接时有效）",
+            "maxLength": 100,
+            "example": ""
+          },
+          "apname": {
+            "type": "string",
+            "description": "AP名称（无线连接时有效）",
+            "maxLength": 100,
+            "example": ""
+          },
+          "ssid": {
+            "type": "string",
+            "description": "SSID名称（无线连接时有效）",
+            "maxLength": 100,
+            "example": ""
+          },
+          "bssid": {
+            "type": "string",
+            "description": "AP的BSSID（无线连接时有效）",
+            "maxLength": 100,
+            "example": ""
+          },
           "frequencies": {
             "type": "string",
             "description": "频率信息（无线连接时有效）",
             "maxLength": 50,
             "example": ""
           },
-          "uprate": {
-            "type": "string",
-            "description": "上行速率信息",
-            "maxLength": 50,
-            "example": ""
-          },
-          "downrate": {
-            "type": "string",
-            "description": "下行速率信息",
-            "maxLength": 50,
-            "example": ""
-          },
-          "enc": {
-            "type": "string",
-            "description": "加密信息（无线连接时有效）",
-            "maxLength": 50,
-            "example": ""
-          },
-          "ipv4_gnames": {
-            "type": "string",
-            "description": "IPv4组名称",
-            "maxLength": 200,
-            "example": ""
-          },
-          "ipv6_gnames": {
-            "type": "string",
-            "description": "IPv6组名称",
-            "maxLength": 200,
-            "example": ""
-          },
-          "mac_gnames": {
-            "type": "string",
-            "description": "MAC组名称",
-            "maxLength": 200,
-            "example": "11"
-          },
-          "dtalk_name": {
-            "type": "string",
-            "description": "D-Talk名称",
-            "maxLength": 100,
-            "example": ""
-          },
-          "link_addr": {
-            "type": "string",
-            "description": "链路地址",
-            "maxLength": 100,
-            "example": ""
-          },
-          "webid": {
-            "type": "integer",
-            "description": "Web认证ID",
-            "minimum": 0,
-            "example": 0
-          },
-          "device_icon": {
-            "type": "string",
-            "description": "设备图标标识",
-            "maxLength": 50,
-            "example": "1_107"
-          },
-          "vendor_icon": {
-            "type": "string",
-            "description": "厂商图标标识",
-            "maxLength": 50,
-            "example": "2_998"
-          },
           "ac_gid": {
             "type": "integer",
             "description": "AC组ID",
             "minimum": 0,
             "example": 0
+          },
+          "signal": {
+            "type": "string",
+            "description": "信号强度（无线连接时有效）",
+            "maxLength": 50,
+            "example": ""
+          },
+          "uprate": {
+            "type": "string",
+            "description": "WIFI 上行协商速率",
+            "maxLength": 50,
+            "example": "--"
+          },
+          "downrate": {
+            "type": "string",
+            "description": "WIFI 下行协商速率",
+            "maxLength": 50,
+            "example": "--"
           }
         },
         "additionalProperties": false
@@ -7805,7 +7837,12 @@
           },
           "link_status": {
             "type": "integer",
-            "description": "链路状态",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "description": "WAN 链路状态：\n- 0：WAN 口未配置\n- 1：WAN 口已配置且网络通\n- 2：WAN 口已配置但网络不通\n",
             "example": 0
           },
           "memory": {
@@ -7998,6 +8035,226 @@
             }
           }
         }
+      },
+      "monitor_monitor_policy_monitor_PolicyMonitorResponse": {
+        "type": "object",
+        "description": "策略监控响应",
+        "required": [
+          "code",
+          "message",
+          "results"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0表示成功",
+            "const": 0,
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          },
+          "results": {
+            "$ref": "#/components/schemas/monitor_monitor_policy_monitor_PolicyMonitorResults"
+          }
+        },
+        "additionalProperties": false
+      },
+      "monitor_monitor_policy_monitor_PolicyMonitorResults": {
+        "type": "object",
+        "description": "策略监控结果",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "按接口分组的策略实时监控数据；数组元素对象的键名为接口名",
+            "items": {
+              "$ref": "#/components/schemas/monitor_monitor_policy_monitor_PolicyMonitorInterfaceGroup"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "monitor_monitor_policy_monitor_PolicyMonitorInterfaceGroup": {
+        "type": "object",
+        "description": "单个接口的策略监控分组；对象键名为接口名，例如 `wan1`，值为该接口下的策略监控列表",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "array",
+          "description": "当前接口下的策略监控列表",
+          "items": {
+            "$ref": "#/components/schemas/monitor_monitor_policy_monitor_PolicyMonitorRule"
+          }
+        },
+        "example": {
+          "wan1": [
+            {
+              "name": "小包数据",
+              "prio": "0",
+              "ipgroup": {
+                "custom": [
+                  "所有内网地址"
+                ],
+                "object": {}
+              },
+              "upload": "0",
+              "download": "0",
+              "total_up": "0",
+              "total_down": "0"
+            }
+          ]
+        }
+      },
+      "monitor_monitor_policy_monitor_PolicyMonitorRule": {
+        "type": "object",
+        "description": "策略实时监控项；脚本会在每个接口列表末尾追加 name 为 ALL 的汇总项",
+        "required": [
+          "name",
+          "ipgroup",
+          "total_down",
+          "total_up",
+          "download",
+          "upload"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "策略名称；ALL 表示当前接口汇总",
+            "example": "微信优先"
+          },
+          "prio": {
+            "type": "string",
+            "description": "策略优先级；汇总项 ALL 不返回该字段",
+            "example": "1"
+          },
+          "ipgroup": {
+            "$ref": "#/components/schemas/monitor_monitor_policy_monitor_PolicyMonitorIpGroup"
+          },
+          "total_down": {
+            "$ref": "#/components/schemas/monitor_monitor_policy_monitor_PolicyMonitorNumericValue"
+          },
+          "total_up": {
+            "$ref": "#/components/schemas/monitor_monitor_policy_monitor_PolicyMonitorNumericValue"
+          },
+          "download": {
+            "$ref": "#/components/schemas/monitor_monitor_policy_monitor_PolicyMonitorNumericValue"
+          },
+          "upload": {
+            "$ref": "#/components/schemas/monitor_monitor_policy_monitor_PolicyMonitorNumericValue"
+          }
+        },
+        "additionalProperties": false
+      },
+      "monitor_monitor_policy_monitor_PolicyMonitorIpGroup": {
+        "type": "object",
+        "description": "策略匹配的地址范围，由脚本从策略中的 ipgroup 字段解析后透传；解析失败时可能为空对象",
+        "properties": {
+          "custom": {
+            "description": "自定义地址范围名称",
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "example": [
+                  "所有内网地址"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "example": {}
+              }
+            ]
+          },
+          "object": {
+            "description": "引用的对象组数据；可能为空对象，也可能为对象组引用列表",
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "example": {}
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/monitor_monitor_policy_monitor_PolicyMonitorObjectGroup"
+                },
+                "example": [
+                  {
+                    "gid": "MACGP238",
+                    "type": 2,
+                    "gp_name": "测试一下"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "monitor_monitor_policy_monitor_PolicyMonitorObjectGroup": {
+        "type": "object",
+        "description": "策略引用的对象组",
+        "required": [
+          "gid",
+          "type",
+          "gp_name"
+        ],
+        "properties": {
+          "gid": {
+            "type": "string",
+            "description": "对象组ID",
+            "example": "MACGP238"
+          },
+          "type": {
+            "type": "integer",
+            "description": "对象组类型",
+            "example": 2
+          },
+          "gp_name": {
+            "type": "string",
+            "description": "对象组名称",
+            "example": "测试一下"
+          }
+        },
+        "additionalProperties": false
+      },
+      "monitor_monitor_policy_monitor_PolicyMonitorNumericValue": {
+        "description": "策略监控数值。\n`upload`、`download` 表示当前速率，单位为 bit/s；\n`total_up`、`total_down` 表示累计字节数。脚本中单条策略可能以字符串形式返回数值，汇总项可能以整数形式返回数值。\n",
+        "oneOf": [
+          {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "example": 1024
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "example": "1024"
+          }
+        ]
+      },
+      "monitor_monitor_policy_monitor_ErrorResponse": {
+        "type": "object",
+        "description": "错误响应",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息描述",
+            "example": "请求参数错误"
+          }
+        },
+        "additionalProperties": false
       },
       "monitor_monitor_proto_SuccessResponse": {
         "type": "object",
@@ -10009,6 +10266,58 @@
           }
         }
       },
+      "monitor_monitor_policy_monitor_BadRequest": {
+        "description": "请求参数错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/monitor_monitor_policy_monitor_ErrorResponse"
+            },
+            "example": {
+              "message": "请求参数错误"
+            }
+          }
+        }
+      },
+      "monitor_monitor_policy_monitor_Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/monitor_monitor_policy_monitor_ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效"
+            }
+          }
+        }
+      },
+      "monitor_monitor_policy_monitor_Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/monitor_monitor_policy_monitor_ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问"
+            }
+          }
+        }
+      },
+      "monitor_monitor_policy_monitor_InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/monitor_monitor_policy_monitor_ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误"
+            }
+          }
+        }
+      },
       "monitor_monitor_proto_BadRequest": {
         "description": "请求语法错误或参数不合法",
         "content": {
@@ -10252,6 +10561,7 @@
         "official_monitor_monitor_interfaces",
         "official_monitor_monitor_load",
         "official_monitor_monitor_peripheral_devices",
+        "official_monitor_monitor_policy_monitor",
         "official_monitor_monitor_proto",
         "official_monitor_monitor_switch",
         "official_monitor_monitor_traffic_audit",

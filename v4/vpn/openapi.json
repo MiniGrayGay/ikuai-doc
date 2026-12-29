@@ -810,8 +810,8 @@
               },
               "example": {
                 "enabled": "yes",
-                "name": "ikev2_client_001",
-                "comment": "主办公室VPN连接",
+                "name": "iked_client01",
+                "comment": "",
                 "remote_addr": "vpn.example.com",
                 "interface": "wan1",
                 "authby": "mschapv2",
@@ -3554,13 +3554,12 @@
               "example": {
                 "enabled": "yes",
                 "comment": "分支机构隧道连接",
-                "interface": "wan1",
+                "interface": "wg1",
                 "peer_publickey": "peerpublickey123",
                 "presharedkey": "sharedsecret123",
                 "allowips": "192.168.2.0/24",
                 "endpoint": "remote.example.com",
-                "endpoint_port": 5001,
-                "keepalive": 10
+                "endpoint_port": 5001
               }
             }
           }
@@ -6401,11 +6400,11 @@
           },
           "name": {
             "type": "string",
-            "description": "客户端名称",
-            "pattern": "^[a-zA-Z0-9_-]+$",
-            "minLength": 1,
+            "description": "客户端名称，必须以iked开头，仅支持英文、数字、下划线，总长度5-15字符，不可重复",
+            "pattern": "^iked[a-zA-Z0-9_]*$",
+            "minLength": 5,
             "maxLength": 15,
-            "example": "ikev2_client"
+            "example": "iked_client01"
           },
           "comment": {
             "type": "string",
@@ -6413,7 +6412,7 @@
             "minLength": 0,
             "maxLength": 64,
             "pattern": "^[\\u4e00-\\u9fa5a-zA-Z0-9][\\u4e00-\\u9fa5a-zA-Z0-9_-]*$",
-            "example": "主办公室VPN连接"
+            "example": ""
           },
           "remote_addr": {
             "type": "string",
@@ -6550,11 +6549,11 @@
           },
           "name": {
             "type": "string",
-            "description": "客户端名称",
-            "pattern": "^[a-zA-Z0-9_-]+$",
-            "minLength": 1,
+            "description": "客户端名称，必须以iked开头，仅支持英文、数字、下划线，总长度5-15字符，不可重复",
+            "pattern": "^iked[a-zA-Z0-9_]*$",
+            "minLength": 5,
             "maxLength": 15,
-            "example": "ikev2_client"
+            "example": "iked_client01"
           },
           "comment": {
             "type": "string",
@@ -6562,7 +6561,7 @@
             "minLength": 0,
             "maxLength": 64,
             "pattern": "^[\\u4e00-\\u9fa5a-zA-Z0-9][\\u4e00-\\u9fa5a-zA-Z0-9_-]*$",
-            "example": "主办公室VPN连接"
+            "example": ""
           },
           "remote_addr": {
             "type": "string",
@@ -6702,7 +6701,7 @@
             "description": "备注信息，最多64个字符，不支持特殊字符",
             "minLength": 0,
             "maxLength": 64,
-            "example": "主办公室VPN连接"
+            "example": ""
           },
           "remote_addr": {
             "type": "string",
@@ -10820,11 +10819,11 @@
           },
           "interface": {
             "type": "string",
-            "description": "绑定的网络接口",
-            "pattern": "^[a-zA-Z0-9_-]+$",
-            "minLength": 1,
+            "description": "WireGuard接口名称，以 wg 开头，例如 wg1",
+            "pattern": "^wg[a-zA-Z0-9_-]*$",
+            "minLength": 2,
             "maxLength": 20,
-            "example": "wan1"
+            "example": "wg1"
           },
           "peer_publickey": {
             "type": "string",
@@ -10909,11 +10908,11 @@
           },
           "interface": {
             "type": "string",
-            "description": "绑定的网络接口",
-            "pattern": "^[a-zA-Z0-9_-]+$",
-            "minLength": 1,
+            "description": "WireGuard接口名称，以 wg 开头，例如 wg1",
+            "pattern": "^wg[a-zA-Z0-9_-]*$",
+            "minLength": 2,
             "maxLength": 20,
-            "example": "wan1"
+            "example": "wg1"
           },
           "peer_publickey": {
             "type": "string",

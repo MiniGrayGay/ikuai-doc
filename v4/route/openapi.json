@@ -1341,7 +1341,31 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/route_network_stream_ipport_FiveTupleRuleInput"
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/route_network_stream_ipport_FiveTupleRuleInput"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "tagname",
+                      "type",
+                      "src_addr_inv",
+                      "dst_addr_inv",
+                      "enabled",
+                      "interface",
+                      "mode",
+                      "prio",
+                      "src_addr",
+                      "dst_addr",
+                      "protocol",
+                      "src_port",
+                      "dst_port",
+                      "iface_band",
+                      "time"
+                    ]
+                  }
+                ]
               },
               "example": {
                 "enabled": "yes",
@@ -2699,7 +2723,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/route_network_stream_updown_UpDownRuleInput"
+                "$ref": "#/components/schemas/route_network_stream_updown_UpDownRuleUpdateInput"
               },
               "example": {
                 "enabled": "yes",
@@ -2720,6 +2744,7 @@
                     }
                   ]
                 },
+                "dst_addr": {},
                 "src_port": {
                   "custom": [
                     "80",
@@ -5024,16 +5049,9 @@
           "src_addr_inv",
           "dst_addr_inv",
           "enabled",
-          "interface",
-          "mode",
           "prio",
-          "src_addr",
-          "dst_addr",
           "protocol",
-          "src_port",
-          "dst_port",
-          "iface_band",
-          "time"
+          "iface_band"
         ],
         "properties": {
           "enabled": {
@@ -5074,7 +5092,7 @@
           },
           "interface": {
             "type": "string",
-            "description": "路由接口（wan转发生效）",
+            "description": "路由接口（type=0 wan转发时必填）",
             "example": "wan2"
           },
           "mode": {
@@ -6579,6 +6597,81 @@
             ],
             "description": "协议类型",
             "default": "any",
+            "example": "tcp"
+          },
+          "src_port": {
+            "$ref": "#/components/schemas/route_network_stream_updown_PortObjectInput"
+          },
+          "dst_port": {
+            "$ref": "#/components/schemas/route_network_stream_updown_PortObjectInput"
+          }
+        },
+        "additionalProperties": false
+      },
+      "route_network_stream_updown_UpDownRuleUpdateInput": {
+        "type": "object",
+        "description": "PUT 全量更新上下行分离策略输入；所有字段都需要传入，未修改字段请保持原值或传空值",
+        "required": [
+          "enabled",
+          "tagname",
+          "comment",
+          "upiface",
+          "downiface",
+          "src_addr",
+          "dst_addr",
+          "protocol",
+          "src_port",
+          "dst_port"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "description": "规则状态，yes为启用，no为停用",
+            "example": "yes"
+          },
+          "tagname": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 15,
+            "description": "标识名称（支持中文/数字/字母/下划线/连字符，不能以符号开头，1-15字符）",
+            "example": "iKuai-UpDown"
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "备注信息，最多64个字符，不支持特殊字符；无备注时传空字符串",
+            "example": ""
+          },
+          "upiface": {
+            "type": "string",
+            "description": "上行接口（WAN口）",
+            "example": "wan1"
+          },
+          "downiface": {
+            "type": "string",
+            "description": "下行接口（WAN口）",
+            "example": "wan2"
+          },
+          "src_addr": {
+            "$ref": "#/components/schemas/route_network_stream_updown_SrcAddrObjectInput"
+          },
+          "dst_addr": {
+            "$ref": "#/components/schemas/route_network_stream_updown_DstAddrObjectInput"
+          },
+          "protocol": {
+            "type": "string",
+            "enum": [
+              "any",
+              "tcp",
+              "udp",
+              "tcp+udp",
+              "icmp"
+            ],
+            "description": "协议类型；不限制协议时传 any",
             "example": "tcp"
           },
           "src_port": {

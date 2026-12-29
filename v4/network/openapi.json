@@ -1143,7 +1143,7 @@
     "/api/v4.0/network/dhcp/clients": {
       "get": {
         "summary": "获取DHCP客户端列表",
-        "description": "获取当前通过DHCPv4服务器分配IP地址的所有客户端信息。\n支持分页、过滤和排序功能。\n",
+        "description": "获取当前通过DHCPv4服务器分配IP地址的所有客户端信息。\n支持分页、过滤和排序功能。\n分页参数未传时底层默认取前100条；分页值小于1时返回空列表。\n",
         "operationId": "listDhcpClients",
         "tags": [
           "official_network_network_dhcp_clients"
@@ -1228,7 +1228,7 @@
     "/api/v4.0/network/dhcp6/clients": {
       "get": {
         "summary": "获取DHCPv6客户端列表",
-        "description": "获取当前通过DHCPv6服务器分配IPv6地址的所有客户端信息。\n支持分页、过滤和排序功能。\n",
+        "description": "获取当前通过DHCPv6服务器分配IPv6地址的所有客户端信息。\n支持分页、过滤和排序功能。\n分页参数未传时底层默认取前100条；分页值小于1时返回空列表。\n",
         "operationId": "listDhcp6Clients",
         "tags": [
           "official_network_network_dhcp_clients"
@@ -1389,8 +1389,8 @@
               },
               "example": {
                 "enabled": "yes",
-                "interface": "eth0",
-                "phy_ifnames": "eth0,veth0",
+                "interface": "lan1",
+                "phy_ifnames": "00:11:22:33:44:55,66:77:88:99:aa:bb",
                 "addr_pool": "192.168.1.100-192.168.1.200",
                 "exclude_pool": "192.168.1.101,192.168.1.102",
                 "netmask": "255.255.255.0",
@@ -1953,10 +1953,10 @@
               },
               "example": {
                 "enabled": "yes",
-                "comment": "备注",
+                "comment": "",
                 "interface": "lan1",
                 "ip_addr": "192.168.1.100",
-                "mac": "xx:xx:xx:xx:xx:xx",
+                "mac": "02:11:22:33:44:55",
                 "gateway": "192.168.1.1",
                 "dns1": "8.8.8.8",
                 "dns2": "8.8.4.4",
@@ -2963,7 +2963,8 @@
                 "interface": "192.168.100.1",
                 "lan_addr": "192.168.10.10",
                 "protocol": "tcp",
-                "comment": "test001"
+                "excl_port": "80",
+                "comment": ""
               }
             }
           }
@@ -4903,6 +4904,152 @@
         "x-ikuai-doc-kind": "official-openapi"
       }
     },
+    "/api/v4.0/interfaces/lan-lines": {
+      "post": {
+        "summary": "新建LAN线路",
+        "description": "新建LAN线路，后端会自动创建下一个可用的 `lanN`，并绑定请求中的网卡MAC地址。\n本接口只完成线路创建和网卡绑定，后续可调用更新LAN接口配置接口设置IP地址、互访控制、链路聚合等网络参数。\n",
+        "operationId": "createLanLine",
+        "tags": [
+          "official_network_network_lan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/network_network_lan_LanLineCreateRequest"
+              },
+              "example": {
+                "bandif": "00:e2:69:00:89:e5"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "新建LAN线路的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：新建线路成功，`rowid` 为新增线路ID\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/network_network_lan_LanLineCreateResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "业务成功",
+                    "value": {
+                      "code": 0,
+                      "message": "Success",
+                      "rowid": 2
+                    }
+                  },
+                  "bizError": {
+                    "summary": "业务失败",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/network_network_lan_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/network_network_lan_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/network_network_lan_Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/network_network_lan_Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/network_network_lan_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/interfaces/lan-lines/{id}": {
+      "delete": {
+        "summary": "删除LAN线路",
+        "description": "删除指定线路。",
+        "operationId": "deleteLanLine",
+        "tags": [
+          "official_network_network_lan"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "LAN线路ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 2,
+              "example": 2
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除LAN线路的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：删除线路成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/network_network_lan_UpdateOperationResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "业务成功",
+                    "value": {
+                      "code": 0,
+                      "message": "Success"
+                    }
+                  },
+                  "bizError": {
+                    "summary": "业务失败",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/network_network_lan_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/network_network_lan_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/network_network_lan_Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/network_network_lan_NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/network_network_lan_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
     "/api/v4.0/interfaces/lan-config/{id}": {
       "put": {
         "summary": "更新LAN接口配置",
@@ -5184,6 +5331,8 @@
                 "action": "filter",
                 "iinterface": "lan1",
                 "ointerface": "wan1",
+                "src_addr_inv": 0,
+                "dst_addr_inv": 0,
                 "src_addr": {
                   "custom": [
                     "192.168.1.1"
@@ -5211,7 +5360,7 @@
                 "nat_addr": "",
                 "nat_port": "",
                 "protocol": "tcp",
-                "comment": "test002",
+                "comment": "",
                 "src_port": {
                   "custom": [],
                   "object": [
@@ -5329,7 +5478,7 @@
       ],
       "get": {
         "summary": "获取指定NAT规则详情",
-        "description": "根据规则ID获取单个NAT规则的详细信息。\n",
+        "description": "根据规则ID获取单个NAT规则的详细信息。\nID为0或不存在时返回 `code=0`，`results.data` 为空数组。\n",
         "operationId": "getNatRule",
         "tags": [
           "official_network_network_nat_rule"
@@ -6457,8 +6606,8 @@
                 "$ref": "#/components/schemas/network_network_qos_ip_IpQosInput"
               },
               "example": {
-                "upload": "200",
-                "download": "200",
+                "upload": 200,
+                "download": 200,
                 "comment": "updated",
                 "enabled": "yes",
                 "type": 0,
@@ -6467,7 +6616,8 @@
                 "ip_addr": {
                   "custom": [
                     "192.168.9.169"
-                  ]
+                  ],
+                  "object": []
                 },
                 "src_port": {
                   "custom": [],
@@ -6477,6 +6627,19 @@
                   "custom": [],
                   "object": []
                 },
+                "time": {
+                  "custom": [
+                    {
+                      "type": "weekly",
+                      "weekdays": "1234567",
+                      "start_time": "00:00",
+                      "end_time": "20:00",
+                      "comment": "updated"
+                    }
+                  ],
+                  "object": []
+                },
+                "attr": 0,
                 "tagname": "testmac_wan1_updated"
               }
             }
@@ -6999,10 +7162,23 @@
                 "enabled": "yes",
                 "ip_type": "4",
                 "interface": "wan1",
+                "type": 0,
                 "mac_addr": {
                   "custom": [
                     "08:9b:4b:00:10:6f"
                   ]
+                },
+                "time": {
+                  "custom": [
+                    {
+                      "type": "weekly",
+                      "weekdays": "1234567",
+                      "start_time": "00:00",
+                      "end_time": "20:00",
+                      "comment": "updated"
+                    }
+                  ],
+                  "object": []
                 },
                 "tagname": "testmac_wan1_updated"
               }
@@ -7206,7 +7382,7 @@
     "/api/v4.0/network/vlan": {
       "get": {
         "summary": "获取VLAN接口配置列表",
-        "description": "查询VLAN接口配置列表，支持分页、关键字模糊匹配和字段过滤。\n",
+        "description": "查询VLAN接口配置列表，支持分页、关键字模糊匹配和字段过滤。\n分页参数未传时底层默认取前100条；分页值小于1时返回空列表。\n",
         "operationId": "getVlanList",
         "tags": [
           "official_network_network_vlan"
@@ -7354,17 +7530,16 @@
           "name": "id",
           "in": "path",
           "required": true,
-          "description": "VLAN记录ID",
+          "description": "VLAN记录ID；0或不存在的ID不会作为参数错误返回，结果为空列表。",
           "schema": {
             "type": "integer",
-            "minimum": 1,
             "example": 1
           }
         }
       ],
       "get": {
         "summary": "获取单个VLAN接口配置",
-        "description": "根据ID查询单个VLAN接口的配置详情。\n",
+        "description": "根据ID查询单个VLAN接口的配置详情。\nID为0或不存在时返回 `code=0`，`results.data` 为空数组。\n",
         "operationId": "getVlanById",
         "tags": [
           "official_network_network_vlan"
@@ -7705,7 +7880,7 @@
                         "ip_mask": "",
                         "gateway": "",
                         "username": "",
-                        "password": "",
+                        "passwd": "",
                         "timing_rst_switch": 0,
                         "timing_rst_week": "1234567",
                         "timing_rst_time": "12:00",
@@ -7791,10 +7966,156 @@
         "x-ikuai-doc-kind": "official-openapi"
       }
     },
+    "/api/v4.0/interfaces/wan-lines": {
+      "post": {
+        "summary": "新建WAN线路",
+        "description": "新建WAN线路，后端会自动创建下一个可用的 `wanN`，并绑定请求中的网卡MAC地址。\n本接口只完成线路创建和网卡绑定，后续可调用更新WAN接口配置接口设置接入模式、IP/网关/拨号等网络参数。\n",
+        "operationId": "createWanLine",
+        "tags": [
+          "official_network_network_wan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/network_network_wan_WanLineCreateRequest"
+              },
+              "example": {
+                "bandif": "00:e2:69:00:89:e8"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "新建WAN线路的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：新建线路成功，`rowid` 为新增线路ID\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/network_network_wan_WanLineCreateResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "业务成功",
+                    "value": {
+                      "code": 0,
+                      "message": "Success",
+                      "rowid": 2
+                    }
+                  },
+                  "bizError": {
+                    "summary": "业务失败",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/network_network_wan_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/network_network_wan_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/network_network_wan_Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/network_network_wan_Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/network_network_wan_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
+    "/api/v4.0/interfaces/wan-lines/{id}": {
+      "delete": {
+        "summary": "删除WAN线路",
+        "description": "删除指定线路。",
+        "operationId": "deleteWanLine",
+        "tags": [
+          "official_network_network_wan"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "WAN线路ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 1,
+              "example": 2
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除WAN线路的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：删除线路成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/network_network_wan_UpdateOperationResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "业务成功",
+                    "value": {
+                      "code": 0,
+                      "message": "Success"
+                    }
+                  },
+                  "bizError": {
+                    "summary": "业务失败",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/network_network_wan_BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/network_network_wan_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/network_network_wan_Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/network_network_wan_NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/network_network_wan_InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-ikuai-doc-kind": "official-openapi"
+      }
+    },
     "/api/v4.0/interfaces/wan-config/{id}": {
       "put": {
         "summary": "更新WAN接口配置",
-        "description": "更新指定WAN接口的配置。本接口为全量修改，请求时需传入所有字段。\n无需修改的字段请保持原值或传空值，未传入的字段可能被重置。\n\n**参数按 internet 接入模式分组：**\n- 公共参数（所有模式必传）：internet, bandif, bandmode\n- internet=0/1/2 共用：default_route, disc_auto_switch, link_time, check_link_mode\n- internet=0（静态IP）专属：ip_mask, gateway\n- internet=1（DHCP）专属：vendorclass, clientid, hostname, opt_type12, opt_type60, opt_type61\n- internet=2（ADSL/PPPoE）专属：username, password, mtu, mru, timing_rst_*, pppoe_*\n- internet=3（混合模式）子接口PPPoE：pppoe_ass_switch, ass_multi_total, ass_rst_*\n",
+        "description": "更新指定WAN接口的配置。本接口为全量修改，请求时需传入所有字段。\n无需修改的字段请保持原值或传空值，未传入的字段可能被重置。\n\n**参数按 internet 接入模式分组：**\n- 公共参数（所有模式必传）：internet, bandif, bandmode\n- internet=0/1/2 共用：default_route, disc_auto_switch, link_time, check_link_mode\n- internet=0（静态IP）专属：ip_mask, gateway\n- internet=1（DHCP）专属：vendorclass, clientid, hostname, opt_type12, opt_type60, opt_type61\n- internet=2（ADSL/PPPoE）专属：username, passwd, mtu, mru, timing_rst_*, pppoe_*\n- internet=3（混合模式）子接口PPPoE：pppoe_ass_switch, ass_multi_total, ass_rst_*\n",
         "operationId": "updateWanConfig",
         "tags": [
           "official_network_network_wan"
@@ -7879,7 +8200,7 @@
                     "check_link_mode": 3,
                     "check_link_host": "www.baidu.com",
                     "username": "myuser",
-                    "password": "mypassword",
+                    "passwd": "mypassword",
                     "mtu": 1480,
                     "mru": 1480,
                     "timing_rst_switch": 0,
@@ -8003,7 +8324,7 @@
                         "dhcp_dns1": "",
                         "dhcp_dns2": "",
                         "username": "",
-                        "password": "",
+                        "passwd": "",
                         "timing_rst_switch": 0,
                         "timing_rst_week": "1234567",
                         "timing_rst_time": "12:00",
@@ -8163,10 +8484,9 @@
       "network_network_dhcp_clients_pageParam": {
         "name": "page",
         "in": "query",
-        "description": "页码（从1开始）",
+        "description": "页码；小于1时返回空列表。",
         "schema": {
           "type": "integer",
-          "minimum": 1,
           "default": 1,
           "example": 1
         }
@@ -8174,24 +8494,19 @@
       "network_network_dhcp_clients_limitParam": {
         "name": "limit",
         "in": "query",
-        "description": "每页记录数",
+        "description": "每页记录数；未传时底层默认取前100条，传入0时返回空列表。",
         "schema": {
           "type": "integer",
-          "minimum": 1,
-          "default": 20,
+          "default": 100,
           "example": 20
         }
       },
       "network_network_dhcp_clients_orderParam": {
         "name": "order",
         "in": "query",
-        "description": "排序方向，asc为升序（默认），desc为降序",
+        "description": "排序方向，仅 asc/desc 生效；其他值按未指定排序方向处理。",
         "schema": {
           "type": "string",
-          "enum": [
-            "asc",
-            "desc"
-          ],
           "default": "asc",
           "example": "asc"
         }
@@ -8498,11 +8813,10 @@
         "name": "id",
         "in": "path",
         "required": true,
-        "description": "NAT规则ID",
+        "description": "NAT规则ID；0或不存在的ID返回空列表。",
         "schema": {
           "type": "integer",
           "format": "int64",
-          "minimum": 1,
           "example": 1
         }
       },
@@ -8565,22 +8879,21 @@
       "network_network_vlan_LimitParam": {
         "name": "limit",
         "in": "query",
-        "description": "每页返回记录数",
+        "description": "每页返回记录数；未传时底层默认取前100条，传入0时返回空列表。",
         "required": false,
         "schema": {
           "type": "integer",
-          "minimum": 1,
+          "default": 100,
           "example": 10
         }
       },
       "network_network_vlan_PageParam": {
         "name": "page",
         "in": "query",
-        "description": "页码（从1开始）",
+        "description": "页码；小于1时返回空列表。",
         "required": false,
         "schema": {
           "type": "integer",
-          "minimum": 1,
           "example": 1
         }
       },
@@ -9331,6 +9644,32 @@
           }
         }
       },
+      "network_network_lan_NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/network_network_lan_ErrorResponse"
+            },
+            "example": {
+              "message": "资源不存在"
+            }
+          }
+        }
+      },
+      "network_network_lan_Conflict": {
+        "description": "资源冲突或名称已存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/network_network_lan_ErrorResponse"
+            },
+            "example": {
+              "message": "资源冲突或名称已存在"
+            }
+          }
+        }
+      },
       "network_network_lan_InternalServerError": {
         "description": "服务器内部错误",
         "content": {
@@ -9730,6 +10069,32 @@
             },
             "example": {
               "message": "无权限访问（检查授权、权限配置）"
+            }
+          }
+        }
+      },
+      "network_network_wan_NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/network_network_wan_ErrorResponse"
+            },
+            "example": {
+              "message": "资源不存在"
+            }
+          }
+        }
+      },
+      "network_network_wan_Conflict": {
+        "description": "资源冲突或名称已存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/network_network_wan_ErrorResponse"
+            },
+            "example": {
+              "message": "资源冲突或名称已存在"
             }
           }
         }
@@ -10997,10 +11362,10 @@
           },
           "phy_ifnames": {
             "type": "string",
-            "description": "绑定的物理网卡名称，多个用逗号分隔",
-            "pattern": "^[a-zA-Z0-9,]+$",
+            "description": "绑定的物理网卡MAC地址，多个用逗号分隔",
+            "pattern": "^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}(,([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})*$",
             "minLength": 1,
-            "example": "eth0,veth0"
+            "example": "00:11:22:33:44:55,66:77:88:99:aa:bb"
           },
           "addr_pool": {
             "type": "string",
@@ -11348,10 +11713,10 @@
           },
           "phy_ifnames": {
             "type": "string",
-            "description": "绑定的物理网卡名称，多个用逗号分隔",
-            "pattern": "^[a-zA-Z0-9,]+$",
+            "description": "绑定的物理网卡MAC地址，多个用逗号分隔",
+            "pattern": "^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}(,([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})*$",
             "minLength": 1,
-            "example": "eth0,veth0"
+            "example": "00:11:22:33:44:55,66:77:88:99:aa:bb"
           },
           "addr_pool": {
             "type": "string",
@@ -12050,7 +12415,7 @@
             "type": "string",
             "description": "备注信息，最多64个字符，不支持特殊字符",
             "maxLength": 64,
-            "example": "备注"
+            "example": ""
           },
           "tagname": {
             "type": "string",
@@ -15013,6 +15378,60 @@
         ],
         "additionalProperties": false
       },
+      "network_network_lan_LanLineCreateRequest": {
+        "type": "object",
+        "required": [
+          "bandif"
+        ],
+        "properties": {
+          "bandif": {
+            "type": "string",
+            "description": "网卡MAC地址，不能与其他LAN或WAN接口已绑定的网卡重复",
+            "example": "00:e2:69:00:89:e5"
+          }
+        },
+        "additionalProperties": false
+      },
+      "network_network_lan_LanLineCreateResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/network_network_lan_LanLineCreateSuccessResponse"
+          },
+          {
+            "$ref": "#/components/schemas/network_network_lan_UpdateBusinessErrorResponse"
+          }
+        ],
+        "description": "新建LAN线路的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：新建线路成功，`rowid` 为新增线路ID\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n"
+      },
+      "network_network_lan_LanLineCreateSuccessResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "rowid"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0表示新建线路成功",
+            "const": 0,
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "操作结果消息",
+            "example": "Success"
+          },
+          "rowid": {
+            "type": "integer",
+            "format": "int64",
+            "description": "新增LAN线路ID",
+            "minimum": 1,
+            "example": 2
+          }
+        },
+        "additionalProperties": false
+      },
       "network_network_lan_LanConfigUpdateRequest": {
         "type": "object",
         "required": [
@@ -17340,8 +17759,11 @@
           "protocol",
           "comment",
           "interface",
+          "ip_addr",
           "src_port",
-          "dst_port"
+          "dst_port",
+          "time",
+          "attr"
         ],
         "properties": {
           "enabled": {
@@ -17594,6 +18016,16 @@
               }
             },
             "additionalProperties": false
+          },
+          "attr": {
+            "type": "integer",
+            "description": "属性（0:页面操作, 1:快速添加）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
           }
         },
         "additionalProperties": false
@@ -18323,8 +18755,11 @@
           "upload",
           "download",
           "comment",
+          "ip_type",
           "mac_addr",
-          "interface"
+          "type",
+          "interface",
+          "time"
         ],
         "properties": {
           "enabled": {
@@ -19290,7 +19725,7 @@
           "ip_mask",
           "gateway",
           "username",
-          "password",
+          "passwd",
           "timing_rst_switch",
           "timing_rst_week",
           "timing_rst_time",
@@ -19536,7 +19971,7 @@
             "maxLength": 100,
             "example": ""
           },
-          "password": {
+          "passwd": {
             "type": "string",
             "description": "PPPoE拨号密码",
             "format": "password",
@@ -19991,7 +20426,7 @@
           "dhcp_dns1",
           "dhcp_dns2",
           "username",
-          "password",
+          "passwd",
           "timing_rst_switch",
           "timing_rst_week",
           "timing_rst_time",
@@ -20176,7 +20611,7 @@
             "maxLength": 100,
             "example": ""
           },
-          "password": {
+          "passwd": {
             "type": "string",
             "description": "PPPoE拨号密码",
             "format": "password",
@@ -20379,6 +20814,60 @@
         "required": [
           "message"
         ],
+        "additionalProperties": false
+      },
+      "network_network_wan_WanLineCreateRequest": {
+        "type": "object",
+        "required": [
+          "bandif"
+        ],
+        "properties": {
+          "bandif": {
+            "type": "string",
+            "description": "网卡MAC地址，不能与其他LAN或WAN接口已绑定的网卡重复",
+            "example": "00:e2:69:00:89:e8"
+          }
+        },
+        "additionalProperties": false
+      },
+      "network_network_wan_WanLineCreateResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/network_network_wan_WanLineCreateSuccessResponse"
+          },
+          {
+            "$ref": "#/components/schemas/network_network_wan_UpdateBusinessErrorResponse"
+          }
+        ],
+        "description": "新建WAN线路的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：新建线路成功，`rowid` 为新增线路ID\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n"
+      },
+      "network_network_wan_WanLineCreateSuccessResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "rowid"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0表示新建线路成功",
+            "const": 0,
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "操作结果消息",
+            "example": "Success"
+          },
+          "rowid": {
+            "type": "integer",
+            "format": "int64",
+            "description": "新增WAN线路ID",
+            "minimum": 1,
+            "example": 2
+          }
+        },
         "additionalProperties": false
       },
       "network_network_wan_WanConfigCommonBase": {
@@ -20610,7 +21099,7 @@
             "type": "object",
             "required": [
               "username",
-              "password"
+              "passwd"
             ],
             "properties": {
               "username": {
@@ -20619,7 +21108,7 @@
                 "maxLength": 100,
                 "example": "myuser"
               },
-              "password": {
+              "passwd": {
                 "type": "string",
                 "description": "PPPoE拨号密码",
                 "format": "password",
@@ -20757,7 +21246,7 @@
         ]
       },
       "network_network_wan_WanConfigUpdateRequest": {
-        "description": "WAN接口配置更新请求体，按 `internet` 接入模式选择对应的参数结构：\n- `internet=0`（静态IP）：必填 `ip_mask`、`gateway` 及链路参数\n- `internet=1`（DHCP）：必填链路参数，可选 DHCP 扩展参数\n- `internet=2`（ADSL/PPPoE）：必填 `username`、`password` 及链路参数\n- `internet=3`（基于物理网卡混合模式）：子接口在 wan-vlan-config 中配置，可选多拨助手参数\n- `internet=4`（基于VLAN混合模式）：子接口在 wan-vlan-config 中配置\n",
+        "description": "WAN接口配置更新请求体，按 `internet` 接入模式选择对应的参数结构：\n- `internet=0`（静态IP）：必填 `ip_mask`、`gateway` 及链路参数\n- `internet=1`（DHCP）：必填链路参数，可选 DHCP 扩展参数\n- `internet=2`（ADSL/PPPoE）：必填 `username`、`passwd` 及链路参数\n- `internet=3`（基于物理网卡混合模式）：子接口在 wan-vlan-config 中配置，可选多拨助手参数\n- `internet=4`（基于VLAN混合模式）：子接口在 wan-vlan-config 中配置\n",
         "oneOf": [
           {
             "$ref": "#/components/schemas/network_network_wan_WanConfigStaticIPRequest"
