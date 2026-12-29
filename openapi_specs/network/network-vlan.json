@@ -20,7 +20,7 @@
     "/api/v4.0/network/vlan": {
       "get": {
         "summary": "获取VLAN接口配置列表",
-        "description": "查询VLAN接口配置列表，支持分页、关键字模糊匹配和字段过滤。\n",
+        "description": "查询VLAN接口配置列表，支持分页、关键字模糊匹配和字段过滤。\n分页参数未传时底层默认取前100条；分页值小于1时返回空列表。\n",
         "operationId": "getVlanList",
         "tags": [
           "vlan"
@@ -166,17 +166,16 @@
           "name": "id",
           "in": "path",
           "required": true,
-          "description": "VLAN记录ID",
+          "description": "VLAN记录ID；0或不存在的ID不会作为参数错误返回，结果为空列表。",
           "schema": {
             "type": "integer",
-            "minimum": 1,
             "example": 1
           }
         }
       ],
       "get": {
         "summary": "获取单个VLAN接口配置",
-        "description": "根据ID查询单个VLAN接口的配置详情。\n",
+        "description": "根据ID查询单个VLAN接口的配置详情。\nID为0或不存在时返回 `code=0`，`results.data` 为空数组。\n",
         "operationId": "getVlanById",
         "tags": [
           "vlan"
@@ -472,22 +471,21 @@
       "LimitParam": {
         "name": "limit",
         "in": "query",
-        "description": "每页返回记录数",
+        "description": "每页返回记录数；未传时底层默认取前100条，传入0时返回空列表。",
         "required": false,
         "schema": {
           "type": "integer",
-          "minimum": 1,
+          "default": 100,
           "example": 10
         }
       },
       "PageParam": {
         "name": "page",
         "in": "query",
-        "description": "页码（从1开始）",
+        "description": "页码；小于1时返回空列表。",
         "required": false,
         "schema": {
           "type": "integer",
-          "minimum": 1,
           "example": 1
         }
       },

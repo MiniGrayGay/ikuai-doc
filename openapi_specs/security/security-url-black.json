@@ -241,6 +241,122 @@
             "bearerAuth": []
           }
         ]
+      },
+      "patch": {
+        "summary": "批量启用/停用URL黑白名单策略",
+        "description": "批量切换URL黑白名单策略的启用状态。\n本接口在集合路径上操作，URL 中不带规则 ID；请求体 `id` 支持单个 ID 或多个 ID 逗号分隔。\n本接口只修改 `enabled`，其他字段保持不变。\n请以返回体中的 `code` 判断本次操作是否成功。\n",
+        "operationId": "batchToggleUrlBlackRules",
+        "tags": [
+          "url-blacklist"
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "批量启停规则状态",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "enabled"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "规则ID，支持单个ID或多个ID逗号分隔，例如 1 或 1,2,3",
+                    "pattern": "^[1-9][0-9]*(,[1-9][0-9]*)*$",
+                    "example": "1,2,3"
+                  },
+                  "enabled": {
+                    "type": "string",
+                    "description": "规则状态，yes为启用，no为停用",
+                    "enum": [
+                      "yes",
+                      "no"
+                    ],
+                    "example": "yes"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "enable": {
+                  "summary": "批量启用",
+                  "value": {
+                    "id": "1,2,3",
+                    "enabled": "yes"
+                  }
+                },
+                "disable": {
+                  "summary": "停用单条",
+                  "value": {
+                    "id": "1",
+                    "enabled": "no"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新/状态变更操作的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：更新成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateOperationResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "业务成功",
+                    "value": {
+                      "code": 0,
+                      "message": "success"
+                    }
+                  },
+                  "bizErrorSimple": {
+                    "summary": "业务失败，无明细",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法"
+                    }
+                  },
+                  "bizErrorWithDetails": {
+                    "summary": "业务失败，含字段明细",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法",
+                      "details": [
+                        {
+                          "field": "key1",
+                          "type": "unique",
+                          "msg": "详细的错误输出"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v4.0/security/url-black/rules/{id}": {
@@ -429,114 +545,6 @@
           },
           "409": {
             "$ref": "#/components/responses/Conflict"
-          },
-          "500": {
-            "$ref": "#/components/responses/InternalServerError"
-          }
-        },
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ]
-      },
-      "patch": {
-        "summary": "启用/停用URL黑白名单策略",
-        "description": "切换URL黑白名单策略的启用状态",
-        "operationId": "toggleUrlBlackRule",
-        "tags": [
-          "url-blacklist"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "description": "URL黑白名单策略ID",
-            "schema": {
-              "type": "integer",
-              "minimum": 1
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "description": "策略状态",
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "enabled"
-                ],
-                "properties": {
-                  "enabled": {
-                    "type": "string",
-                    "description": "策略状态",
-                    "enum": [
-                      "yes",
-                      "no"
-                    ],
-                    "example": "yes"
-                  }
-                },
-                "additionalProperties": false
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "更新/状态变更操作的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：更新成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UpdateOperationResponse"
-                },
-                "examples": {
-                  "success": {
-                    "summary": "业务成功",
-                    "value": {
-                      "code": 0,
-                      "message": "success"
-                    }
-                  },
-                  "bizErrorSimple": {
-                    "summary": "业务失败，无明细",
-                    "value": {
-                      "code": 30001,
-                      "message": "请求参数不合法"
-                    }
-                  },
-                  "bizErrorWithDetails": {
-                    "summary": "业务失败，含字段明细",
-                    "value": {
-                      "code": 30001,
-                      "message": "请求参数不合法",
-                      "details": [
-                        {
-                          "field": "key1",
-                          "type": "unique",
-                          "msg": "详细的错误输出"
-                        }
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/BadRequest"
-          },
-          "401": {
-            "$ref": "#/components/responses/Unauthorized"
-          },
-          "403": {
-            "$ref": "#/components/responses/Forbidden"
-          },
-          "404": {
-            "$ref": "#/components/responses/NotFound"
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"

@@ -34,6 +34,9 @@
         "operationId": "listMacTrafficAudit",
         "parameters": [
           {
+            "$ref": "#/components/parameters/pageParam"
+          },
+          {
             "$ref": "#/components/parameters/limitParam"
           },
           {
@@ -293,6 +296,9 @@
         "operationId": "listAccountTrafficAudit",
         "parameters": [
           {
+            "$ref": "#/components/parameters/pageParam"
+          },
+          {
             "$ref": "#/components/parameters/limitParam"
           },
           {
@@ -516,15 +522,26 @@
   },
   "components": {
     "parameters": {
+      "pageParam": {
+        "name": "page",
+        "in": "query",
+        "description": "页码（从1开始）",
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1,
+          "example": 1
+        }
+      },
       "limitParam": {
         "name": "limit",
         "in": "query",
-        "description": "分页参数，格式为 offset,count",
+        "description": "每页记录数",
         "schema": {
-          "type": "string",
-          "pattern": "^\\\\d+,\\\\d+$",
-          "default": "0,50",
-          "example": "0,50"
+          "type": "integer",
+          "minimum": 1,
+          "default": 20,
+          "example": 20
         }
       },
       "starttimeParam": {

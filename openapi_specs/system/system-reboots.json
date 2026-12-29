@@ -1,10 +1,10 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "系统重启计划管理API",
+    "title": "系统重启管理API",
     "version": "1.0.0",
-    "summary": "系统重启计划的完整管理功能",
-    "description": "提供系统重启计划的完整管理功能，包括：\n- 重启计划的创建、更新、删除\n- 重启计划的启用、停用控制\n- 支持一次性、每周、每月等多种周期策略\n- 重启和关机两种事件类型\n"
+    "summary": "系统重启计划和立即重启管理",
+    "description": "提供系统重启的完整管理功能，包括：\n- 重启计划的创建、更新、删除\n- 重启计划的启用、停用控制\n- 支持一次性、每周、每月等多种周期策略\n- 重启和关机两种事件类型\n- 立即发起系统重启\n"
   },
   "servers": [
     {
@@ -436,6 +436,49 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v4.0/system/reboot-tasks": {
+      "post": {
+        "summary": "立即重启",
+        "description": "立即发起系统重启。本操作不会创建或修改重启计划，请求成功仅表示重启命令已发起。\n设备重启过程中管理连接会短时间断开，需等待设备恢复后重新连接。\n本接口不返回任务 ID，也不提供单次重启任务状态查询。\n",
+        "operationId": "rebootNow",
+        "tags": [
+          "reboots"
+        ],
+        "responses": {
+          "200": {
+            "description": "立即重启响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：重启命令已发起\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
@@ -990,8 +1033,8 @@
   "tags": [
     {
       "name": "reboots",
-      "x-displayName": "重启计划管理",
-      "description": "系统重启计划的管理，支持创建、更新、删除和启用/停用操作"
+      "x-displayName": "系统重启管理",
+      "description": "系统重启计划和立即重启管理"
     }
   ]
 }

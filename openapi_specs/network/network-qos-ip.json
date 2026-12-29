@@ -319,8 +319,8 @@
                 "$ref": "#/components/schemas/IpQosInput"
               },
               "example": {
-                "upload": "200",
-                "download": "200",
+                "upload": 200,
+                "download": 200,
                 "comment": "updated",
                 "enabled": "yes",
                 "type": 0,
@@ -329,7 +329,8 @@
                 "ip_addr": {
                   "custom": [
                     "192.168.9.169"
-                  ]
+                  ],
+                  "object": []
                 },
                 "src_port": {
                   "custom": [],
@@ -339,6 +340,19 @@
                   "custom": [],
                   "object": []
                 },
+                "time": {
+                  "custom": [
+                    {
+                      "type": "weekly",
+                      "weekdays": "1234567",
+                      "start_time": "00:00",
+                      "end_time": "20:00",
+                      "comment": "updated"
+                    }
+                  ],
+                  "object": []
+                },
+                "attr": 0,
                 "tagname": "testmac_wan1_updated"
               }
             }
@@ -1249,8 +1263,11 @@
           "protocol",
           "comment",
           "interface",
+          "ip_addr",
           "src_port",
-          "dst_port"
+          "dst_port",
+          "time",
+          "attr"
         ],
         "properties": {
           "enabled": {
@@ -1503,6 +1520,16 @@
               }
             },
             "additionalProperties": false
+          },
+          "attr": {
+            "type": "integer",
+            "description": "属性（0:页面操作, 1:快速添加）",
+            "enum": [
+              0,
+              1
+            ],
+            "default": 0,
+            "example": 0
           }
         },
         "additionalProperties": false

@@ -21,10 +21,10 @@ Do not rely on `_rapi_assets/`; it is local extraction material and is intention
 ## Quick Facts
 
 - Format: OpenAPI `3.1.0`
-- Specs: 98
+- Specs: 102
 - Categories: 11
-- Paths: 224
-- Schemas: 1213
+- Paths: 236
+- Schemas: 1257
 - Auth scheme: `bearerAuth` HTTP bearer token, usually sent as `Authorization: Bearer <token>`
 - Common API prefix: `/api/v4.0/...`
 - Main HTTP methods in the docs: `GET`, `POST`, `PUT`, `PATCH`, `DELETE`
@@ -35,8 +35,8 @@ Use `openapi-catalog.json` to select a spec before inspecting endpoints.
 
 | Key | Label | Count | Examples |
 | --- | --- | ---: | --- |
-| `system` | System | 12 | basic settings, backup, reboot plans, web admin accounts |
-| `monitor` | Monitor | 10 | clients, interfaces, load, wireless, traffic audit |
+| `system` | System | 13 | basic settings, backup, reboot plans, web admin accounts, custom SSL certificate |
+| `monitor` | Monitor | 11 | clients, interfaces, load, wireless, traffic audit, policy traffic |
 | `network` | Network | 16 | WAN/LAN, DHCP, DNS, VLAN, NAT, QoS |
 | `object_group` | Object groups | 7 | IP, IPv6, MAC, port, domain, protocol, time objects |
 | `route` | Routing and shunting | 6 | static routes, stream/domain/IP-port/L7/load rules |
@@ -44,7 +44,7 @@ Use `openapi-catalog.json` to select a spec before inspecting endpoints.
 | `wireless` | Wireless | 3 | AC service, access control, wireless VLAN |
 | `security` | Security | 12 | ACL, MAC ACL, domain blacklist, URL policies, peer connection limits |
 | `auth` | Auth management | 5 | PPPoE, web auth, users, online users, packages |
-| `advanced` | Advanced features | 4 | FTP, HTTP server, Samba, SNMP |
+| `advanced` | Advanced features | 6 | FTP, HTTP server, Samba, SNMP, router health check, speed test |
 | `log` | Logs | 13 | ARP, auth, DHCP, DDNS, system, URL visits, warnings |
 
 ## Lookup Workflow

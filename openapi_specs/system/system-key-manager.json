@@ -1,0 +1,485 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "自定义SSL证书API",
+    "version": "1.0.0",
+    "summary": "Web管理页面自定义SSL证书配置查询和保存",
+    "description": "提供 Web 管理页面（openresty HTTPS）自定义 SSL 证书的完整管理功能，包括：\n- 查询当前保存的自定义 SSL 证书配置\n- 保存自定义 SSL 证书与私钥\n- 通过 `enabled` 字段启用或停用自定义 SSL 证书（停用时恢复默认证书）\n\n证书和私钥均使用转义后的单行 PEM 字符串传递：\n- 原始换行符替换为 `@`\n- 原始空格、制表符替换为 `#`\n按上述规则还原（`@` 还原为换行、`#` 还原为空格）后，应得到可被 OpenSSL 正常解析的 PEM 内容。\n\n> **特殊字符限制：** 所有请求参数的值都不允许出现空格、制表符、换行、单引号 `'`、双引号 `\"`、\n> 反引号、`$`、`&`、`;`、`|`、反斜杠 `\\\\`。一旦出现，接口会返回 `code = 2005`、\n> `message = \"Invalid characters: <参数值>\"`。证书和私钥必须先按上述规则转义，\n> 备注等文本字段也不能携带空格。\n"
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com",
+      "description": "生产环境"
+    },
+    {
+      "url": "https://192.168.9.1",
+      "description": "测试环境"
+    }
+  ],
+  "paths": {
+    "/api/v4.0/system/key-manager": {
+      "get": {
+        "summary": "获取自定义SSL证书配置",
+        "description": "获取当前保存的自定义 SSL 证书配置，包括启用状态、备注、证书内容和私钥内容。\n返回的 `ca`、`key` 是数据库中保存的转义单行 PEM 字符串，未启用时也返回最近一次保存的内容。\n客户端如需得到标准 PEM，需要反向转换：`@` 还原为换行、`#` 还原为空格。\n",
+        "operationId": "getKeyManagerConfig",
+        "tags": [
+          "key-manager"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取自定义SSL证书配置",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeyManagerConfigResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success",
+                  "results": {
+                    "data": [
+                      {
+                        "id": 1,
+                        "enabled": "yes",
+                        "comment": "自定义SSL证书",
+                        "ca": "-----BEGIN#CERTIFICATE-----@MIIDazCCAlOgAwIBAgIUJDemoCaCertData111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@3333333333333333333333333333333333333333333333333333333333333333@-----END#CERTIFICATE-----@",
+                        "key": "-----BEGIN#RSA#PRIVATE#KEY-----@MIIEowIBAAKCAQEADemoPrivateKeyData111111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@AoIBAQCDemoPrivateKeyPayload44444444444444444444444444444444@5555555555555555555555555555555555555555555555555555555555555555@-----END#RSA#PRIVATE#KEY-----@"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "put": {
+        "summary": "保存自定义SSL证书配置（含启用/停用）",
+        "description": "全量保存自定义 SSL 证书配置。`enabled`、`ca`、`key` 为必填，`comment` 为可选备注。\n\n- `enabled = yes`：保存传入的证书和私钥，并重载 openresty 使其立即生效。\n- `enabled = no`：不启用自定义证书，openresty 恢复为默认证书。\n\n证书或私钥无效时重载失败，本次保存不会生效并回滚为原证书，\n返回业务失败响应（业务码 `2018`，`message` 为“证书错误”）。\n因此即使只想停用自定义证书，也需要携带当前有效的证书和私钥内容。\n\n**证书与私钥的转义（必读）**\n\n接口层不允许参数值出现空格、制表符、换行、`'`、`\"`、反引号、`$`、`&`、`;`、`|`、`\\\\`，\n因此 `ca`、`key` 必须按以下规则转成单行字符串后再提交：\n\n- 原始换行符 → `@`（每行末尾都要有一个 `@`，末尾同一行也要以 `@` 结尾）\n- 原始空格、制表符 → `#`\n\n例如 `-----BEGIN CERTIFICATE-----` 转义后是 `-----BEGIN#CERTIFICATE-----@`。\n未转义直接提交原始 PEM（含换行或空格）会返回 `code = 2005`、HTTP 500，\n`message` 形如 `Invalid characters: <参数值>`。\n\n其它文本字段同样受该限制，例如 `comment` 不能包含空格，只能写成\n`local-ca-192.168.3.133` 这类不含空格的字符串。\n\n> **注意：** 本接口为全量修改，请求时需传入所有字段。无需修改的字段请保持原值，未传入的字段可能被重置。\n",
+        "operationId": "updateKeyManagerConfig",
+        "tags": [
+          "key-manager"
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "自定义SSL证书配置数据",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KeyManagerConfigInput"
+              },
+              "examples": {
+                "enable": {
+                  "summary": "保存并启用自定义证书",
+                  "value": {
+                    "enabled": "yes",
+                    "comment": "自定义SSL证书",
+                    "ca": "-----BEGIN#CERTIFICATE-----@MIIDazCCAlOgAwIBAgIUJDemoCaCertData111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@3333333333333333333333333333333333333333333333333333333333333333@-----END#CERTIFICATE-----@",
+                    "key": "-----BEGIN#RSA#PRIVATE#KEY-----@MIIEowIBAAKCAQEADemoPrivateKeyData111111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@AoIBAQCDemoPrivateKeyPayload44444444444444444444444444444444@5555555555555555555555555555555555555555555555555555555555555555@-----END#RSA#PRIVATE#KEY-----@"
+                  }
+                },
+                "disable": {
+                  "summary": "保存证书但不启用（恢复默认证书）",
+                  "value": {
+                    "enabled": "no",
+                    "comment": "保留自定义证书备用",
+                    "ca": "-----BEGIN#CERTIFICATE-----@MIIDazCCAlOgAwIBAgIUJDemoCaCertData111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@3333333333333333333333333333333333333333333333333333333333333333@-----END#CERTIFICATE-----@",
+                    "key": "-----BEGIN#RSA#PRIVATE#KEY-----@MIIEowIBAAKCAQEADemoPrivateKeyData111111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@AoIBAQCDemoPrivateKeyPayload44444444444444444444444444444444@5555555555555555555555555555555555555555555555555555555555555555@-----END#RSA#PRIVATE#KEY-----@"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "更新/状态变更操作的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：更新成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateOperationResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "业务成功",
+                    "value": {
+                      "code": 0,
+                      "message": "Success"
+                    }
+                  },
+                  "bizErrorCertificate": {
+                    "summary": "证书或私钥无效",
+                    "value": {
+                      "code": 2018,
+                      "message": "证书错误"
+                    }
+                  },
+                  "bizErrorWithDetails": {
+                    "summary": "业务失败，含字段明细",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法",
+                      "details": [
+                        {
+                          "field": "ca",
+                          "type": "invalid",
+                          "msg": "详细的错误输出"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "description": "服务器内部错误，或请求参数包含非法字符。\n参数值出现空格、换行、单双引号、反引号、`$`、`&`、`;`、`|`、反斜杠时，\n返回业务码 `2005`，`message` 形如 `Invalid characters: <参数值>`。\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateBusinessErrorResponse"
+                },
+                "example": {
+                  "code": 2005,
+                  "message": "Invalid characters: 本地CA 192.168.3.133"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "message": "请求语法错误或参数不合法"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问"
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息",
+            "example": "请求参数不合法"
+          }
+        },
+        "additionalProperties": false
+      },
+      "KeyManagerConfigResponse": {
+        "type": "object",
+        "required": [
+          "message",
+          "results"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0 表示成功",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          },
+          "results": {
+            "type": "object",
+            "required": [
+              "data"
+            ],
+            "properties": {
+              "data": {
+                "type": "array",
+                "description": "自定义SSL证书配置数据，固定返回 id=1 的单条配置",
+                "items": {
+                  "$ref": "#/components/schemas/KeyManagerConfig"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      "KeyManagerConfig": {
+        "type": "object",
+        "required": [
+          "id",
+          "enabled",
+          "comment",
+          "ca",
+          "key"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "配置ID，固定为1",
+            "minimum": 1,
+            "example": 1
+          },
+          "enabled": {
+            "type": "string",
+            "description": "是否启用自定义SSL证书，yes为启用，no为停用（停用时使用默认证书）",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "example": "yes"
+          },
+          "comment": {
+            "type": "string",
+            "description": "备注，可为空字符串",
+            "default": "",
+            "example": "自定义SSL证书"
+          },
+          "ca": {
+            "type": "string",
+            "description": "证书内容，使用转义后的单行 PEM 字符串传递：\n- 原始换行符替换为 `@`\n- 原始空格、制表符替换为 `#`\n按上述规则还原后，应得到可被 OpenSSL 以 X.509 证书方式正常解析的 PEM 内容。\n",
+            "minLength": 1,
+            "example": "-----BEGIN#CERTIFICATE-----@MIIDazCCAlOgAwIBAgIUJDemoCaCertData111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@3333333333333333333333333333333333333333333333333333333333333333@-----END#CERTIFICATE-----@"
+          },
+          "key": {
+            "type": "string",
+            "description": "证书私钥内容，使用转义后的单行 PEM 字符串传递：\n- 原始换行符替换为 `@`\n- 原始空格、制表符替换为 `#`\n按上述规则还原后，应得到可被 OpenSSL 正常识别的 PEM 私钥内容。\n",
+            "minLength": 1,
+            "example": "-----BEGIN#RSA#PRIVATE#KEY-----@MIIEowIBAAKCAQEADemoPrivateKeyData111111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@AoIBAQCDemoPrivateKeyPayload44444444444444444444444444444444@5555555555555555555555555555555555555555555555555555555555555555@-----END#RSA#PRIVATE#KEY-----@"
+          }
+        },
+        "additionalProperties": false
+      },
+      "KeyManagerConfigInput": {
+        "type": "object",
+        "description": "自定义SSL证书配置全量保存。`enabled`、`ca`、`key` 必填，`comment` 可选；\n即使只修改备注或启用状态，也需要携带完整的证书和私钥内容。\n",
+        "required": [
+          "enabled",
+          "ca",
+          "key"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "string",
+            "description": "是否启用自定义SSL证书，yes为启用，no为停用（停用时使用默认证书）",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "example": "yes"
+          },
+          "comment": {
+            "type": "string",
+            "description": "备注，可为空字符串",
+            "default": "",
+            "example": "自定义SSL证书"
+          },
+          "ca": {
+            "type": "string",
+            "description": "证书内容，使用转义后的单行 PEM 字符串传递：\n- 原始换行符替换为 `@`\n- 原始空格、制表符替换为 `#`\n按上述规则还原后，应得到可被 OpenSSL 以 X.509 证书方式正常解析的 PEM 内容。\n",
+            "minLength": 1,
+            "example": "-----BEGIN#CERTIFICATE-----@MIIDazCCAlOgAwIBAgIUJDemoCaCertData111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@3333333333333333333333333333333333333333333333333333333333333333@-----END#CERTIFICATE-----@"
+          },
+          "key": {
+            "type": "string",
+            "description": "证书私钥内容，使用转义后的单行 PEM 字符串传递：\n- 原始换行符替换为 `@`\n- 原始空格、制表符替换为 `#`\n按上述规则还原后，应得到可被 OpenSSL 正常识别的 PEM 私钥内容。\n",
+            "minLength": 1,
+            "example": "-----BEGIN#RSA#PRIVATE#KEY-----@MIIEowIBAAKCAQEADemoPrivateKeyData111111111111111111111111111@2222222222222222222222222222222222222222222222222222222222222222@AoIBAQCDemoPrivateKeyPayload44444444444444444444444444444444@5555555555555555555555555555555555555555555555555555555555555555@-----END#RSA#PRIVATE#KEY-----@"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateOperationResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/UpdateSuccessResponse"
+          },
+          {
+            "$ref": "#/components/schemas/UpdateBusinessErrorResponse"
+          }
+        ],
+        "description": "更新/状态变更操作的业务响应"
+      },
+      "UpdateSuccessResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0表示更新成功",
+            "const": 0,
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "操作结果消息",
+            "example": "Success"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateBusinessErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，非0表示内部业务处理失败。\n证书或私钥无效时为 `2018`。\n",
+            "example": 2018,
+            "not": {
+              "const": 0
+            }
+          },
+          "message": {
+            "type": "string",
+            "description": "业务错误消息，证书或私钥无效时为“证书错误”",
+            "example": "证书错误"
+          },
+          "details": {
+            "type": "array",
+            "description": "业务校验错误明细，部分错误场景返回",
+            "items": {
+              "$ref": "#/components/schemas/ValidationErrorDetail"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ValidationErrorDetail": {
+        "type": "object",
+        "required": [
+          "field",
+          "type",
+          "msg"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "出错字段名",
+            "example": "ca"
+          },
+          "type": {
+            "type": "string",
+            "description": "校验类型，由业务返回",
+            "example": "invalid"
+          },
+          "msg": {
+            "type": "string",
+            "description": "具体错误说明，由业务返回",
+            "example": "详细的错误输出"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "key-manager",
+      "x-displayName": "自定义SSL证书",
+      "description": "Web管理页面自定义SSL证书配置查询和保存，启用/停用通过 enabled 字段控制"
+    }
+  ]
+}

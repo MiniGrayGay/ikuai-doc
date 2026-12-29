@@ -117,7 +117,7 @@
     "/api/v4.0/monitoring/cpu": {
       "get": {
         "summary": "获取CPU负载监控数据",
-        "description": "获取指定时间范围内的CPU负载监控数据。\n支持按小时、天、周、月进行数据聚合，可选择平均值或最大值。\n",
+        "description": "获取CPU负载监控数据，可选择平均值或最大值。\n\n时间范围说明：\n- `datetype=hour`：固定返回最近 1 小时的分钟粒度数据，`start_time` 和 `end_time` 不参与过滤。\n- `datetype=hour-5min`、`day`、`day-5min`、`week`、`month`：同时传入 `start_time` 和 `end_time` 时按该时间范围过滤；未传时按对应默认时间窗口返回。\n- 如需按指定时间范围查询最近小时级数据，请使用 `hour-5min`。\n",
         "operationId": "getCpuLoad",
         "tags": [
           "monitor-load"
@@ -126,13 +126,15 @@
           {
             "name": "datetype",
             "in": "query",
-            "description": "数据聚合类型",
+            "description": "数据聚合类型。`hour` 固定返回最近 1 小时；`hour-5min`、`day`、`day-5min`、`week`、`month` 支持按 `start_time`/`end_time` 过滤。",
             "required": true,
             "schema": {
               "type": "string",
               "enum": [
                 "hour",
+                "hour-5min",
                 "day",
+                "day-5min",
                 "week",
                 "month"
               ],
@@ -142,8 +144,8 @@
           {
             "name": "start_time",
             "in": "query",
-            "description": "开始时间戳",
-            "required": true,
+            "description": "开始时间戳。`datetype=hour` 时忽略；其他聚合类型下与 `end_time` 同时传入时作为过滤起始时间。",
+            "required": false,
             "schema": {
               "type": "integer",
               "format": "int64",
@@ -153,8 +155,8 @@
           {
             "name": "end_time",
             "in": "query",
-            "description": "结束时间戳",
-            "required": true,
+            "description": "结束时间戳。`datetype=hour` 时忽略；其他聚合类型下与 `start_time` 同时传入时作为过滤结束时间。",
+            "required": false,
             "schema": {
               "type": "integer",
               "format": "int64",
@@ -1608,7 +1610,12 @@
           },
           "link_status": {
             "type": "integer",
-            "description": "链路状态",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "description": "WAN 链路状态：\n- 0：WAN 口未配置\n- 1：WAN 口已配置且网络通\n- 2：WAN 口已配置但网络不通\n",
             "example": 0
           },
           "memory": {

@@ -84,6 +84,8 @@
                 "action": "filter",
                 "iinterface": "lan1",
                 "ointerface": "wan1",
+                "src_addr_inv": 0,
+                "dst_addr_inv": 0,
                 "src_addr": {
                   "custom": [
                     "192.168.1.1"
@@ -111,7 +113,7 @@
                 "nat_addr": "",
                 "nat_port": "",
                 "protocol": "tcp",
-                "comment": "test002",
+                "comment": "",
                 "src_port": {
                   "custom": [],
                   "object": [
@@ -228,7 +230,7 @@
       ],
       "get": {
         "summary": "获取指定NAT规则详情",
-        "description": "根据规则ID获取单个NAT规则的详细信息。\n",
+        "description": "根据规则ID获取单个NAT规则的详细信息。\nID为0或不存在时返回 `code=0`，`results.data` 为空数组。\n",
         "operationId": "getNatRule",
         "tags": [
           "nat-rules"
@@ -496,11 +498,10 @@
         "name": "id",
         "in": "path",
         "required": true,
-        "description": "NAT规则ID",
+        "description": "NAT规则ID；0或不存在的ID返回空列表。",
         "schema": {
           "type": "integer",
           "format": "int64",
-          "minimum": 1,
           "example": 1
         }
       },

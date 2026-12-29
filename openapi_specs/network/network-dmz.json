@@ -84,7 +84,8 @@
                 "interface": "192.168.100.1",
                 "lan_addr": "192.168.10.10",
                 "protocol": "tcp",
-                "comment": "test001"
+                "excl_port": "80",
+                "comment": ""
               }
             }
           }

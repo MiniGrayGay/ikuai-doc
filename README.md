@@ -13,10 +13,10 @@ iKuai Route Docs with v4.x — v3.x expected to remain compatible without guaran
 
 ## Summary
 
-- Specifications: 98
+- Specifications: 102
 - Categories: 11
-- Paths: 224
-- Schemas: 1213
+- Paths: 236
+- Schemas: 1257
 
 ## Notes
 

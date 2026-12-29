@@ -1,0 +1,482 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "一键测速API",
+    "version": "1.0.0",
+    "summary": "一键测速启动、停止和结果查询",
+    "description": "提供路由器一键测速的启动、停止、当前状态、测速结果和可测速线路查询能力。\n启动测速后不返回任务 ID，测速进度和结果通过 GET 本接口查询。\n"
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com",
+      "description": "生产环境"
+    },
+    {
+      "url": "https://192.168.9.1",
+      "description": "测试环境"
+    }
+  ],
+  "paths": {
+    "/api/v4.0/advanced-service/speed-test": {
+      "get": {
+        "summary": "查询测速状态、结果和可测速线路",
+        "description": "查询当前测速状态、测速结果、最近一次测速结果和可测速线路列表。\n",
+        "operationId": "getSpeedTest",
+        "tags": [
+          "advanced-speed-test"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取测速信息",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpeedTestResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success",
+                  "results": {
+                    "global_status": 0,
+                    "global_status_msg": "停止测速",
+                    "task": "",
+                    "data": {
+                      "wan1": {
+                        "interface": "wan1",
+                        "status": "0",
+                        "status_msg": "测速完成",
+                        "download": "120000",
+                        "upload": "30000",
+                        "down_avg": "120000",
+                        "up_avg": "30000",
+                        "down_min": "100000",
+                        "up_min": "26000",
+                        "down_max": "135000",
+                        "up_max": "34000",
+                        "ip": "192.0.2.10"
+                      }
+                    },
+                    "recent_data": {},
+                    "interface": [
+                      {
+                        "interface": "wan1",
+                        "comment": "WAN1",
+                        "isp": "",
+                        "ip": "192.0.2.10"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "启动一键测速",
+        "description": "启动一键测速。请求体可省略；不传 `interface` 时测速全部或默认外网线路。\n",
+        "operationId": "startSpeedTest",
+        "tags": [
+          "advanced-speed-test"
+        ],
+        "requestBody": {
+          "required": false,
+          "description": "可选测速参数",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpeedTestStartRequest"
+              },
+              "example": {
+                "interface": "all"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "启动测速响应。\n本接口只返回通用成功包；测速进度和结果通过 GET 本接口查询。\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "停止一键测速",
+        "description": "停止当前测速任务并清空当前测速任务标记。",
+        "operationId": "stopSpeedTest",
+        "tags": [
+          "advanced-speed-test"
+        ],
+        "responses": {
+          "200": {
+            "description": "停止测速成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "code": 400,
+              "message": "请求语法错误或参数不合法"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "code": 401,
+              "message": "未认证或凭证无效"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "code": 403,
+              "message": "无权限访问"
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "code": 500,
+              "message": "服务器内部错误"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "错误码",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "description": "错误信息",
+            "example": "请求语法错误或参数不合法"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SuccessResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0 表示成功",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SpeedTestStartRequest": {
+        "type": "object",
+        "properties": {
+          "interface": {
+            "type": "string",
+            "description": "测速线路名称，`all` 或空值表示由后端选择全部或默认外网线路；多个线路使用逗号分隔",
+            "example": "all"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SpeedTestResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "results"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0 表示成功",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          },
+          "results": {
+            "$ref": "#/components/schemas/SpeedTestResults"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SpeedTestResults": {
+        "type": "object",
+        "properties": {
+          "global_status": {
+            "type": "integer",
+            "description": "全局测速状态，1 表示测速中，0 表示停止",
+            "enum": [
+              0,
+              1
+            ],
+            "example": 0
+          },
+          "global_status_msg": {
+            "type": "string",
+            "description": "全局测速状态文案",
+            "example": "停止测速"
+          },
+          "task": {
+            "type": "string",
+            "description": "当前正在测速的线路名称；没有测速任务时为空字符串",
+            "example": ""
+          },
+          "data": {
+            "type": "object",
+            "description": "各线路测速状态和结果，键为线路名称",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SpeedTestInterfaceResult"
+            }
+          },
+          "recent_data": {
+            "type": "object",
+            "description": "最近一次成功测速缓存结果；无缓存时为空对象",
+            "additionalProperties": true
+          },
+          "interface": {
+            "type": "array",
+            "description": "可测速线路列表",
+            "items": {
+              "$ref": "#/components/schemas/SpeedTestInterface"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "SpeedTestInterfaceResult": {
+        "type": "object",
+        "properties": {
+          "interface": {
+            "type": "string",
+            "description": "线路名称",
+            "example": "wan1"
+          },
+          "status": {
+            "type": "string",
+            "description": "线路测速状态码，沿用后端脚本返回",
+            "example": "0"
+          },
+          "status_msg": {
+            "type": "string",
+            "description": "线路测速状态文案",
+            "example": "测速完成"
+          },
+          "download": {
+            "type": "string",
+            "description": "当前下载速率，沿用后端脚本单位和格式",
+            "example": "120000"
+          },
+          "upload": {
+            "type": "string",
+            "description": "当前上传速率，沿用后端脚本单位和格式",
+            "example": "30000"
+          },
+          "down_avg": {
+            "type": "string",
+            "description": "平均下载速率",
+            "example": "120000"
+          },
+          "up_avg": {
+            "type": "string",
+            "description": "平均上传速率",
+            "example": "30000"
+          },
+          "down_min": {
+            "type": "string",
+            "description": "最小下载速率",
+            "example": "100000"
+          },
+          "up_min": {
+            "type": "string",
+            "description": "最小上传速率",
+            "example": "26000"
+          },
+          "down_max": {
+            "type": "string",
+            "description": "最大下载速率",
+            "example": "135000"
+          },
+          "up_max": {
+            "type": "string",
+            "description": "最大上传速率",
+            "example": "34000"
+          },
+          "ip": {
+            "type": "string",
+            "description": "线路 IP 地址",
+            "example": "192.0.2.10"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SpeedTestInterface": {
+        "type": "object",
+        "properties": {
+          "interface": {
+            "type": "string",
+            "description": "线路名称",
+            "example": "wan1"
+          },
+          "comment": {
+            "type": "string",
+            "description": "线路备注",
+            "example": "WAN1"
+          },
+          "isp": {
+            "type": "string",
+            "description": "运营商",
+            "example": ""
+          },
+          "ip": {
+            "type": "string",
+            "description": "线路 IP 地址",
+            "example": "192.0.2.10"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "advanced-speed-test",
+      "x-displayName": "一键测速",
+      "description": "一键测速启动、停止和结果查询"
+    }
+  ]
+}

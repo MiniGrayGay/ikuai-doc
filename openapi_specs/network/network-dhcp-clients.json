@@ -20,7 +20,7 @@
     "/api/v4.0/network/dhcp/clients": {
       "get": {
         "summary": "获取DHCP客户端列表",
-        "description": "获取当前通过DHCPv4服务器分配IP地址的所有客户端信息。\n支持分页、过滤和排序功能。\n",
+        "description": "获取当前通过DHCPv4服务器分配IP地址的所有客户端信息。\n支持分页、过滤和排序功能。\n分页参数未传时底层默认取前100条；分页值小于1时返回空列表。\n",
         "operationId": "listDhcpClients",
         "tags": [
           "dhcp-clients"
@@ -104,7 +104,7 @@
     "/api/v4.0/network/dhcp6/clients": {
       "get": {
         "summary": "获取DHCPv6客户端列表",
-        "description": "获取当前通过DHCPv6服务器分配IPv6地址的所有客户端信息。\n支持分页、过滤和排序功能。\n",
+        "description": "获取当前通过DHCPv6服务器分配IPv6地址的所有客户端信息。\n支持分页、过滤和排序功能。\n分页参数未传时底层默认取前100条；分页值小于1时返回空列表。\n",
         "operationId": "listDhcp6Clients",
         "tags": [
           "dhcpv6-clients"
@@ -191,10 +191,9 @@
       "pageParam": {
         "name": "page",
         "in": "query",
-        "description": "页码（从1开始）",
+        "description": "页码；小于1时返回空列表。",
         "schema": {
           "type": "integer",
-          "minimum": 1,
           "default": 1,
           "example": 1
         }
@@ -202,24 +201,19 @@
       "limitParam": {
         "name": "limit",
         "in": "query",
-        "description": "每页记录数",
+        "description": "每页记录数；未传时底层默认取前100条，传入0时返回空列表。",
         "schema": {
           "type": "integer",
-          "minimum": 1,
-          "default": 20,
+          "default": 100,
           "example": 20
         }
       },
       "orderParam": {
         "name": "order",
         "in": "query",
-        "description": "排序方向，asc为升序（默认），desc为降序",
+        "description": "排序方向，仅 asc/desc 生效；其他值按未指定排序方向处理。",
         "schema": {
           "type": "string",
-          "enum": [
-            "asc",
-            "desc"
-          ],
           "default": "asc",
           "example": "asc"
         }

@@ -802,7 +802,8 @@
           "tagname",
           "vlanid",
           "lmac",
-          "lssid"
+          "lssid",
+          "comment"
         ],
         "properties": {
           "enabled": {
@@ -841,7 +842,7 @@
           },
           "comment": {
             "type": "string",
-            "description": "备注信息，最多64个字符，不支持特殊字符",
+            "description": "备注信息，字段必传；如无备注可传空字符串，最多64个字符，不支持特殊字符",
             "maxLength": 64,
             "example": ""
           }

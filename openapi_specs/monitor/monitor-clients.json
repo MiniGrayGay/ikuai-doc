@@ -20,7 +20,7 @@
     "/api/v4.0/monitoring/clients-online": {
       "get": {
         "summary": "获取IPv4终端在线统计",
-        "description": "获取当前IPv4在线终端的统计信息，包括MAC地址、SSID、IP地址、\n上下行速率、连接数、厂商型号等详细信息。支持分页、过滤和模糊匹配。\n",
+        "description": "获取当前IPv4在线终端的统计信息，返回 online_user 表中的基础在线字段。\n支持分页、过滤和模糊匹配。\n",
         "operationId": "getOnlineClients",
         "tags": [
           "monitor-clients"
@@ -41,7 +41,7 @@
           {
             "name": "key",
             "in": "query",
-            "description": "模糊匹配字段列表，支持 ssid, mac, ip_addr, termname, client_vendor, client_model",
+            "description": "模糊匹配字段列表，支持 ssid, mac, ip_addr, hostname, client_device, client_model, username, comment",
             "schema": {
               "type": "string"
             },
@@ -59,7 +59,7 @@
           {
             "name": "filter",
             "in": "query",
-            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n- \"：（包含）\"\n- \"!：（不包含）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 单条件：filter=mac==08:9b:4b:01:7e:7c\n- AND条件：filter=interface==lan1&filter=connect_num>1\n- OR条件：filter=mac==08:9b:4b:01:7e:7c,mac==08:9b:4b:13:35:6f\n- 包含过滤：filter=client_vendor:Apple\n- 时间范围：filter=timestamp>1763804000&filter=timestamp<1763805000\n",
+            "description": "过滤条件，支持精确匹配和多条件组合。\n\n支持的操作符：\n- \"==（等于）\"\n- \"!=（不等于）\"\n- \">（大于）\"\n- \">=（大于等于）\"\n- \"<（小于）\"\n- \"<=（小于等于）\"\n- \"：（包含）\"\n- \"!：（不包含）\"\n\n多条件连接语法：\n- AND逻辑：filter=field1==value1&filter=field2==value2\n- OR逻辑：filter=field1==value1,field2==value2\n\n使用示例：\n- 单条件：filter=mac==08:9b:4b:01:7e:7c\n- AND条件：filter=auth_type==0&filter=connect_num>1\n- OR条件：filter=mac==08:9b:4b:01:7e:7c,mac==08:9b:4b:13:35:6f\n- 包含过滤：filter=client_device:Apple\n- 时间范围：filter=timestamp>1763804000&filter=timestamp<1763805000\n",
             "schema": {
               "type": "string"
             },
@@ -81,49 +81,38 @@
                     "data": [
                       {
                         "id": 1,
-                        "mac": "08:9b:4b:01:7e:7c",
                         "ip_addr": "192.168.9.199",
                         "ip_addr_int": 3232238023,
-                        "ssid": "",
-                        "uplink_dev": "iKuai-lpx",
-                        "uplink_addr": "08:9b:4b:13:35:6f",
-                        "webid": 0,
+                        "link_addr": "",
+                        "mac": "08:9b:4b:01:7e:7c",
                         "connect_num": 3,
-                        "total_up": 3929392,
-                        "total_down": 77762748,
                         "upload": 0,
                         "download": 0,
-                        "today_total": 57775943,
-                        "apname": "",
-                        "ac_gid": 0,
-                        "device_icon": "1_107",
-                        "vendor_icon": "2_998",
-                        "timestamp": 1763804867,
-                        "termname": "未知123",
-                        "ipv4_gnames": "",
-                        "ipv6_gnames": "",
-                        "mac_gnames": "11",
-                        "dtalk_name": "",
-                        "link_addr": "",
-                        "client_vendor": "路由器",
-                        "client_model": "test",
-                        "client_type": "iKuaiOS",
-                        "client_typeid": 107998000,
-                        "reject": 0,
-                        "comment": "123",
-                        "bssid": "",
-                        "uprate": "",
-                        "downrate": "",
-                        "enc": "",
-                        "static_status": 0,
-                        "interface": "lan1",
-                        "signal": "",
+                        "total_up": 3929392,
+                        "total_down": 77762748,
                         "auth_type": 0,
-                        "vlan_id": 0,
                         "uptime": "2025-11-22 17:47:47",
+                        "client_type": "iKuaiOS",
+                        "client_device": "路由器",
+                        "client_model": "test",
+                        "client_typeid": 107998000,
+                        "timestamp": 1763804867,
+                        "comment": "123",
+                        "dtalk_name": "",
+                        "hostname": "DESKTOP-001",
                         "username": "",
                         "ppptype": "",
-                        "apmac": ""
+                        "webid": 0,
+                        "reject": 0,
+                        "apmac": "",
+                        "apname": "",
+                        "ssid": "",
+                        "bssid": "",
+                        "frequencies": "",
+                        "ac_gid": 0,
+                        "signal": "",
+                        "uprate": "--",
+                        "downrate": "--"
                       }
                     ]
                   }
@@ -1214,47 +1203,38 @@
         "type": "object",
         "required": [
           "id",
-          "mac",
           "ip_addr",
-          "timestamp",
-          "total_up",
-          "total_down",
+          "ip_addr_int",
+          "link_addr",
+          "mac",
           "connect_num",
           "upload",
           "download",
-          "uplink_dev",
-          "uplink_addr",
-          "apname",
-          "bssid",
-          "termname",
-          "comment",
-          "static_status",
-          "client_type",
-          "client_typeid",
-          "interface",
+          "total_up",
+          "total_down",
           "auth_type",
-          "vlan_id",
           "uptime",
+          "client_type",
+          "client_device",
+          "client_model",
+          "client_typeid",
+          "timestamp",
+          "comment",
+          "dtalk_name",
+          "hostname",
           "username",
           "ppptype",
-          "apmac",
-          "today_total",
-          "client_vendor",
-          "client_model",
-          "reject",
-          "frequencies",
-          "uprate",
-          "downrate",
-          "enc",
-          "ipv4_gnames",
-          "ipv6_gnames",
-          "mac_gnames",
-          "dtalk_name",
-          "link_addr",
           "webid",
-          "device_icon",
-          "vendor_icon",
-          "ac_gid"
+          "reject",
+          "apmac",
+          "apname",
+          "ssid",
+          "bssid",
+          "frequencies",
+          "ac_gid",
+          "signal",
+          "uprate",
+          "downrate"
         ],
         "properties": {
           "id": {
@@ -1264,17 +1244,11 @@
             "minimum": 1,
             "example": 1
           },
-          "mac": {
+          "ip_addr": {
             "type": "string",
-            "description": "终端MAC地址",
-            "pattern": "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
-            "example": "08:9b:4b:01:7e:7c"
-          },
-          "ssid": {
-            "type": "string",
-            "description": "SSID名称（无线连接时有效）",
-            "maxLength": 100,
-            "example": ""
+            "description": "终端IP地址",
+            "format": "ipv4",
+            "example": "192.168.9.199"
           },
           "ip_addr_int": {
             "type": "integer",
@@ -1283,17 +1257,37 @@
             "minimum": 0,
             "example": 3232238023
           },
-          "ip_addr": {
+          "link_addr": {
             "type": "string",
-            "description": "终端IP地址",
-            "format": "ipv4",
-            "example": "192.168.9.199"
+            "description": "链路地址",
+            "maxLength": 100,
+            "example": ""
           },
-          "timestamp": {
+          "mac": {
+            "type": "string",
+            "description": "终端MAC地址",
+            "pattern": "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$",
+            "example": "08:9b:4b:01:7e:7c"
+          },
+          "connect_num": {
+            "type": "integer",
+            "description": "连接数",
+            "minimum": 0,
+            "example": 3
+          },
+          "upload": {
             "type": "integer",
             "format": "int64",
-            "description": "时间戳（Unix时间戳）",
-            "example": 1763804867
+            "description": "实时上传速率",
+            "minimum": 0,
+            "example": 0
+          },
+          "download": {
+            "type": "integer",
+            "format": "int64",
+            "description": "实时下载速率",
+            "minimum": 0,
+            "example": 0
           },
           "total_up": {
             "type": "integer",
@@ -1309,103 +1303,9 @@
             "minimum": 0,
             "example": 77762748
           },
-          "connect_num": {
-            "type": "integer",
-            "description": "连接数",
-            "minimum": 0,
-            "example": 3
-          },
-          "upload": {
-            "type": "integer",
-            "description": "实时上传速率（B/s）",
-            "minimum": 0,
-            "example": 0
-          },
-          "download": {
-            "type": "integer",
-            "description": "实时下载速率（B/s）",
-            "minimum": 0,
-            "example": 0
-          },
-          "uplink_dev": {
-            "type": "string",
-            "description": "上行设备名称",
-            "maxLength": 100,
-            "example": "iKuai-lpx"
-          },
-          "uplink_addr": {
-            "type": "string",
-            "description": "上行设备MAC地址",
-            "maxLength": 100,
-            "example": "08:9b:4b:13:35:6f"
-          },
-          "apname": {
-            "type": "string",
-            "description": "AP名称（无线连接时有效）",
-            "maxLength": 100,
-            "example": ""
-          },
-          "bssid": {
-            "type": "string",
-            "description": "AP的BSSID（无线连接时有效）",
-            "maxLength": 100,
-            "example": ""
-          },
-          "termname": {
-            "type": "string",
-            "description": "终端名称",
-            "maxLength": 200,
-            "example": "未知123"
-          },
-          "comment": {
-            "type": "string",
-            "description": "备注信息，最多64个字符，不支持特殊字符",
-            "maxLength": 64,
-            "example": "123"
-          },
-          "static_status": {
-            "type": "integer",
-            "description": "静态状态 (0=动态, 1=静态)",
-            "enum": [
-              0,
-              1
-            ],
-            "example": 0
-          },
-          "client_type": {
-            "type": "string",
-            "description": "终端类型",
-            "maxLength": 50,
-            "example": "iKuaiOS"
-          },
-          "client_typeid": {
-            "type": "integer",
-            "format": "int64",
-            "description": "终端类型ID",
-            "minimum": 0,
-            "example": 107998000
-          },
-          "interface": {
-            "type": "string",
-            "description": "接口名称",
-            "maxLength": 50,
-            "example": "lan1"
-          },
-          "signal": {
-            "type": "string",
-            "description": "信号强度（无线连接时有效）",
-            "maxLength": 50,
-            "example": ""
-          },
           "auth_type": {
             "type": "integer",
             "description": "认证类型",
-            "minimum": 0,
-            "example": 0
-          },
-          "vlan_id": {
-            "type": "integer",
-            "description": "VLAN ID",
             "minimum": 0,
             "example": 0
           },
@@ -1414,6 +1314,55 @@
             "description": "上线时间",
             "maxLength": 50,
             "example": "2025-11-22 17:47:47"
+          },
+          "client_type": {
+            "type": "string",
+            "description": "终端类型",
+            "maxLength": 50,
+            "example": "iKuaiOS"
+          },
+          "client_device": {
+            "type": "string",
+            "description": "终端设备",
+            "maxLength": 100,
+            "example": "路由器"
+          },
+          "client_model": {
+            "type": "string",
+            "description": "客户端型号",
+            "maxLength": 100,
+            "example": "test"
+          },
+          "client_typeid": {
+            "type": "integer",
+            "format": "int64",
+            "description": "终端类型ID",
+            "minimum": 0,
+            "example": 107998000
+          },
+          "timestamp": {
+            "type": "integer",
+            "format": "int64",
+            "description": "时间戳（Unix时间戳）",
+            "example": 1763804867
+          },
+          "comment": {
+            "type": "string",
+            "description": "备注信息，最多64个字符，不支持特殊字符",
+            "maxLength": 64,
+            "example": "123"
+          },
+          "dtalk_name": {
+            "type": "string",
+            "description": "D-Talk名称",
+            "maxLength": 100,
+            "example": ""
+          },
+          "hostname": {
+            "type": "string",
+            "description": "主机名",
+            "maxLength": 100,
+            "example": "DESKTOP-001"
           },
           "username": {
             "type": "string",
@@ -1427,30 +1376,11 @@
             "maxLength": 50,
             "example": ""
           },
-          "apmac": {
-            "type": "string",
-            "description": "AP的MAC地址（无线连接时有效）",
-            "maxLength": 100,
-            "example": ""
-          },
-          "today_total": {
+          "webid": {
             "type": "integer",
-            "format": "int64",
-            "description": "今日总流量（字节）",
+            "description": "Web认证ID",
             "minimum": 0,
-            "example": 57775943
-          },
-          "client_vendor": {
-            "type": "string",
-            "description": "客户端厂商",
-            "maxLength": 100,
-            "example": "路由器"
-          },
-          "client_model": {
-            "type": "string",
-            "description": "客户端型号",
-            "maxLength": 100,
-            "example": "test"
+            "example": 0
           },
           "reject": {
             "type": "integer",
@@ -1461,83 +1391,59 @@
             ],
             "example": 0
           },
+          "apmac": {
+            "type": "string",
+            "description": "AP的MAC地址（无线连接时有效）",
+            "maxLength": 100,
+            "example": ""
+          },
+          "apname": {
+            "type": "string",
+            "description": "AP名称（无线连接时有效）",
+            "maxLength": 100,
+            "example": ""
+          },
+          "ssid": {
+            "type": "string",
+            "description": "SSID名称（无线连接时有效）",
+            "maxLength": 100,
+            "example": ""
+          },
+          "bssid": {
+            "type": "string",
+            "description": "AP的BSSID（无线连接时有效）",
+            "maxLength": 100,
+            "example": ""
+          },
           "frequencies": {
             "type": "string",
             "description": "频率信息（无线连接时有效）",
             "maxLength": 50,
             "example": ""
           },
-          "uprate": {
-            "type": "string",
-            "description": "上行速率信息",
-            "maxLength": 50,
-            "example": ""
-          },
-          "downrate": {
-            "type": "string",
-            "description": "下行速率信息",
-            "maxLength": 50,
-            "example": ""
-          },
-          "enc": {
-            "type": "string",
-            "description": "加密信息（无线连接时有效）",
-            "maxLength": 50,
-            "example": ""
-          },
-          "ipv4_gnames": {
-            "type": "string",
-            "description": "IPv4组名称",
-            "maxLength": 200,
-            "example": ""
-          },
-          "ipv6_gnames": {
-            "type": "string",
-            "description": "IPv6组名称",
-            "maxLength": 200,
-            "example": ""
-          },
-          "mac_gnames": {
-            "type": "string",
-            "description": "MAC组名称",
-            "maxLength": 200,
-            "example": "11"
-          },
-          "dtalk_name": {
-            "type": "string",
-            "description": "D-Talk名称",
-            "maxLength": 100,
-            "example": ""
-          },
-          "link_addr": {
-            "type": "string",
-            "description": "链路地址",
-            "maxLength": 100,
-            "example": ""
-          },
-          "webid": {
-            "type": "integer",
-            "description": "Web认证ID",
-            "minimum": 0,
-            "example": 0
-          },
-          "device_icon": {
-            "type": "string",
-            "description": "设备图标标识",
-            "maxLength": 50,
-            "example": "1_107"
-          },
-          "vendor_icon": {
-            "type": "string",
-            "description": "厂商图标标识",
-            "maxLength": 50,
-            "example": "2_998"
-          },
           "ac_gid": {
             "type": "integer",
             "description": "AC组ID",
             "minimum": 0,
             "example": 0
+          },
+          "signal": {
+            "type": "string",
+            "description": "信号强度（无线连接时有效）",
+            "maxLength": 50,
+            "example": ""
+          },
+          "uprate": {
+            "type": "string",
+            "description": "WIFI 上行协商速率",
+            "maxLength": 50,
+            "example": "--"
+          },
+          "downrate": {
+            "type": "string",
+            "description": "WIFI 下行协商速率",
+            "maxLength": 50,
+            "example": "--"
           }
         },
         "additionalProperties": false

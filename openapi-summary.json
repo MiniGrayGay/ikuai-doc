@@ -1,9 +1,9 @@
 {
-  "specCount": 98,
+  "specCount": 102,
   "categoryCount": 11,
   "categories": {
-    "system": 12,
-    "monitor": 10,
+    "system": 13,
+    "monitor": 11,
     "network": 16,
     "object_group": 7,
     "route": 6,
@@ -11,11 +11,11 @@
     "wireless": 3,
     "security": 12,
     "auth": 5,
-    "advanced": 4,
+    "advanced": 6,
     "log": 13
   },
-  "totalPaths": 224,
-  "totalSchemas": 1213,
+  "totalPaths": 236,
+  "totalSchemas": 1257,
   "outputs": {
     "combinedSpecs": "openapi.json",
     "catalog": "openapi-catalog.json",

@@ -337,10 +337,23 @@
                 "enabled": "yes",
                 "ip_type": "4",
                 "interface": "wan1",
+                "type": 0,
                 "mac_addr": {
                   "custom": [
                     "08:9b:4b:00:10:6f"
                   ]
+                },
+                "time": {
+                  "custom": [
+                    {
+                      "type": "weekly",
+                      "weekdays": "1234567",
+                      "start_time": "00:00",
+                      "end_time": "20:00",
+                      "comment": "updated"
+                    }
+                  ],
+                  "object": []
                 },
                 "tagname": "testmac_wan1_updated"
               }
@@ -1105,8 +1118,11 @@
           "upload",
           "download",
           "comment",
+          "ip_type",
           "mac_addr",
-          "interface"
+          "type",
+          "interface",
+          "time"
         ],
         "properties": {
           "enabled": {

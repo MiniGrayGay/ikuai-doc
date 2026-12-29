@@ -95,8 +95,8 @@
               },
               "example": {
                 "enabled": "yes",
-                "interface": "eth0",
-                "phy_ifnames": "eth0,veth0",
+                "interface": "lan1",
+                "phy_ifnames": "00:11:22:33:44:55,66:77:88:99:aa:bb",
                 "addr_pool": "192.168.1.100-192.168.1.200",
                 "exclude_pool": "192.168.1.101,192.168.1.102",
                 "netmask": "255.255.255.0",
@@ -837,10 +837,10 @@
           },
           "phy_ifnames": {
             "type": "string",
-            "description": "绑定的物理网卡名称，多个用逗号分隔",
-            "pattern": "^[a-zA-Z0-9,]+$",
+            "description": "绑定的物理网卡MAC地址，多个用逗号分隔",
+            "pattern": "^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}(,([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})*$",
             "minLength": 1,
-            "example": "eth0,veth0"
+            "example": "00:11:22:33:44:55,66:77:88:99:aa:bb"
           },
           "addr_pool": {
             "type": "string",
@@ -1188,10 +1188,10 @@
           },
           "phy_ifnames": {
             "type": "string",
-            "description": "绑定的物理网卡名称，多个用逗号分隔",
-            "pattern": "^[a-zA-Z0-9,]+$",
+            "description": "绑定的物理网卡MAC地址，多个用逗号分隔",
+            "pattern": "^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}(,([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2})*$",
             "minLength": 1,
-            "example": "eth0,veth0"
+            "example": "00:11:22:33:44:55,66:77:88:99:aa:bb"
           },
           "addr_pool": {
             "type": "string",

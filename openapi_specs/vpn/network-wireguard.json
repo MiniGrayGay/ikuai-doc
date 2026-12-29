@@ -591,13 +591,12 @@
               "example": {
                 "enabled": "yes",
                 "comment": "分支机构隧道连接",
-                "interface": "wan1",
+                "interface": "wg1",
                 "peer_publickey": "peerpublickey123",
                 "presharedkey": "sharedsecret123",
                 "allowips": "192.168.2.0/24",
                 "endpoint": "remote.example.com",
-                "endpoint_port": 5001,
-                "keepalive": 10
+                "endpoint_port": 5001
               }
             }
           }
@@ -1521,11 +1520,11 @@
           },
           "interface": {
             "type": "string",
-            "description": "绑定的网络接口",
-            "pattern": "^[a-zA-Z0-9_-]+$",
-            "minLength": 1,
+            "description": "WireGuard接口名称，以 wg 开头，例如 wg1",
+            "pattern": "^wg[a-zA-Z0-9_-]*$",
+            "minLength": 2,
             "maxLength": 20,
-            "example": "wan1"
+            "example": "wg1"
           },
           "peer_publickey": {
             "type": "string",
@@ -1610,11 +1609,11 @@
           },
           "interface": {
             "type": "string",
-            "description": "绑定的网络接口",
-            "pattern": "^[a-zA-Z0-9_-]+$",
-            "minLength": 1,
+            "description": "WireGuard接口名称，以 wg 开头，例如 wg1",
+            "pattern": "^wg[a-zA-Z0-9_-]*$",
+            "minLength": 2,
             "maxLength": 20,
-            "example": "wan1"
+            "example": "wg1"
           },
           "peer_publickey": {
             "type": "string",

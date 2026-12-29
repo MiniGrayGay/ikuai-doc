@@ -4,7 +4,7 @@
     "title": "LAN接口管理API",
     "version": "1.0.0",
     "summary": "LAN接口及物理网卡信息查询",
-    "description": "提供LAN接口的完整管理功能，包括：\n- LAN接口配置查询\n- LAN接口配置更新\n- 物理网卡列表及属性信息查询\n"
+    "description": "提供LAN接口的完整管理功能，包括：\n- LAN接口配置查询\n- 新建LAN线路并绑定网卡接口\n- LAN接口配置更新\n- LAN接口解绑并删除\n- 物理网卡列表及属性信息查询\n"
   },
   "servers": [
     {
@@ -71,6 +71,150 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v4.0/interfaces/lan-lines": {
+      "post": {
+        "summary": "新建LAN线路",
+        "description": "新建LAN线路，后端会自动创建下一个可用的 `lanN`，并绑定请求中的网卡MAC地址。\n本接口只完成线路创建和网卡绑定，后续可调用更新LAN接口配置接口设置IP地址、互访控制、链路聚合等网络参数。\n",
+        "operationId": "createLanLine",
+        "tags": [
+          "lan-interfaces"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LanLineCreateRequest"
+              },
+              "example": {
+                "bandif": "00:e2:69:00:89:e5"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "新建LAN线路的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：新建线路成功，`rowid` 为新增线路ID\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanLineCreateResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "业务成功",
+                    "value": {
+                      "code": 0,
+                      "message": "Success",
+                      "rowid": 2
+                    }
+                  },
+                  "bizError": {
+                    "summary": "业务失败",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v4.0/interfaces/lan-lines/{id}": {
+      "delete": {
+        "summary": "删除LAN线路",
+        "description": "删除指定线路。",
+        "operationId": "deleteLanLine",
+        "tags": [
+          "lan-interfaces"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "LAN线路ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "minimum": 2,
+              "example": 2
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "删除LAN线路的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：删除线路成功\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateOperationResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "业务成功",
+                    "value": {
+                      "code": 0,
+                      "message": "Success"
+                    }
+                  },
+                  "bizError": {
+                    "summary": "业务失败",
+                    "value": {
+                      "code": 30001,
+                      "message": "请求参数不合法"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           },
           "500": {
             "$ref": "#/components/responses/InternalServerError"
@@ -332,6 +476,32 @@
             },
             "example": {
               "message": "无权限访问（检查授权、权限配置）"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "资源不存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "message": "资源不存在"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "资源冲突或名称已存在",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "message": "资源冲突或名称已存在"
             }
           }
         }
@@ -707,6 +877,60 @@
         "required": [
           "message"
         ],
+        "additionalProperties": false
+      },
+      "LanLineCreateRequest": {
+        "type": "object",
+        "required": [
+          "bandif"
+        ],
+        "properties": {
+          "bandif": {
+            "type": "string",
+            "description": "网卡MAC地址，不能与其他LAN或WAN接口已绑定的网卡重复",
+            "example": "00:e2:69:00:89:e5"
+          }
+        },
+        "additionalProperties": false
+      },
+      "LanLineCreateResponse": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/LanLineCreateSuccessResponse"
+          },
+          {
+            "$ref": "#/components/schemas/UpdateBusinessErrorResponse"
+          }
+        ],
+        "description": "新建LAN线路的业务响应。\n请以返回体中的 `code` 判断本次操作是否成功：\n- `code = 0`：新建线路成功，`rowid` 为新增线路ID\n- `code != 0`：HTTP 请求成功，但内部业务处理失败\n"
+      },
+      "LanLineCreateSuccessResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "rowid"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0表示新建线路成功",
+            "const": 0,
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "操作结果消息",
+            "example": "Success"
+          },
+          "rowid": {
+            "type": "integer",
+            "format": "int64",
+            "description": "新增LAN线路ID",
+            "minimum": 1,
+            "example": 2
+          }
+        },
         "additionalProperties": false
       },
       "LanConfigUpdateRequest": {

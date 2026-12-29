@@ -131,10 +131,10 @@
               },
               "example": {
                 "enabled": "yes",
-                "comment": "备注",
+                "comment": "",
                 "interface": "lan1",
                 "ip_addr": "192.168.1.100",
-                "mac": "xx:xx:xx:xx:xx:xx",
+                "mac": "02:11:22:33:44:55",
                 "gateway": "192.168.1.1",
                 "dns1": "8.8.8.8",
                 "dns2": "8.8.4.4",
@@ -905,7 +905,7 @@
             "type": "string",
             "description": "备注信息，最多64个字符，不支持特殊字符",
             "maxLength": 64,
-            "example": "备注"
+            "example": ""
           },
           "tagname": {
             "type": "string",

@@ -43,8 +43,14 @@
       "category_label": "系统"
     },
     {
+      "name": "system-key-manager.yaml",
+      "title": "自定义SSL证书API",
+      "path": "system/system-key-manager.yaml",
+      "category_label": "系统"
+    },
+    {
       "name": "system-reboots.yaml",
-      "title": "系统重启计划管理API",
+      "title": "系统重启管理API",
       "path": "system/system-reboots.yaml",
       "category_label": "系统"
     },
@@ -108,6 +114,12 @@
       "name": "monitor-peripheral-devices.yaml",
       "title": "周边设备监控API",
       "path": "monitor/monitor-peripheral-devices.yaml",
+      "category_label": "监控"
+    },
+    {
+      "name": "monitor-policy-monitor.yaml",
+      "title": "策略监控API",
+      "path": "monitor/monitor-policy-monitor.yaml",
       "category_label": "监控"
     },
     {
@@ -517,6 +529,12 @@
       "category_label": "高级功能"
     },
     {
+      "name": "advanced-router-health.yaml",
+      "title": "路由体检API",
+      "path": "advanced/advanced-router-health.yaml",
+      "category_label": "高级功能"
+    },
+    {
       "name": "advanced-samba.yaml",
       "title": "Samba服务管理API",
       "path": "advanced/advanced-samba.yaml",
@@ -526,6 +544,12 @@
       "name": "advanced-snmpd.yaml",
       "title": "SNMP服务管理API",
       "path": "advanced/advanced-snmpd.yaml",
+      "category_label": "高级功能"
+    },
+    {
+      "name": "advanced-speed-test.yaml",
+      "title": "一键测速API",
+      "path": "advanced/advanced-speed-test.yaml",
       "category_label": "高级功能"
     }
   ],

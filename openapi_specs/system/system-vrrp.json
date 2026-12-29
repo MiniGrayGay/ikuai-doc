@@ -74,7 +74,11 @@
                 "enabled": "yes",
                 "type": 1,
                 "prio": 150,
+                "method": 2,
+                "domain": "www.baidu.com",
+                "dns": "114.114.114.114",
                 "gateway": "8.8.8.8",
+                "interval": 3,
                 "ifnames": "wan1,wan2",
                 "auto_sync": 0,
                 "single_line": 0,
@@ -373,7 +377,11 @@
           "enabled",
           "type",
           "prio",
+          "method",
+          "domain",
+          "dns",
           "gateway",
+          "interval",
           "ifnames",
           "auto_sync",
           "single_line",
@@ -409,11 +417,38 @@
             "maximum": 255,
             "example": 150
           },
+          "method": {
+            "type": "integer",
+            "description": "探测方式，0=DNS+PING，1=DNS，2=PING",
+            "enum": [
+              0,
+              1,
+              2
+            ],
+            "example": 2
+          },
+          "domain": {
+            "type": "string",
+            "description": "DNS探测域名",
+            "example": "www.baidu.com"
+          },
+          "dns": {
+            "type": "string",
+            "description": "DNS服务地址",
+            "example": "114.114.114.114"
+          },
           "gateway": {
             "type": "string",
             "description": "PING 探测的目标 IP 地址",
             "format": "ipv4",
             "example": "8.8.8.8"
+          },
+          "interval": {
+            "type": "integer",
+            "description": "心跳间隔（秒）",
+            "minimum": 1,
+            "maximum": 255,
+            "example": 3
           },
           "ifnames": {
             "type": "string",
@@ -454,7 +489,7 @@
           },
           "virtual_ips": {
             "type": "string",
-            "description": "传输链路对应接口的虚拟IP",
+            "description": "传输链路对应接口的虚拟 IP，多个用逗号隔开",
             "example": ""
           },
           "ht_iface": {
@@ -478,7 +513,11 @@
           "enabled",
           "type",
           "prio",
+          "method",
+          "domain",
+          "dns",
           "gateway",
+          "interval",
           "ifnames",
           "auto_sync",
           "single_line",
@@ -590,7 +629,7 @@
           },
           "virtual_ips": {
             "type": "string",
-            "description": "传输链路对应接口的虚拟IP",
+            "description": "传输链路对应接口的虚拟 IP，多个用逗号隔开",
             "example": "192.168.1.254,10.0.0.254"
           },
           "ht_iface": {

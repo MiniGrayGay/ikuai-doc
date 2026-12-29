@@ -1,0 +1,416 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "策略监控API",
+    "version": "1.0.0",
+    "summary": "策略实时流量监控查询",
+    "description": "提供策略监控的实时查询功能，对应 `monitor_l7qos.sh`：\n- 查询各接口下当前生效策略的实时上下行速率和累计流量\n\n本接口仅提供查询功能。\n"
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com",
+      "description": "生产环境"
+    }
+  ],
+  "paths": {
+    "/api/v4.0/monitoring/policy-traffic": {
+      "get": {
+        "summary": "获取策略监控数据",
+        "description": "获取策略监控数据，返回各接口下当前生效策略的实时速率和累计流量。\n",
+        "operationId": "getPolicyTraffic",
+        "tags": [
+          "monitor-policy-traffic"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取策略监控数据",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyMonitorResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success",
+                  "results": {
+                    "data": [
+                      {
+                        "wan1": [
+                          {
+                            "name": "小包数据",
+                            "prio": "0",
+                            "ipgroup": {
+                              "custom": [
+                                "所有内网地址"
+                              ],
+                              "object": {}
+                            },
+                            "upload": "0",
+                            "download": "0",
+                            "total_up": "0",
+                            "total_down": "0"
+                          },
+                          {
+                            "name": "独立限速",
+                            "prio": "0",
+                            "ipgroup": {
+                              "custom": {},
+                              "object": [
+                                {
+                                  "gid": "MACGP238",
+                                  "type": 2,
+                                  "gp_name": "测试一下"
+                                },
+                                {
+                                  "gid": "MACGP242",
+                                  "type": 2,
+                                  "gp_name": "测试mac"
+                                }
+                              ]
+                            },
+                            "upload": "0",
+                            "download": "0",
+                            "total_up": "0",
+                            "total_down": "0"
+                          },
+                          {
+                            "name": "ALL",
+                            "ipgroup": {
+                              "custom": [
+                                "ALL"
+                              ],
+                              "object": {}
+                            },
+                            "upload": 0,
+                            "download": 0,
+                            "total_up": "262512267",
+                            "total_down": "2659773811"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PolicyMonitorResponse": {
+        "type": "object",
+        "description": "策略监控响应",
+        "required": [
+          "code",
+          "message",
+          "results"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0表示成功",
+            "const": 0,
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          },
+          "results": {
+            "$ref": "#/components/schemas/PolicyMonitorResults"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PolicyMonitorResults": {
+        "type": "object",
+        "description": "策略监控结果",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "type": "array",
+            "description": "按接口分组的策略实时监控数据；数组元素对象的键名为接口名",
+            "items": {
+              "$ref": "#/components/schemas/PolicyMonitorInterfaceGroup"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "PolicyMonitorInterfaceGroup": {
+        "type": "object",
+        "description": "单个接口的策略监控分组；对象键名为接口名，例如 `wan1`，值为该接口下的策略监控列表",
+        "minProperties": 1,
+        "additionalProperties": {
+          "type": "array",
+          "description": "当前接口下的策略监控列表",
+          "items": {
+            "$ref": "#/components/schemas/PolicyMonitorRule"
+          }
+        },
+        "example": {
+          "wan1": [
+            {
+              "name": "小包数据",
+              "prio": "0",
+              "ipgroup": {
+                "custom": [
+                  "所有内网地址"
+                ],
+                "object": {}
+              },
+              "upload": "0",
+              "download": "0",
+              "total_up": "0",
+              "total_down": "0"
+            }
+          ]
+        }
+      },
+      "PolicyMonitorRule": {
+        "type": "object",
+        "description": "策略实时监控项；脚本会在每个接口列表末尾追加 name 为 ALL 的汇总项",
+        "required": [
+          "name",
+          "ipgroup",
+          "total_down",
+          "total_up",
+          "download",
+          "upload"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "策略名称；ALL 表示当前接口汇总",
+            "example": "微信优先"
+          },
+          "prio": {
+            "type": "string",
+            "description": "策略优先级；汇总项 ALL 不返回该字段",
+            "example": "1"
+          },
+          "ipgroup": {
+            "$ref": "#/components/schemas/PolicyMonitorIpGroup"
+          },
+          "total_down": {
+            "$ref": "#/components/schemas/PolicyMonitorNumericValue"
+          },
+          "total_up": {
+            "$ref": "#/components/schemas/PolicyMonitorNumericValue"
+          },
+          "download": {
+            "$ref": "#/components/schemas/PolicyMonitorNumericValue"
+          },
+          "upload": {
+            "$ref": "#/components/schemas/PolicyMonitorNumericValue"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PolicyMonitorIpGroup": {
+        "type": "object",
+        "description": "策略匹配的地址范围，由脚本从策略中的 ipgroup 字段解析后透传；解析失败时可能为空对象",
+        "properties": {
+          "custom": {
+            "description": "自定义地址范围名称",
+            "oneOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "example": [
+                  "所有内网地址"
+                ]
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "example": {}
+              }
+            ]
+          },
+          "object": {
+            "description": "引用的对象组数据；可能为空对象，也可能为对象组引用列表",
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "example": {}
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PolicyMonitorObjectGroup"
+                },
+                "example": [
+                  {
+                    "gid": "MACGP238",
+                    "type": 2,
+                    "gp_name": "测试一下"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "PolicyMonitorObjectGroup": {
+        "type": "object",
+        "description": "策略引用的对象组",
+        "required": [
+          "gid",
+          "type",
+          "gp_name"
+        ],
+        "properties": {
+          "gid": {
+            "type": "string",
+            "description": "对象组ID",
+            "example": "MACGP238"
+          },
+          "type": {
+            "type": "integer",
+            "description": "对象组类型",
+            "example": 2
+          },
+          "gp_name": {
+            "type": "string",
+            "description": "对象组名称",
+            "example": "测试一下"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PolicyMonitorNumericValue": {
+        "description": "策略监控数值。\n`upload`、`download` 表示当前速率，单位为 bit/s；\n`total_up`、`total_down` 表示累计字节数。脚本中单条策略可能以字符串形式返回数值，汇总项可能以整数形式返回数值。\n",
+        "oneOf": [
+          {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "example": 1024
+          },
+          {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "example": "1024"
+          }
+        ]
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "description": "错误响应",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "description": "错误信息描述",
+            "example": "请求参数错误"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "请求参数错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "message": "请求参数错误"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "message": "未认证或凭证无效"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "message": "无权限访问"
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "message": "服务器内部错误"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "使用JWT Bearer Token进行认证"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "monitor-policy-traffic",
+      "x-displayName": "策略监控",
+      "description": "策略实时流量监控查询"
+    }
+  ]
+}

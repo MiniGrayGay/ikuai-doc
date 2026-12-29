@@ -1,0 +1,381 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "路由体检API",
+    "version": "1.0.0",
+    "summary": "路由体检启动、停止和结果查询",
+    "description": "提供路由体检的启动、停止、当前结果和最近一次体检结果查询能力。\n体检项包含磁盘、内存、联网、DHCP 探测、PPPoE 探测、ARP 和云连接等状态。\n"
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com",
+      "description": "生产环境"
+    },
+    {
+      "url": "https://192.168.9.1",
+      "description": "测试环境"
+    }
+  ],
+  "paths": {
+    "/api/v4.0/monitoring/router-health": {
+      "get": {
+        "summary": "查询路由体检结果",
+        "description": "查询当前路由体检状态、各检测项结果和最近一次完成的体检缓存。\n",
+        "operationId": "getRouterHealth",
+        "tags": [
+          "advanced-router-health"
+        ],
+        "responses": {
+          "200": {
+            "description": "成功获取路由体检结果",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RouterHealthResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success",
+                  "results": {
+                    "disk_res": [],
+                    "disk_status": "1",
+                    "memory_res": [],
+                    "memory_status": "1",
+                    "internet_res": [],
+                    "internet_status": "1",
+                    "dhcp_discover_res": [],
+                    "dhcp_discover_status": "1",
+                    "pppoe_discover_res": [],
+                    "pppoe_discover_status": "1",
+                    "arp_res": [],
+                    "arp_status": "1",
+                    "cloud_link_res": [],
+                    "cloud_link_status": "1",
+                    "recent_data": []
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "post": {
+        "summary": "启动路由体检",
+        "description": "启动路由体检。请求体可省略；本入口不要求请求体。\n",
+        "operationId": "startRouterHealth",
+        "tags": [
+          "advanced-router-health"
+        ],
+        "responses": {
+          "200": {
+            "description": "启动路由体检响应。\n本接口只返回通用成功包；体检进度和结果通过 GET 本接口查询。\n",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "summary": "停止路由体检",
+        "description": "停止当前路由体检任务，并将各检测项状态置为停止状态。",
+        "operationId": "stopRouterHealth",
+        "tags": [
+          "advanced-router-health"
+        ],
+        "responses": {
+          "200": {
+            "description": "停止路由体检成功",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "Success"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "responses": {
+      "BadRequest": {
+        "description": "请求语法错误或参数不合法",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "code": 400,
+              "message": "请求语法错误或参数不合法"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "未认证或凭证无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "code": 401,
+              "message": "未认证或凭证无效"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "无权限访问",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "code": 403,
+              "message": "无权限访问"
+            }
+          }
+        }
+      },
+      "InternalServerError": {
+        "description": "服务器内部错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "code": 500,
+              "message": "服务器内部错误"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "错误码",
+            "example": 400
+          },
+          "message": {
+            "type": "string",
+            "description": "错误信息",
+            "example": "请求语法错误或参数不合法"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SuccessResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0 表示成功",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RouterHealthResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "results"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务状态码，0 表示成功",
+            "example": 0
+          },
+          "message": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          },
+          "results": {
+            "$ref": "#/components/schemas/RouterHealthResults"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RouterHealthResults": {
+        "type": "object",
+        "properties": {
+          "disk_res": {
+            "$ref": "#/components/schemas/RouterHealthMessages"
+          },
+          "disk_status": {
+            "$ref": "#/components/schemas/RouterHealthStatus"
+          },
+          "memory_res": {
+            "$ref": "#/components/schemas/RouterHealthMessages"
+          },
+          "memory_status": {
+            "$ref": "#/components/schemas/RouterHealthStatus"
+          },
+          "internet_res": {
+            "$ref": "#/components/schemas/RouterHealthMessages"
+          },
+          "internet_status": {
+            "$ref": "#/components/schemas/RouterHealthStatus"
+          },
+          "dhcp_discover_res": {
+            "$ref": "#/components/schemas/RouterHealthMessages"
+          },
+          "dhcp_discover_status": {
+            "$ref": "#/components/schemas/RouterHealthStatus"
+          },
+          "pppoe_discover_res": {
+            "$ref": "#/components/schemas/RouterHealthMessages"
+          },
+          "pppoe_discover_status": {
+            "$ref": "#/components/schemas/RouterHealthStatus"
+          },
+          "arp_res": {
+            "$ref": "#/components/schemas/RouterHealthMessages"
+          },
+          "arp_status": {
+            "$ref": "#/components/schemas/RouterHealthStatus"
+          },
+          "cloud_link_res": {
+            "$ref": "#/components/schemas/RouterHealthMessages"
+          },
+          "cloud_link_status": {
+            "$ref": "#/components/schemas/RouterHealthStatus"
+          },
+          "recent_data": {
+            "type": "array",
+            "description": "最近一次完成的各检测项结果缓存",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "RouterHealthMessages": {
+        "type": "array",
+        "description": "检测项输出信息列表",
+        "items": {
+          "type": "string"
+        }
+      },
+      "RouterHealthStatus": {
+        "type": "string",
+        "description": "检测项状态，-1 表示未检测或已停止，0 表示检测中，1 表示检测完成",
+        "enum": [
+          "-1",
+          "0",
+          "1"
+        ],
+        "example": "1"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "advanced-router-health",
+      "x-displayName": "路由体检",
+      "description": "路由体检启动、停止和结果查询"
+    }
+  ]
+}
